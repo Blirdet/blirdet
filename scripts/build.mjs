@@ -270,8 +270,6 @@ ${miniGrid(feat.st)}
 <div class="qs">
 <a class="q" href="${url(0, 'hvit-jul/')}">${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="c-blue">${ranked.length} steder</span></a>
 <a class="q" href="${url(0, 'nordlys/')}">${ico('aurora', 'c-green')}<strong>Blir det nordlys i kveld?</strong><span class="c-green">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score}/100` : `${ast.length} steder i nord`}</span></a>
-<div class="q soon">${ico('party', 'c-sun')}<strong>Blir det sol 17. mai?</strong><span>Kommer i april</span></div>
-<div class="q soon">${ico('wedding', 'c-rose')}<strong>Hvilken dag er best for bryllupet?</strong><span>Kommer til våren</span></div>
 </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
