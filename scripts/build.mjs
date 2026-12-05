@@ -2,7 +2,7 @@
 //   node scripts/build.mjs             ekte data (data/history.json og data/live.json)
 //   node scripts/build.mjs --sample    eksempeldata (data/sample/)
 //   --preview                          lenker med index.html, for forhåndsvisning uten webserver
-import { rmSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { rmSync, mkdirSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { ROOT, readJson, exists, slug, esc, distKm, sunElevation, osloParts, fmtTime, fmtDateNo, fmtDateTimeNo, fmtDayNo, fmtDateEn, fmtHourEn } from './lib.mjs';
 
@@ -36,14 +36,23 @@ const MIN = history.minCm ?? cfg.whiteChristmasMinCm;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pctFmt = (x) => `${Math.round(x)} %`;
 const r0 = (x) => String(Math.round(x) || 0);
+let ABS = false;
 const url = (depth, path) => {
+  if (ABS) return cfg.domain.replace(/\/$/, '') + '/' + path;
   const rel = '../'.repeat(depth);
   if (path === '') return rel + (PREVIEW ? 'index.html' : '') || './';
   return rel + path + (path.endsWith('/') && PREVIEW ? 'index.html' : '');
 };
 const abs = (path) => cfg.domain.replace(/\/$/, '') + '/' + path;
 
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="14" y="2" width="4" height="28" rx="2" fill="#eef4fa"/><path d="M14 9h-4M14 16h-6M14 23h-4" stroke="#eef4fa" stroke-width="2" stroke-linecap="round"/><path d="M2 26c5-4 9-4 14-1s9 3 14-1v6H2z" fill="#ffffff"/><circle cx="16" cy="6" r="2" fill="#d6402b"/></svg>`;
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2f6bff"/><path d="M11.6 12.4a4.5 4.5 0 0 1 8.9 1.1c0 3-4.4 3.3-4.4 6.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.1" cy="24.4" r="2" fill="#fff"/></svg>`;
+
+const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Omtrent som å kaste kron og mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
+const gauge = (value, max, unit) => {
+  const c = 326.7, f = Math.max(0, Math.min(1, value / max));
+  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num">${value}<small>${unit}</small></div></div>`;
+};
+const shareBtn = (lang) => `<button class="share" type="button" data-share data-done="${lang === 'nb' ? 'Lenke kopiert' : 'Link copied'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${lang === 'nb' ? 'Del siden' : 'Share'}</span></button>`;
 
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
   sitemap.push(path);
@@ -64,6 +73,9 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(abs(path))}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="${esc(abs('assets/og.jpg'))}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${url(depth, 'assets/favicon.svg')}" type="image/svg+xml">
 <meta name="theme-color" content="${night ? '#07121c' : '#0f2a47'}">
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
@@ -77,10 +89,12 @@ ${banner}
 <main>
 ${body}
 </main>
-<footer class="foot"><div class="wrap">
-<p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>. ${updated}.</p>
-<p>${esc(cfg.siteName)} · ${esc(cfg.contactEmail)}</p>
+<footer class="foot"><div class="wrap foot-grid">
+<div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}</a><p>${lang === 'nb' ? 'Svar på værspørsmål, basert på flere tiår med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
+<nav class="foot-links">${navLinks.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}</nav>
+<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
+<script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
 </html>`;
 }
@@ -200,16 +214,16 @@ function bars(st) {
 <div class="card"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
 <div class="card"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom)}</div>
 </div>
-<div class="wrap" style="margin-top:14px"><p><a href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder</a></p></div>
+<div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder →</a></p></div>
 </section>
 <section class="band" style="padding-top:0"><div class="wrap">
-<div class="card" style="display:grid;gap:12px">
+<div class="card" style="display:grid;gap:12px;padding:22px">
 <h2 style="margin:0">Nordlys i kveld</h2>
 <p style="margin:0">Best i kveld: ${bestAurora.map((a) => `<a href="${url(0, `en/northern-lights/${a.p.slug}/`)}">${esc(a.p.name)}</a> (${a.best.score} av 100)`).join(', ')}. Varselet kombinerer skydekke, mørke og nordlysaktivitet time for time.</p>
-<p style="margin:0"><a href="${url(0, 'en/northern-lights/')}">Til nordlysvarselet (engelsk)</a></p>
+<p style="margin:0"><a class="more" href="${url(0, 'en/northern-lights/')}">Til nordlysvarselet (engelsk) →</a></p>
 </div></div></section>
 <script>{const P=${JSON.stringify(search).replace(/</g, '\\u003c')};const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const q=document.getElementById('q'),h=document.getElementById('hits');
-q.addEventListener('input',()=>{const v=n(q.value.trim());h.innerHTML='';if(!v)return;P.filter(p=>n(p[0]).includes(v)).slice(0,6).forEach(p=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)})});}</script>`;
+q.addEventListener('input',()=>{const v=n(q.value.trim());h.innerHTML='';if(!v)return;const m=P.filter(p=>n(p[0]).includes(v)).slice(0,6);if(!m.length){const li=document.createElement('li');li.className='none';li.textContent='Fant ikke stedet. Prøv en større by i nærheten.';h.appendChild(li)}m.forEach(p=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)})});}</script>`;
   write('index.html', page({
     depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen for ${ranked.length} steder i Norge`,
     desc: `Se sjansen for hvit jul i din by, basert på snømålinger julaften siden ${history.from}, og følg prognosen fram mot julaften.`, body,
@@ -227,10 +241,12 @@ q.addEventListener('input',()=>{const v=n(q.value.trim());h.innerHTML='';if(!v)r
 <p class="crumbs"><a href="${url(1, '')}">Forside</a> / Hvit jul</p>
 <h1>Sjansen for hvit jul i ${ranked.length} norske byer og steder</h1>
 <p>Andelen av julaftenene fra ${history.from} til ${history.to} med minst ${MIN} cm snø på bakken. Kolonnen for de siste 10 årene viser om snøjulene har blitt sjeldnere.</p>
-<div class="scroll card" style="padding:6px 14px"><table>
+<label class="filter"><span>Finn sted</span><input id="f" type="search" placeholder="Skriv et sted" autocomplete="off"></label>
+<div class="scroll card" style="padding:6px 14px"><table id="t">
 <thead><tr><th>Sted</th><th>Fylke</th><th class="num">Sjanse, ${history.to - history.from + 1} år</th><th class="num">Siste 10 år</th><th class="num">Snø nå</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
-</div>`;
+</div>
+<script>{const f=document.getElementById('f'),n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');f.addEventListener('input',()=>{const v=n(f.value);for(const r of document.querySelectorAll('#t tbody tr'))r.hidden=!n(r.textContent).includes(v)})}</script>`;
   write('hvit-jul/index.html', page({ depth: 1, path: 'hvit-jul/', title: `Hvit jul ${xYear}: sjansen i ${ranked.length} norske byer | ${cfg.siteName}`, desc: `Tabell over historisk sjanse for hvit jul i ${ranked.length} norske byer, med snødybde nå.`, body }));
 }
 
@@ -253,8 +269,7 @@ ${status.days ? `<div class="days">${status.days.map((d) => `<div class="day"><b
   const body = `<div class="wrap">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'hvit-jul/')}">Hvit jul</a> / ${esc(p.name)}</p>
 <h1>Blir det hvit jul i ${esc(p.name)} i ${xYear}?</h1>
-<div class="answer"><div class="big">${pct}<small>%</small></div>
-<p>Så ofte har det vært hvit jul i ${esc(p.name)}: ${st.white} av ${st.n} julaftener med måling siden ${history.from} hadde minst ${MIN} cm snø. ${esc(p.name)} ligger som nummer ${p.rank} av ${ranked.length} steder.</p></div>
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p>Så ofte har det vært hvit jul i ${esc(p.name)}: ${st.white} av ${st.n} julaftener med måling siden ${history.from} hadde minst ${MIN} cm snø. ${esc(p.name)} ligger som nummer ${p.rank} av ${ranked.length} steder.</p>${shareBtn('nb')}</div></div>
 ${bars(st)}
 ${statusHtml}
 <div class="facts">
@@ -338,8 +353,7 @@ ${kpChart}
     const body = `<div class="wrap">
 <p class="crumbs"><a href="${url(3, 'en/northern-lights/')}">Northern lights</a> / ${esc(p.name)}</p>
 <h1>Northern lights in ${esc(p.name)} tonight</h1>
-<div class="dial"><div class="big">${best.score}<small>/100</small></div>
-<p><strong>${label(best.score)}.</strong> ${best.score > 0 ? `Best chance around ${fmtHourEn(best.t)} (Norway time), with ${best.cloud}% cloud cover and Kp ${best.kp.toFixed(1)}.` : 'Clouds or daylight block the view in the next 18 hours.'} ${esc(p.note)}</p></div>
+<div class="answer card">${gauge(best.score, 100, '/100')}<div><p class="verdict">${label(best.score)}</p><p> ${best.score > 0 ? `Best chance around ${fmtHourEn(best.t)} (Norway time), with ${best.cloud}% cloud cover and Kp ${best.kp.toFixed(1)}.` : 'Clouds or daylight block the view in the next 18 hours.'} ${esc(p.note)}</p>${shareBtn('en')}</div></div>
 <h2>Hour by hour</h2>
 <ul class="hours">${hours.map((h) => `<li class="${h === best && h.score > 0 ? 'best' : ''}"><span class="num">${fmtHourEn(h.t)}</span><span><span class="tag ${h.light}">${lightTxt[h.light]}</span></span><span class="cl">${h.cloud}% cloud</span><span class="meter" aria-label="Score ${h.score}"><i style="width:${h.score}%"></i></span><span class="num">${h.score}</span></li>`).join('')}</ul>
 <p class="small" style="margin-top:10px">Times in Norway time. Darkness is calculated from the sun's position. Cloud cover from MET Norway's forecast for ${p.lat.toFixed(2)}°N, ${p.lon.toFixed(2)}°E.</p>
@@ -370,10 +384,11 @@ write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om talle
 </div>` }));
 
 // ---------- 404, sitemap, robots, CSS ----------
+ABS = true;
 writeFileSync(join(DIST, '404.html'), page({ depth: 0, path: '404.html', title: `Fant ikke siden | ${cfg.siteName}`, desc: 'Siden finnes ikke.', body: `<div class="wrap" style="padding:48px 16px"><h1>Fant ikke siden</h1><p><a href="${url(0, '')}">Til forsiden</a></p></div>` }));
 sitemap.pop();
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((p) => `<url><loc>${esc(abs(p))}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${abs('sitemap.xml')}\n`);
 mkdirSync(join(DIST, 'assets'), { recursive: true });
-copyFileSync(join(ROOT, 'assets/style.css'), join(DIST, 'assets/style.css'));
+for (const f of readdirSync(join(ROOT, 'assets'))) copyFileSync(join(ROOT, 'assets', f), join(DIST, 'assets', f));
 console.log(`Bygget ${sitemap.length} sider i dist/${SAMPLE ? ' (EKSEMPELDATA)' : ''}`);
