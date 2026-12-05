@@ -133,9 +133,12 @@ const box=document.querySelector('[data-mine]');if(box){const list=mine.map(s=>P
 
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
   sitemap.push(path);
-  const navLinks = lang === 'nb'
-    ? [['jul', 'hvit-jul/', 'Hvit jul'], ['nordlys', 'nordlys/', 'Nordlys'], ['om', 'om/', 'Om tallene']]
-    : [['nordlys', 'en/northern-lights/', 'Northern lights'], ['jul', 'hvit-jul/', 'Hvit jul (norsk)'], ['om', 'om/', 'Method (Norwegian)']];
+  // Spørsmålene er menyen: samme liste i toppen og nederst, med tidshorisont.
+  const qs = lang === 'nb'
+    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `Om ${daysToXmas} dager` : 'Hver desember', 'snow', 'c-blue'], ['nordlys', 'nordlys/', 'Blir det nordlys?', 'I kveld', 'aurora', 'c-green']]
+    : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
+  const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
+  const menu = `<details class="menu"><summary>${lang === 'nb' ? 'Spørsmål' : 'Questions'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="menu-panel">${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
   const banner = SAMPLE ? `<div class="sample">${lang === 'nb' ? 'Forhåndsvisning med eksempeldata. Tallene er ikke ekte målinger.' : 'Preview with sample data. These numbers are not real forecasts.'}</div>` : '';
   const updated = lang === 'nb' ? `Sist oppdatert ${fmtDateTimeNo(now)}` : `Updated ${fmtDateEn(now)} (Norway time)`;
   return `<!DOCTYPE html>
@@ -163,17 +166,18 @@ ${banner}
 <header class="top"><div class="wrap">
 <a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}</a>
 ${path !== '' && path !== '404.html' && lang === 'nb' ? searchBox('hq', true, true) : '<span></span>'}
-<nav class="nav">${navLinks.filter(([k]) => k !== 'om').map(([k, p, t]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+${menu}
 </div></header>
 <main>
 ${body}
 </main>
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}</a><p>${lang === 'nb' ? 'Svar på værspørsmål, basert på flere tiår med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
-<nav class="foot-links">${navLinks.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}</nav>
+<nav class="foot-links"><b>${lang === 'nb' ? 'Spørsmål' : 'Questions'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth) : ''}
+<script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
 </html>`;
