@@ -2,7 +2,8 @@
 //   node scripts/build.mjs             ekte data (data/history.json og data/live.json)
 //   node scripts/build.mjs --sample    eksempeldata (data/sample/)
 //   --preview                          lenker med index.html, for forhåndsvisning uten webserver
-import { rmSync, mkdirSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
+import { rmSync, mkdirSync, writeFileSync, copyFileSync, readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { ROOT, readJson, exists, slug, esc, distKm, sunElevation, osloParts, fmtTime, fmtDateNo, fmtDateTimeNo, fmtDayNo, fmtDateEn, fmtHourEn } from './lib.mjs';
 
@@ -44,6 +45,9 @@ const url = (depth, path) => {
   return rel + path + (path.endsWith('/') && PREVIEW ? 'index.html' : '');
 };
 const abs = (path) => cfg.domain.replace(/\/$/, '') + '/' + path;
+// Versjonsnummer på filene, så nettleseren henter ny stil og logo når de endres.
+const ver = (f) => createHash('sha1').update(readFileSync(join(ROOT, 'assets', f))).digest('hex').slice(0, 8);
+const V = { css: ver('style.css'), icon: ver('favicon.svg') };
 
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><g fill="#fff"><circle cx="32" cy="50" r="12"/><circle cx="51" cy="39" r="19"/><circle cx="68" cy="48" r="14"/><rect x="32" y="44" width="36" height="18"/></g><path d="M43.8 36.6a6.6 6.6 0 1 1 9.6 5.9c-2.2 1.1-3.4 2.4-3.4 4.8" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="3" fill="#3A7BFF"/><g fill="#9CC1FF"><circle cx="37" cy="72" r="3.2"/><circle cx="50" cy="78" r="3.2"/><circle cx="63" cy="72" r="3.2"/></g></svg>`;
 const ICONS = {
@@ -70,7 +74,7 @@ const ICONS = {
 const ico = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const ring = (pct, size = 120) => { const c = 301.6; return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--brand)" stroke-width="16" stroke-dasharray="${(clamp(pct, 0, 100) / 100 * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg>`; };
 
-const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Omtrent som å kaste kron og mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
+const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Kron eller mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
 const gauge = (value, max, unit) => {
   const c = 326.7, f = Math.max(0, Math.min(1, value / max));
   return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num${String(value).length > 2 ? ' g3' : ''}"><span>${value}<small class="${unit === '%' ? 'pc' : 'u2'}">${unit}</small></span></div></div>`;
@@ -124,10 +128,10 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <meta property="og:type" content="website">
 <meta property="og:image" content="${esc(abs('assets/og.jpg'))}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${url(depth, 'assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${url(depth, 'assets/favicon.svg')}?v=${V.icon}" type="image/svg+xml">
 <meta name="theme-color" content="${night ? '#07141f' : '#0E1F3D'}">
 <link rel="preload" href="${url(depth, 'assets/sg-700.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${url(depth, 'assets/style.css')}">
+<link rel="stylesheet" href="${url(depth, 'assets/style.css')}?v=${V.css}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body class="${night ? 'night' : ''}">
