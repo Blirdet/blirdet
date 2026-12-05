@@ -45,14 +45,63 @@ const url = (depth, path) => {
 };
 const abs = (path) => cfg.domain.replace(/\/$/, '') + '/' + path;
 
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2f6bff"/><path d="M11.6 12.4a4.5 4.5 0 0 1 8.9 1.1c0 3-4.4 3.3-4.4 6.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.1" cy="24.4" r="2" fill="#fff"/></svg>`;
+const LOGO = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><path d="M27 64h46a14 14 0 0 0 0-28 19 19 0 0 0-36-5 15 15 0 0 0-10 33z" fill="#fff"/><path d="M43 42a7.5 7.5 0 0 1 14.5 2.5c0 5.5-7.5 5.5-7.5 10.5" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="61" r="3" fill="#3A7BFF"/><g fill="#9CC1FF"><circle cx="36" cy="77" r="3.2"/><circle cx="50" cy="83" r="3.2"/><circle cx="64" cy="77" r="3.2"/></g></svg>`;
+const ICONS = {
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  flake: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  bare: '<path d="M4 15c3-2 5-2 8 0s5 2 8 0"/>',
+  rain: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
+  snowfall: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15z"/><path d="M9 18.5v.1M13 20.5v.1M17 18.5v.1M11 22v.1M15 22v.1"/>',
+  sleet: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15z"/><path d="M9 18l-1 3M15 18.5v.1M13 21.5v.1"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/>',
+  partly: '<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M9 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.4 1.6A2.8 2.8 0 0 0 9 20z"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  aurora: '<path d="M3 15c3-6 6-9 9-9s6 3 9 9M5 19c2.5-4 4.5-6 7-6s4.5 2 7 6"/><path d="M18 3.5v.1M6 4.5v.1"/>',
+  party: '<circle cx="9" cy="9" r="4"/><path d="M9 1.5v2M2 9h2M3.9 3.9l1.4 1.4M14.1 3.9l-1.4 1.4"/><path d="M8 20h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 20z"/>',
+  wedding: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  fresh: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/><path d="M12 6V2M19 4l-1.5 1.5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  ruler: '<path d="M12 3v14M8 7h4M8 11h4M8 15h4"/><path d="M3 20c3-2 6-2 9 0s6 2 9 0"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+};
+const ico = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const ring = (pct, size = 120) => { const c = 301.6; return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--brand)" stroke-width="16" stroke-dasharray="${(clamp(pct, 0, 100) / 100 * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg>`; };
 
 const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Omtrent som å kaste kron og mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
 const gauge = (value, max, unit) => {
   const c = 326.7, f = Math.max(0, Math.min(1, value / max));
-  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num">${value}<small>${unit}</small></div></div>`;
+  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num"><span>${value}<small>${unit}</small></span></div></div>`;
 };
-const shareBtn = (lang) => `<button class="share" type="button" data-share data-done="${lang === 'nb' ? 'Lenke kopiert' : 'Link copied'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${lang === 'nb' ? 'Del siden' : 'Share'}</span></button>`;
+const shareBtn = (lang) => `<button class="share" type="button" data-share data-done="${lang === 'nb' ? 'Lenke kopiert' : 'Link copied'}">${ico('share')}<span>${lang === 'nb' ? 'Del siden' : 'Share'}</span></button>`;
+const searchBox = (id, light = false) => `<form class="search${light ? ' light' : ''}" role="search" data-search>
+<label for="${id}" class="sr">Finn sted</label>
+<div class="search-row"><span class="ico">${ico('search')}</span><input id="${id}" type="search" placeholder="Skriv et sted" autocomplete="off" enterkeyhint="search"><button type="submit">Sjekk</button></div>
+<ul class="hits" aria-live="polite"></ul>
+</form>`;
+// Søket: først våre steder, deretter Kartverkets stedsnavn for å finne nærmeste sted vi har.
+const searchScript = (depth) => {
+  const data = ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3)]);
+  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')};
+const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const PREF=['By','Tettsted','Tettbebyggelse','Bydel','Kommune','Bygdelag (bygd)','Grend','Boligfelt','Gard'];
+for(const f of document.querySelectorAll('[data-search]')){const q=f.querySelector('input'),h=f.querySelector('.hits');let tok=0;
+const row=(p,extra)=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=(extra?extra+' · ':'')+p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)};
+const msg=t=>{const li=document.createElement('li');li.className='none';li.textContent=t;h.appendChild(li)};
+q.addEventListener('input',()=>{const raw=q.value.trim(),v=n(raw),my=++tok;h.innerHTML='';if(!v)return;
+const m=P.filter(p=>n(p[0]).includes(v)).sort((a,b)=>n(b[0]).startsWith(v)-n(a[0]).startsWith(v)).slice(0,6);m.forEach(p=>row(p));
+if(m.length||v.length<3)return;msg('Leter …');
+setTimeout(async()=>{if(my!==tok)return;try{const r=await fetch('https://ws.geonorge.no/stedsnavn/v1/navn?sok='+encodeURIComponent(raw)+'&fuzzy=true&utkoordsys=4258&treffPerSide=15&side=1');const j=await r.json();if(my!==tok)return;h.innerHTML='';
+const list=(j.navn||[]).filter(x=>x.representasjonspunkt);if(!list.length){msg('Fant ikke stedet. Sjekk stavemåten.');return}
+const best=list.find(x=>n(x.skrivemåte)===v&&PREF.includes(x.navneobjekttype))||list.find(x=>PREF.includes(x.navneobjekttype))||list[0];
+const la=best.representasjonspunkt.nord,lo=best.representasjonspunkt.øst,k=(best.kommuner||[])[0];
+const near=P.map(p=>[p,km(la,lo,p[3],p[4])]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+msg('Vi har ikke '+best.skrivemåte+(k&&k.kommunenavn!==best.skrivemåte?' ('+k.kommunenavn+')':'')+' ennå. Nærmeste steder:');near.forEach(([p,d])=>row(p,Math.round(d)+' km unna'))}catch(e){if(my===tok){h.innerHTML='';msg('Fant ikke stedet. Prøv en større by i nærheten.')}}},350)});
+f.addEventListener('submit',e=>{e.preventDefault();const a=h.querySelector('a');if(a)location.href=a.href})}}</script>`;
+};
 
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
   sitemap.push(path);
@@ -76,7 +125,8 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <meta property="og:image" content="${esc(abs('assets/og.jpg'))}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${url(depth, 'assets/favicon.svg')}" type="image/svg+xml">
-<meta name="theme-color" content="${night ? '#07121c' : '#0f2a47'}">
+<meta name="theme-color" content="${night ? '#07141f' : '#0E1F3D'}">
+<link rel="preload" href="${url(depth, 'assets/sg-700.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
@@ -94,6 +144,7 @@ ${body}
 <nav class="foot-links">${navLinks.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}</nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
+${body.includes('data-search') ? searchScript(depth) : ''}
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
 </html>`;
@@ -128,13 +179,20 @@ function dailyOutlook(fc) {
     const t = new Date(f.t);
     const k = osloParts(t);
     const key = `${k.y}-${k.m}-${k.d}`;
-    if (!days.has(key)) days.set(key, { date: t, min: Infinity, max: -Infinity, precip: 0, snow: 0 });
+    if (!days.has(key)) days.set(key, { date: t, min: Infinity, max: -Infinity, precip: 0, snow: 0, cloud: 0, n: 0 });
     const d = days.get(key);
     d.min = Math.min(d.min, f.temp); d.max = Math.max(d.max, f.temp); d.precip += f.precip;
     if (f.temp <= 0.5) d.snow += f.precip;
+    if (typeof f.cloud === 'number') { d.cloud += f.cloud; d.n++; }
   }
-  return [...days.values()];
+  return [...days.values()].map((d) => {
+    const c = d.n ? d.cloud / d.n : 60;
+    d.icon = d.precip >= 1 ? (d.snow >= d.precip * 0.7 ? 'snowfall' : d.snow <= d.precip * 0.3 ? 'rain' : 'sleet') : c > 70 ? 'cloud' : c > 30 ? 'partly' : 'sun';
+    d.wcls = d.icon === 'snowfall' ? 'w-snow' : `w-${d.icon}`;
+    return d;
+  });
 }
+const dayCards = (days) => `<div class="days">${days.map((d) => `<div class="day"><b>${fmtDayNo(d.date).replace(/\.(?= )/, '').split(' ').slice(0, 2).join(' ')}</b>${ico(d.icon, d.wcls)}<span class="t">${r0(d.max)}° <small>${r0(d.min)}°</small></span><span class="mm">${d.precip >= 0.5 ? `${d.precip.toFixed(0)} mm` : ''}</span></div>`).join('')}</div>`;
 
 function xmasStatus(p) {
   const L = live.places[p.slug];
@@ -142,7 +200,6 @@ function xmasStatus(p) {
   const snow = L?.snowNow;
   const eve = fc.filter((f) => { const k = osloParts(new Date(f.t)); return k.y === xYear && k.m === 12 && (k.d === 24 || (k.d === 23 && k.h >= 12)); });
   const before = fc.filter((f) => new Date(f.t) < new Date(Date.UTC(xYear, 11, 24, 6)));
-  const snowNowTxt = snow ? `Nå ligger det ${snow.cm} cm snø ved målestasjonen ${esc(snow.stationName || snow.station)}, målt ${fmtDateNo(new Date(snow.time))}.` : '';
   if (daysToXmas < 0 || daysToXmas > 40) return null;
   if (eve.length) {
     const tmax = Math.max(...eve.map((f) => f.temp));
@@ -156,69 +213,82 @@ function xmasStatus(p) {
     else if (has) { head = 'Usikkert: mildvær kan ta snøen'; level = 'middels'; }
     else if (snowfall >= 3 && tmax <= 0.5) { head = 'Mulig: det er meldt snø før julaften'; level = 'middels'; }
     else { head = 'Lite sannsynlig med hvit jul i år'; level = 'lav'; }
-    return { head, level, text: `${snowNowTxt} Prognosen for julaften viser ${r0(tmin)} til ${r0(tmax)} °C. Fram til julaften er det meldt ${precip.toFixed(0)} mm nedbør, hvorav omtrent ${snowfall.toFixed(0)} mm som snø.`, days: null };
+    return { head, level, text: `Prognosen for julaften viser ${r0(tmin)} til ${r0(tmax)} °C. Fram til julaften er det meldt ${precip.toFixed(0)} mm nedbør, hvorav omtrent ${snowfall.toFixed(0)} mm som snø.`, days: null };
   }
   const outlook = dailyOutlook(fc).slice(0, 7);
   const etaDate = new Date(Date.UTC(xYear, 11, 15, 12));
   return {
     head: `${daysToXmas} dager til julaften`,
     level: null,
-    text: `${snowNowTxt} Prognosen for selve julaften kommer rundt ${fmtDateNo(etaDate).replace(/ \d{4}$/, '')}. Fram til da gir den historiske sjansen og de neste dagenes vær den beste pekepinnen.`,
+    text: `Prognosen for selve julaften kommer rundt ${fmtDateNo(etaDate).replace(/ \d{4}$/, '')}. Fram til da gir den historiske sjansen og de neste dagenes vær den beste pekepinnen.`,
     days: outlook,
   };
 }
 
-function bars(st) {
-  const scale = Math.max(30, st.max.cm);
-  const all = [];
-  for (let y = history.from; y <= history.to; y++) all.push(st.years.find((r) => r.year === y) || { year: y, cm: null });
-  const cols = all.map((r) => {
-    if (r.cm === null) return `<div class="bar na" tabindex="0" aria-label="${r.year}: ingen måling"><i></i><b>${r.year}: ingen måling</b></div>`;
+const allYears = (st) => { const all = []; for (let y = history.from; y <= history.to; y++) all.push(st.years.find((r) => r.year === y) || { year: y, cm: null }); return all; };
+function tiles(p, st) {
+  const cells = allYears(st).map((r) => {
+    if (r.cm === null) return `<li class="tile na" title="${r.year}: ingen måling"><b>${r.year}</b>–</li>`;
     const white = r.cm >= MIN;
-    const h = white ? clamp((r.cm / scale) * 100, 4, 100) : 0;
-    return `<div class="bar${white ? '' : ' no'}" tabindex="0" aria-label="${r.year}: ${r.cm} cm"><i style="height:${h.toFixed(1)}%"></i><b>${r.year}: ${r.cm} cm</b></div>`;
+    return `<li class="tile${white ? ' w' : ''}" title="${r.year}: ${r.cm} cm">${ico(white ? 'flake' : 'bare')}<b>${r.year}</b>${r.cm} cm</li>`;
   }).join('');
-  const axis = all.map((r) => `<span>${r.year % 5 === 0 ? r.year : ''}</span>`).join('');
-  return `<figure class="stake" style="margin:0" aria-label="Snødybde julaften per år">
-<div class="bars">${cols}</div><div class="axis" aria-hidden="true">${axis}</div>
-<figcaption class="legend"><span><i style="background:var(--snow);border-color:var(--snowEdge)"></i>Hvit jul (høyden viser snødybden)</span><span><i style="background:var(--bare)"></i>Bar bakke</span></figcaption>
-</figure>`;
+  return `<section class="years card" aria-label="Snødybde julaften per år">
+<h2>${allYears(st).length} juler i ${esc(p.name)}</h2>
+<ul class="tiles" style="list-style:none;margin:0;padding:0">${cells}</ul>
+<div class="legend"><span><i class="w"></i>Hvit jul</span><span><i></i>Bar bakke</span><span><i class="na"></i>Ingen måling</span><span>Tallet er snødybden julaften.</span></div>
+</section>`;
 }
+const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).map((r) => r.cm === null ? '<i class="na"></i>' : r.cm >= MIN ? `<i class="w">${ico('flake')}</i>` : '<i></i>').join('')}</div>`;
 
 // ---------- Forside ----------
 {
   const top = ranked.slice(0, 8), bottom = ranked.slice(-8).reverse();
-  const rankList = (list) => `<ol class="rank">${list.map((p) => `<li><a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}</a><span class="meter"><i style="width:${p.st.pct.toFixed(0)}%"></i></span><span class="num">${pctFmt(p.st.pct)}</span></li>`).join('')}</ol>`;
-  const search = ranked.map((p) => [p.name, url(0, `hvit-jul/${p.slug}/`), Math.round(p.st.pct)]);
+  const rankList = (list, low) => `<ol class="rank${low ? ' low' : ''}">${list.map((p) => `<li><a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}</a><span class="meter"><i style="width:${p.st.pct.toFixed(0)}%"></i></span><span class="num">${pctFmt(p.st.pct)}</span></li>`).join('')}</ol>`;
+  const byName = (n) => ranked.find((p) => p.name === n);
+  const feat = byName('Oslo') || ranked[0];
+  const popular = ['Oslo', 'Bergen', 'Trondheim', 'Tromsø', 'Stavanger'].map(byName).filter(Boolean);
+  const fp = Math.round(feat.st.pct);
   const ast = auroraTonight();
-  const bestAurora = ast.slice(0, 3);
+  const bestA = ast[0];
   const body = `
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="wrap hero-grid">
+<div>
 <h1>Blir det hvit jul i ${xYear}?</h1>
-<p>Historisk sjanse og fersk prognose for ${ranked.length} steder i Norge, basert på snømålinger julaften de siste ${history.to - history.from + 1} årene.</p>
-<form class="search" role="search" onsubmit="event.preventDefault();var a=document.querySelector('#hits a');if(a)location.href=a.href">
-<label for="q" class="small" style="position:absolute;left:-9999px">Finn sted</label>
-<input id="q" type="search" placeholder="Skriv et sted, for eksempel Namsos" autocomplete="off">
-</form>
-<ul id="hits" class="hits" aria-live="polite"></ul>
+<p class="lead">Se hvor ofte det har vært snø julaften der du bor, basert på ${history.to - history.from + 1} år med målinger fra Meteorologisk institutt, og følg prognosen fram mot jul.</p>
+${searchBox('q')}
+<div class="pop">${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}<span>${Math.round(p.st.pct)} %</span></a>`).join('')}</div>
 </div>
-<svg class="scene" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true">
-<g fill="#ffffff" opacity=".85"><circle cx="140" cy="40" r="1.6"/><circle cx="320" cy="22" r="1.2"/><circle cx="510" cy="55" r="1.4"/><circle cx="760" cy="18" r="1.2"/><circle cx="900" cy="48" r="1.6"/><circle cx="1080" cy="30" r="1.3"/></g>
-<circle cx="1010" cy="60" r="22" fill="#eef4fa" opacity=".9"/>
-<path d="M0 120 Q150 70 300 110 T620 95 T900 115 T1200 90 V190 H0Z" fill="#cfdbe6"/>
-<path d="M0 150 Q200 110 420 140 T820 130 T1200 140 V190 H0Z" style="fill:var(--bg)"/>
-<g fill="#0f2a47"><path d="M180 150 l14 -40 l14 40z"/><path d="M200 152 l10 -28 l10 28z"/><path d="M960 140 l12 -34 l12 34z"/></g>
-</svg>
-</section>
-<section class="band"><div class="wrap grid2">
+<a class="feature" href="${url(0, `hvit-jul/${feat.slug}/`)}">
+<div class="feature-top"><strong>${esc(feat.name)}</strong><span class="verdict" style="margin:0!important">${verdict(fp)}</span></div>
+<div class="feature-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p>${feat.st.white} av ${feat.st.n} julaftener med måling hadde snø på bakken.</p></div>
+${miniGrid(feat.st)}
+<span class="small">Julaften ${history.from}–${history.to}. Snøfnugg betyr hvit jul.</span>
+</a>
+</div></section>
+<section class="band"><div class="wrap">
+<h2 style="margin-top:0">Hva lurer du på?</h2>
+<div class="qs">
+<a class="q" href="${url(0, 'hvit-jul/')}">${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="c-blue">${ranked.length} steder</span></a>
+<a class="q" href="${url(0, 'nordlys/')}">${ico('aurora', 'c-green')}<strong>Blir det nordlys i kveld?</strong><span class="c-green">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score}/100` : `${ast.length} steder i nord`}</span></a>
+<div class="q soon">${ico('party', 'c-sun')}<strong>Blir det sol 17. mai?</strong><span>Kommer i april</span></div>
+<div class="q soon">${ico('wedding', 'c-rose')}<strong>Hvilken dag er best for bryllupet?</strong><span>Kommer til våren</span></div>
+</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap grid2">
 <div class="card"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
-<div class="card"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom)}</div>
+<div class="card"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom, true)}</div>
 </div>
 <div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder →</a></p></div>
 </section>
-<section class="band" style="padding-top:0"><div class="wrap"><p class="small">Bor du i nord? <a href="${url(0, 'nordlys/')}">Se om det blir nordlys i kveld</a>.</p></div></section>
-<script>{const P=${JSON.stringify(search).replace(/</g, '\\u003c')};const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const q=document.getElementById('q'),h=document.getElementById('hits');
-q.addEventListener('input',()=>{const v=n(q.value.trim());h.innerHTML='';if(!v)return;const m=P.filter(p=>n(p[0]).includes(v)).slice(0,6);if(!m.length){const li=document.createElement('li');li.className='none';li.textContent='Fant ikke stedet. Prøv en større by i nærheten.';h.appendChild(li)}m.forEach(p=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)})});}</script>`;
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="margin-top:0">Slik finner vi svaret</h2>
+<div class="how">
+<div>${ico('chart')}<strong>${history.to - history.from + 1} år med målinger</strong><p>Snødybde julaften fra nærmeste målestasjon, hvert år siden ${history.from}.</p></div>
+<div>${ico('fresh')}<strong>Fersk prognose</strong><p>MET sin prognose, hentet fire ganger i døgnet når datoen nærmer seg.</p></div>
+<div>${ico('check')}<strong>Ett tydelig svar</strong><p>En prosent og en dom i ord, så du ser med en gang hva du kan vente deg.</p></div>
+</div>
+<p class="small" style="margin-top:22px">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har. Vi legger til flere steder fortløpende.</p>
+</div></section>`;
   write('index.html', page({
     depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen for ${ranked.length} steder i Norge`,
     desc: `Se sjansen for hvit jul i din by, basert på snømålinger julaften siden ${history.from}, og følg prognosen fram mot julaften.`, body,
@@ -253,32 +323,36 @@ for (const p of places) {
   const status = xmasStatus(p);
   const pct = Math.round(st.pct);
   const trend = st.pct10 > st.pct + 8 ? 'oftere' : st.pct10 < st.pct - 8 ? 'sjeldnere' : 'omtrent like ofte';
-  const statusHtml = status ? `<div class="status"><h3>${esc(status.head)}</h3><p style="margin:0">${status.text}</p>
-${status.days ? `<div class="days">${status.days.map((d) => `<div class="day"><b>${fmtDayNo(d.date)}</b>${r0(d.min)} til ${r0(d.max)} °C<br>${d.precip < 0.5 ? 'Opphold' : `${d.precip.toFixed(0)} mm ${kind(d)}`}</div>`).join('')}</div>` : ''}</div>` : '';
+  const snow = live.places[p.slug]?.snowNow;
+  const noteHtml = snow ? `<div class="note">${ico('ruler')}<p><b>${snow.cm} cm snø nå</b> ved ${esc(snow.stationName || snow.station)}. Målt ${fmtDateNo(new Date(snow.time))}.</p></div>` : '';
+  const statusHtml = status ? `<section class="status card lvl-${status.level || 'na'}"><div class="status-head">${ico(status.level ? 'snowfall' : 'calendar')}<h2>${esc(status.head)}</h2></div><p>${status.text}</p>${status.days ? dayCards(status.days) : ''}</section>` : '';
   const faq = [
     [`Hvor stor er sjansen for hvit jul i ${p.name}?`, `Det var hvit jul i ${p.name} ${st.white} av ${st.n} julaftener med måling fra ${history.from} til ${history.to}, altså ${pct} %. De siste 10 årene var andelen ${Math.round(st.pct10)} %.`],
     [`Når kom den siste hvite julen i ${p.name}?`, st.lastWhite ? `Siste julaften med minst ${MIN} cm snø var i ${st.lastWhite.year}, med ${st.lastWhite.cm} cm.` : `Det var ingen hvit jul i perioden ${history.from}–${history.to}.`],
     [`Når kommer værprognosen for julaften?`, `MET sine prognoser går omtrent ni dager fram i tid, så prognosen for julaften dukker opp rundt 15. desember. Siden oppdateres fire ganger i døgnet.`],
     [`Hva regnes som hvit jul?`, `Her regnes det som hvit jul når det ligger minst ${MIN} cm snø på bakken ved morgenmålingen julaften, målt ved nærmeste målestasjon.`],
   ];
-  const body = `<div class="wrap">
+  faq.push([`Hvorfor brukes målestasjonen ${st.station ? st.station.name : 'i nærheten'}?`, `Tallene bygger på snødybde målt julaften ved ${st.station ? `${st.station.name}, ${st.station.km} km unna` : 'nærmeste målestasjon'}. Mangler stasjonen et år, bruker vi neste stasjon innen 35 km. Høyde over havet betyr mye: et nabolag høyere opp kan ha snø selv om stasjonen har bar bakke.`]);
+  const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'hvit-jul/')}">Hvit jul</a> / ${esc(p.name)}</p>
+<p class="kicker">Hvit jul · ${esc(p.region)}</p>
 <h1>Blir det hvit jul i ${esc(p.name)} i ${xYear}?</h1>
-<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p>Så ofte har det vært hvit jul i ${esc(p.name)}: ${st.white} av ${st.n} julaftener med måling siden ${history.from} hadde minst ${MIN} cm snø. ${esc(p.name)} ligger som nummer ${p.rank} av ${ranked.length} steder.</p>${shareBtn('nb')}</div></div>
-${bars(st)}
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${st.white} av ${st.n} julaftener</b> med måling siden ${history.from} hadde minst ${MIN} cm snø i ${esc(p.name)}. Det gir plass ${p.rank} av ${ranked.length} steder.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+${noteHtml}
 ${statusHtml}
+${tiles(p, st)}
 <div class="facts">
-<div class="fact"><b>${Math.round(st.pct10)} %</b><span>hvit jul de siste 10 årene, altså ${trend} enn i hele perioden</span></div>
+<div class="fact"><b>${Math.round(st.pct10)} %</b><span>siste 10 år, ${trend === 'omtrent like ofte' ? 'omtrent som før' : trend + ' enn før'}</span></div>
 <div class="fact"><b>${st.max.cm} cm</b><span>mest snø julaften (${st.max.year})</span></div>
 <div class="fact"><b>${st.lastWhite ? st.lastWhite.year : 'Ingen'}</b><span>siste hvite jul</span></div>
-<div class="fact"><b>${st.dryStreak} år</b><span>lengste periode på rad uten hvit jul${st.dryEnd ? ` (fram til ${st.dryEnd})` : ''}</span></div>
+<div class="fact"><b>${st.dryStreak} år</b><span>lengste periode uten${st.dryEnd ? ` (til ${st.dryEnd})` : ''}</span></div>
 </div>
-<h2>Slik regner vi</h2>
-<p>Tallene bygger på snødybde målt julaften ved ${st.station ? `${esc(st.station.name)}, ${st.station.km} km unna` : 'nærmeste målestasjon'}. Mangler stasjonen et år, bruker vi neste stasjon innen 35 km. Høyde over havet betyr mye: et nabolag høyere opp kan ha snø selv om stasjonen har bar bakke. <a href="${url(2, 'om/')}">Les mer om metoden</a>.</p>
-<h2>Andre steder i nærheten</h2>
-<ul class="chips">${near.map(({ o, km }) => `<li><a href="${url(2, `hvit-jul/${o.slug}/`)}">${esc(o.name)} <span class="small">${Math.round(o.st.pct)} % · ${Math.round(km)} km</span></a></li>`).join('')}</ul>
-<h2 style="margin-top:28px">Spørsmål og svar</h2>
+<h2>I nærheten</h2>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `hvit-jul/${o.slug}/`)}">${ring(o.st.pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.st.pct)} %</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<p class="small" style="margin-top:14px"><a href="${url(2, 'om/')}">Les mer om metoden</a></p>
+<section class="again card"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
 </div>`;
   write(`hvit-jul/${p.slug}/index.html`, page({
     depth: 2, path: `hvit-jul/${p.slug}/`, title: `Blir det hvit jul i ${p.name} i ${xYear}? Sjansen er ${pct} %`,
