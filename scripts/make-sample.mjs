@@ -1,0 +1,54 @@
+// Lager EKSEMPELDATA slik at sidene kan bygges og vises før ekte data er hentet.
+// Tallene er oppdiktet og skal aldri publiseres som ekte. Byggeskriptet merker sidene tydelig når de brukes.
+import { readJson, writeJson, slug } from './lib.mjs';
+
+const cfg = readJson('config.json');
+const places = readJson('data/places.json');
+const aurora = readJson('data/aurora-places.json');
+
+let seed = 20261205;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const now = new Date(Date.UTC(2026, 11, 5, 14, 0, 0));
+
+const history = { generated: now.toISOString(), sample: true, minCm: cfg.whiteChristmasMinCm, from: cfg.historyFromYear, to: cfg.historyToYear, places: {} };
+for (const p of places) {
+  const coastal = p.lon < 7.5 || ['Stavanger', 'Sandnes', 'Haugesund', 'Kristiansand', 'Arendal', 'Larvik', 'Bodø', 'Ålesund', 'Kristiansund'].includes(p.name);
+  const mountain = ['Geilo', 'Hemsedal', 'Røros', 'Oppdal', 'Trysil', 'Rjukan', 'Lillehammer', 'Karasjok'].includes(p.name);
+  const base = clamp(0.3 + (p.lat - 58) * 0.06 - (coastal ? 0.25 : 0) + (mountain ? 0.35 : 0) + (rnd() - 0.5) * 0.1, 0.08, 0.98);
+  const years = [];
+  for (let y = cfg.historyFromYear; y <= cfg.historyToYear; y++) {
+    const white = rnd() < base;
+    years.push({ year: y, cm: white ? Math.round(2 + rnd() * (mountain ? 80 : 45)) : 0 });
+  }
+  history.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 0, km: 3 }], years };
+}
+
+function fakeForecast(p, steps) {
+  const out = [];
+  let cloud = rnd() * 100;
+  for (let i = 0; i < steps; i++) {
+    const hourly = i < 48;
+    const t = new Date(now.getTime() + (hourly ? i : 48 + (i - 48) * 6) * 3600000);
+    cloud = clamp(cloud + (rnd() - 0.5) * 35, 0, 100);
+    const temp = Math.round((4 - (p.lat - 58) * 0.9 + Math.sin(i / 9) * 3 + (rnd() - 0.5) * 2) * 10) / 10;
+    const precip = cloud > 75 && rnd() > 0.5 ? Math.round(rnd() * (hourly ? 1.5 : 6) * 10) / 10 : 0;
+    out.push({ t: t.toISOString(), temp, cloud: Math.round(cloud), precip, hours: hourly ? 1 : 6, symbol: precip ? (temp <= 0.5 ? 'snow' : 'rain') : cloud > 60 ? 'cloudy' : 'clearsky_night' });
+  }
+  return out;
+}
+
+const live = { generated: now.toISOString(), sample: true, kp: [], places: {}, aurora: {} };
+for (let i = 0; i < 24; i++) live.kp.push({ t: new Date(Date.UTC(2026, 11, 5, 0, 0) + i * 3 * 3600000).toISOString(), kp: Math.round((1.5 + rnd() * 3 + (i > 4 && i < 9 ? 1.2 : 0)) * 100) / 100 });
+for (const p of places) {
+  const snowing = p.lat > 62 || ['Geilo', 'Hemsedal', 'Trysil', 'Rjukan', 'Lillehammer', 'Hamar', 'Gjøvik', 'Elverum'].includes(p.name);
+  live.places[slug(p.name)] = {
+    forecast: fakeForecast(p, 82),
+    snowNow: { cm: snowing ? Math.round(5 + rnd() * 50) : Math.round(rnd() * 3), time: now.toISOString(), station: 'SN00000', stationName: `${p.name} (eksempelstasjon)` },
+  };
+}
+for (const p of aurora) live.aurora[slug(p.name)] = { forecast: fakeForecast(p, 48) };
+
+writeJson('data/sample/history.json', history);
+writeJson('data/sample/live.json', live);
+console.log('Lagret eksempeldata i data/sample/');
