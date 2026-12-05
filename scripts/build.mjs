@@ -135,7 +135,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
   sitemap.push(path);
   // Spørsmålene er menyen: samme liste i toppen og nederst, med tidshorisont.
   const qs = lang === 'nb'
-    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `Om ${daysToXmas} dager` : 'Hver desember', 'snow', 'c-blue'], ['nordlys', 'nordlys/', 'Blir det nordlys?', 'I kveld', 'aurora', 'c-green']]
+    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
     : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
   const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
   const menu = `<details class="menu"><summary>${lang === 'nb' ? 'Spørsmål' : 'Questions'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="menu-panel">${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
@@ -306,7 +306,7 @@ ${miniGrid(feat.st)}
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Spørsmål akkurat nå</h2>
 <div class="qs">
-<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `Om ${daysToXmas} dager` : 'I dag'}</span>${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
+<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span>${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
 <a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<strong>Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
 </div>
 </div></section>
@@ -550,7 +550,7 @@ ${(() => {
       const xp = places.find((x) => x.slug === p.slug && x.st);
       if (!xp || daysToXmas < 0 || daysToXmas > 40) return '';
       return `<h2>Mer for ${esc(p.name)}</h2>
-<a class="more-q" href="${url(2, `hvit-jul/${xp.slug}/`)}"><span class="when">Om ${daysToXmas} dager</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${xp.st.white} av ${xp.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(xp.st.pct)}<small>%</small></span></a>`;
+<a class="more-q" href="${url(2, `hvit-jul/${xp.slug}/`)}"><span class="when">${daysToXmas} dager til jul</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${xp.st.white} av ${xp.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(xp.st.pct)}<small>%</small></span></a>`;
     })()}
 <h2>Bedre sjanse et annet sted i kveld?</h2>
 <ul class="chips">${others.map((o) => `<li><a href="${url(2, `nordlys/${o.p.slug}/`)}">${esc(o.p.name)} <span class="small">${o.best.score}/100</span></a></li>`).join('')}</ul>
