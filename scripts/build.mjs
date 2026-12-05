@@ -304,7 +304,7 @@ function hourScores(p) {
     const kp = kpAt(t);
     const kpF = clamp(0.3 + (kp - need) * 0.22, 0, 1);
     const score = Math.round(100 * darkF * (1 - f.cloud / 100) * kpF);
-    return { t, elev, light: elev < -12 ? 'dark' : elev < -4 ? 'twi' : 'day', cloud: f.cloud, kp, score };
+    return { t, elev, light: elev < -12 ? 'dark' : elev < -4 ? 'twi' : 'day', cloud: Math.round(f.cloud), kp, score };
   });
 }
 function auroraTonight() {
