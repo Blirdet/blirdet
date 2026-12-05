@@ -57,7 +57,7 @@ const shareBtn = (lang) => `<button class="share" type="button" data-share data-
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
   sitemap.push(path);
   const navLinks = lang === 'nb'
-    ? [['jul', 'hvit-jul/', 'Hvit jul'], ['nordlys', 'en/northern-lights/', 'Nordlys'], ['om', 'om/', 'Om tallene']]
+    ? [['jul', 'hvit-jul/', 'Hvit jul'], ['nordlys', 'nordlys/', 'Nordlys'], ['om', 'om/', 'Om tallene']]
     : [['nordlys', 'en/northern-lights/', 'Northern lights'], ['jul', 'hvit-jul/', 'Hvit jul (norsk)'], ['om', 'om/', 'Method (Norwegian)']];
   const banner = SAMPLE ? `<div class="sample">${lang === 'nb' ? 'Forhåndsvisning med eksempeldata. Tallene er ikke ekte målinger.' : 'Preview with sample data. These numbers are not real forecasts.'}</div>` : '';
   const updated = lang === 'nb' ? `Sist oppdatert ${fmtDateTimeNo(now)}` : `Updated ${fmtDateEn(now)} (Norway time)`;
@@ -216,12 +216,7 @@ function bars(st) {
 </div>
 <div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder →</a></p></div>
 </section>
-<section class="band" style="padding-top:0"><div class="wrap">
-<div class="card" style="display:grid;gap:12px;padding:22px">
-<h2 style="margin:0">Nordlys i kveld</h2>
-<p style="margin:0">Best i kveld: ${bestAurora.map((a) => `<a href="${url(0, `en/northern-lights/${a.p.slug}/`)}">${esc(a.p.name)}</a> (${a.best.score} av 100)`).join(', ')}. Varselet kombinerer skydekke, mørke og nordlysaktivitet time for time.</p>
-<p style="margin:0"><a class="more" href="${url(0, 'en/northern-lights/')}">Til nordlysvarselet (engelsk) →</a></p>
-</div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><p class="small">Bor du i nord? <a href="${url(0, 'nordlys/')}">Se om det blir nordlys i kveld</a>.</p></div></section>
 <script>{const P=${JSON.stringify(search).replace(/</g, '\\u003c')};const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const q=document.getElementById('q'),h=document.getElementById('hits');
 q.addEventListener('input',()=>{const v=n(q.value.trim());h.innerHTML='';if(!v)return;const m=P.filter(p=>n(p[0]).includes(v)).slice(0,6);if(!m.length){const li=document.createElement('li');li.className='none';li.textContent='Fant ikke stedet. Prøv en større by i nærheten.';h.appendChild(li)}m.forEach(p=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)})});}</script>`;
   write('index.html', page({
@@ -363,6 +358,48 @@ ${kpChart}
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 </div>`;
     write(`en/northern-lights/${p.slug}/index.html`, page({ depth: 3, path: `en/northern-lights/${p.slug}/`, lang: 'en', night: true, nav: 'nordlys', title: `Northern lights ${p.name} tonight: aurora forecast | ${cfg.siteName}`, desc: `Will you see the northern lights in ${p.name} tonight? Hourly aurora score from cloud cover, darkness and the Kp index.`, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }));
+  }
+}
+
+// ---------- Nordlys (norsk) ----------
+{
+  const all = auroraTonight();
+  const labelNo = (s) => (s >= 50 ? 'God sjanse' : s >= 25 ? 'Mulig' : s > 0 ? 'Liten sjanse' : 'Usannsynlig');
+  const lightNo = { dark: 'Mørkt', twi: 'Skumring', day: 'Dagslys' };
+  const hh = (t) => fmtTime(t);
+  const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
+<h1>Blir det nordlys i kveld?</h1>
+<p>Nordlysvarsel time for time for ${all.length} steder i Nord-Norge og på Svalbard. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<h2 style="margin-top:0">Best i kveld</h2>
+<div class="cards">${all.map(({ p, best }) => `<a class="place" href="${url(1, `nordlys/${p.slug}/`)}"><span class="small">${esc(p.area)}</span><br><strong style="font-size:19px">${esc(p.name)}</strong><br><b>${best.score}</b> <span class="small">/ 100 · ${labelNo(best.score)}</span><br><span class="small">${best.score > 0 ? `Best rundt kl. ${hh(best.t)}, ${best.cloud} % skydekke` : 'Skyer eller dagslys stenger utsikten'}</span></a>`).join('')}</div>
+<h2>Slik regner vi ut poengsummen</h2>
+<p>Hver time får en poengsum fra 0 til 100. Den blir bare høy når det er mørkt, lite skyer og nok nordlysaktivitet (Kp-indeks) for breddegraden. Skyene avgjør oftest, så en kort kjøretur innover i landet kan gi mye bedre sjanse.</p>
+<p class="small">Poengsummen er en indikator, ikke en garanti. <a href="${url(1, 'en/northern-lights/')}">In English</a>.</p>
+</div></section>`;
+  write('nordlys/index.html', page({ depth: 1, path: 'nordlys/', nav: 'nordlys', night: true, title: `Blir det nordlys i kveld? Nordlysvarsel for Nord-Norge | ${cfg.siteName}`, desc: `Nordlysvarsel time for time for ${all.length} steder i Nord-Norge og på Svalbard, basert på skydekke, mørke og Kp-indeks.`, body }));
+  for (const { p, hours, best } of all) {
+    const others = all.filter((a) => a.p !== p).slice(0, 4);
+    const need = p.lat > 75 ? null : Math.max(0, (70 - p.lat) / 2.5);
+    const faq = [
+      [`Blir det nordlys i ${p.name} i kveld?`, best.score > 0 ? `Beste poengsum i ${p.name} i kveld er ${best.score} av 100 rundt kl. ${hh(best.t)}, med ${best.cloud} % skydekke. ${labelNo(best.score)}.` : `Det ser lite lovende ut i ${p.name} i kveld på grunn av skyer eller dagslys. Sjekk stedene under.`],
+      [`Når er nordlyssesongen i ${p.name}?`, p.lat > 75 ? 'På Svalbard varer sesongen fra november til februar, når mørketida gir mørke hele døgnet.' : 'Fra slutten av august til begynnelsen av april, når himmelen er mørk og klar. Midtvinters gir flest mørke timer.'],
+      [`Hvilken Kp-indeks trengs i ${p.name}?`, need === null ? 'Svalbard ligger nord for det vanlige nordlysbeltet, så også lav Kp kan gi nordlys, ofte midt på dagen i mørketida.' : `På denne breddegraden holder det vanligvis med Kp ${need.toFixed(0)}–${(need + 2).toFixed(0)}. Klar himmel betyr mer enn høy Kp.`],
+    ];
+    const body = `<div class="wrap">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nordlys/')}">Nordlys</a> / ${esc(p.name)}</p>
+<h1>Blir det nordlys i ${esc(p.name)} i kveld?</h1>
+<div class="answer card">${gauge(best.score, 100, '/100')}<div><p class="verdict">${labelNo(best.score)}</p><p>${best.score > 0 ? `Best sjanse rundt kl. ${hh(best.t)}, med ${best.cloud} % skydekke og Kp ${best.kp.toFixed(1).replace('.', ',')}.` : 'Skyer eller dagslys stenger utsikten de neste 18 timene.'} ${esc(p.noteNo || '')}</p>${shareBtn('nb')}</div></div>
+<h2>Time for time</h2>
+<ul class="hours">${hours.map((h) => `<li class="${h === best && h.score > 0 ? 'best' : ''}"><span class="num">${hh(h.t)}</span><span><span class="tag ${h.light}">${lightNo[h.light]}</span></span><span class="cl">${h.cloud} % skyer</span><span class="meter" aria-label="Poengsum ${h.score}"><i style="width:${h.score}%"></i></span><span class="num">${h.score}</span></li>`).join('')}</ul>
+<p class="small" style="margin-top:10px">Norsk tid. Mørket er beregnet ut fra solens posisjon, og skydekket kommer fra MET sin prognose. <a href="${url(2, `en/northern-lights/${p.slug}/`)}">In English</a>.</p>
+<h2>Bedre sjanse et annet sted i kveld?</h2>
+<ul class="chips">${others.map((o) => `<li><a href="${url(2, `nordlys/${o.p.slug}/`)}">${esc(o.p.name)} <span class="small">${o.best.score}/100</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+</div>`;
+    write(`nordlys/${p.slug}/index.html`, page({ depth: 2, path: `nordlys/${p.slug}/`, nav: 'nordlys', night: true, title: `Blir det nordlys i ${p.name} i kveld? Nordlysvarsel | ${cfg.siteName}`, desc: `Se om det blir nordlys i ${p.name} i kveld, time for time, ut fra skydekke, mørke og Kp-indeks.`, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }));
   }
 }
 
