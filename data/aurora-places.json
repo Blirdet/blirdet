@@ -1,0 +1,15 @@
+[
+  {"name": "Tromsø", "area": "Troms", "lat": 69.6492, "lon": 18.9553, "note": "Norway's aurora capital, with easy dark spots 20–40 minutes' drive from the city."},
+  {"name": "Alta", "area": "Finnmark", "lat": 69.9689, "lon": 23.2716, "note": "Inland valleys here are often drier and clearer than the coast."},
+  {"name": "Lofoten", "area": "Nordland", "lat": 68.2342, "lon": 14.5683, "note": "Beaches and peaks make Lofoten a favourite with photographers. Forecast point: Svolvær."},
+  {"name": "Senja", "area": "Troms", "lat": 69.3600, "lon": 17.0500, "note": "Dramatic outer coast with little light pollution. Forecast point: Gryllefjord."},
+  {"name": "Narvik", "area": "Nordland", "lat": 68.4385, "lon": 17.4273, "note": "Fjord town with mountain viewpoints reachable by cable car."},
+  {"name": "Harstad", "area": "Troms", "lat": 68.7983, "lon": 16.5417, "note": "Gateway to Vesterålen with short drives to dark coastline."},
+  {"name": "Bodø", "area": "Nordland", "lat": 67.2804, "lon": 14.4049, "note": "Further south, so it needs a slightly stronger aurora than Tromsø."},
+  {"name": "Lyngen", "area": "Troms", "lat": 69.5764, "lon": 20.2186, "note": "The Lyngen Alps rise straight from the fjord. Forecast point: Lyngseidet."},
+  {"name": "Kirkenes", "area": "Finnmark", "lat": 69.7271, "lon": 30.0450, "note": "Far east by the Russian border, with a dry inland climate."},
+  {"name": "Hammerfest", "area": "Finnmark", "lat": 70.6634, "lon": 23.6821, "note": "One of the world's northernmost towns, right under the auroral oval."},
+  {"name": "Nordkapp", "area": "Finnmark", "lat": 70.9821, "lon": 25.9704, "note": "Forecast point: Honningsvåg. Winter road convoys can limit access to the cape itself."},
+  {"name": "Karasjok", "area": "Finnmark", "lat": 69.4719, "lon": 25.5112, "note": "Sámi inland village with cold, often clear winter nights."},
+  {"name": "Svalbard", "area": "Svalbard", "lat": 78.2232, "lon": 15.6267, "note": "Polar night lasts from mid-November to late January, so aurora can show even at midday. Forecast point: Longyearbyen."}
+]

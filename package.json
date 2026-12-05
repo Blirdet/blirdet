@@ -1,0 +1,18 @@
+{
+  "name": "blirdet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hvit jul-sjanse og nordlysvarsel for Norge, bygget som statiske sider.",
+  "scripts": {
+    "sample": "node scripts/make-sample.mjs",
+    "history": "node scripts/fetch-history.mjs",
+    "live": "node scripts/fetch-live.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs --sample --preview",
+    "all": "node scripts/fetch-live.mjs && node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
