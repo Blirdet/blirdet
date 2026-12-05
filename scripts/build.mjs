@@ -49,7 +49,7 @@ const abs = (path) => cfg.domain.replace(/\/$/, '') + '/' + path;
 const ver = (f) => createHash('sha1').update(readFileSync(join(ROOT, 'assets', f))).digest('hex').slice(0, 8);
 const V = { css: ver('style.css'), icon: ver('favicon.svg') };
 
-const LOGO = `<svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><g fill="#fff"><circle cx="32" cy="50" r="12"/><circle cx="51" cy="39" r="19"/><circle cx="68" cy="48" r="14"/><rect x="32" y="44" width="36" height="18"/></g><path d="M43.8 36.6a6.6 6.6 0 1 1 9.6 5.9c-2.2 1.1-3.4 2.4-3.4 4.8" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="3" fill="#3A7BFF"/><g fill="#9CC1FF"><circle cx="37" cy="72" r="3.2"/><circle cx="50" cy="78" r="3.2"/><circle cx="63" cy="72" r="3.2"/></g></svg>`;
+const LOGO = `<svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><g transform="translate(50 50) scale(1.15) translate(-50 -50)"><g fill="#fff"><circle cx="32" cy="59" r="12"/><circle cx="51" cy="48" r="19"/><circle cx="68" cy="57" r="14"/><rect x="32" y="53" width="36" height="18"/></g><path d="M43.8 45.6a6.6 6.6 0 1 1 9.6 5.9c-2.2 1.1-3.4 2.4-3.4 4.8" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="63" r="3" fill="#3A7BFF"/></g></svg>`;
 const ICONS = {
   snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/>',
   flake: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
