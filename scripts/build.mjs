@@ -45,7 +45,7 @@ const url = (depth, path) => {
 };
 const abs = (path) => cfg.domain.replace(/\/$/, '') + '/' + path;
 
-const LOGO = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><path d="M27 64h46a14 14 0 0 0 0-28 19 19 0 0 0-36-5 15 15 0 0 0-10 33z" fill="#fff"/><path d="M43 42a7.5 7.5 0 0 1 14.5 2.5c0 5.5-7.5 5.5-7.5 10.5" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="61" r="3" fill="#3A7BFF"/><g fill="#9CC1FF"><circle cx="36" cy="77" r="3.2"/><circle cx="50" cy="83" r="3.2"/><circle cx="64" cy="77" r="3.2"/></g></svg>`;
+const LOGO = `<svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#0E1F3D"/><g fill="#fff"><circle cx="32" cy="50" r="12"/><circle cx="51" cy="39" r="19"/><circle cx="68" cy="48" r="14"/><rect x="32" y="44" width="36" height="18"/></g><path d="M43.8 36.6a6.6 6.6 0 1 1 9.6 5.9c-2.2 1.1-3.4 2.4-3.4 4.8" fill="none" stroke="#3A7BFF" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="3" fill="#3A7BFF"/><g fill="#9CC1FF"><circle cx="37" cy="72" r="3.2"/><circle cx="50" cy="78" r="3.2"/><circle cx="63" cy="72" r="3.2"/></g></svg>`;
 const ICONS = {
   snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/>',
   flake: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
@@ -73,7 +73,7 @@ const ring = (pct, size = 120) => { const c = 301.6; return `<svg class="ring" v
 const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Omtrent som å kaste kron og mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
 const gauge = (value, max, unit) => {
   const c = 326.7, f = Math.max(0, Math.min(1, value / max));
-  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num"><span>${value}<small>${unit}</small></span></div></div>`;
+  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num${String(value).length > 2 ? ' g3' : ''}"><span>${value}<small class="${unit === '%' ? 'pc' : 'u2'}">${unit}</small></span></div></div>`;
 };
 const shareBtn = (lang) => `<button class="share" type="button" data-share data-done="${lang === 'nb' ? 'Lenke kopiert' : 'Link copied'}">${ico('share')}<span>${lang === 'nb' ? 'Del siden' : 'Share'}</span></button>`;
 const searchBox = (id, light = false) => `<form class="search${light ? ' light' : ''}" role="search" data-search>

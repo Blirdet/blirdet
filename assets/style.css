@@ -133,9 +133,13 @@ td.num,th.num{text-align:right}td.num{font-weight:500}
 .gauge svg{width:100%;height:100%}
 .g-bg{fill:none;stroke:var(--line);stroke-width:12}
 .g-fg{fill:none;stroke:var(--brand);stroke-width:12;stroke-linecap:round}
-.g-num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--head);font-weight:700;font-size:clamp(34px,4.4vw,44px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.gauge.sm .g-num{font-size:26px}
-.g-num small{font-size:.42em;font-weight:500;color:var(--soft);letter-spacing:0;margin-left:2px}
+.g-num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--head);font-weight:700;font-size:clamp(34px,4.4vw,44px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.g-num span{position:relative;display:block}
+.g-num.g3{font-size:clamp(28px,3.6vw,36px)}
+.gauge.sm .g-num{font-size:26px}.gauge.sm .g-num.g3{font-size:21px}
+.g-num small{font-weight:500;color:var(--soft);letter-spacing:0}
+.g-num small.pc{position:absolute;left:100%;top:.14em;font-size:.4em;margin-left:.08em}
+.g-num small.u2{display:block;font-size:.34em;margin-top:.25em}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .share{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;font-weight:700;padding:10px 18px;min-height:46px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
 .share:hover{background:var(--brandInk);color:#fff}
@@ -236,7 +240,7 @@ details p{margin:.6em 0 0;color:var(--soft)}
 @media(max-width:600px){
   .answer{grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
   .answer .gauge{width:104px}
-  .answer .g-num{font-size:30px}
+  .answer .g-num{font-size:30px}.answer .g-num.g3{font-size:25px}
   .answer p{font-size:15.5px}
   .rank li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.2em}
   .hours li{grid-template-columns:3.6em 5.8em minmax(0,1fr) 2.4em}.hours li .cl{display:none}
