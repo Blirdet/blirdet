@@ -1,0 +1,47 @@
+# Henter fersk prognose og bygger nettstedet på nytt fire ganger i døgnet.
+name: Oppdater nettsiden
+
+on:
+  schedule:
+    - cron: '17 0,6,12,18 * * *'   # UTC, rett etter at MET har oppdatert prognosene
+  workflow_dispatch:                # gjør at du kan kjøre den manuelt fra Actions-fanen
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hent prognose og Kp
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+        run: node scripts/fetch-live.mjs
+      - name: Lag reservedata (brukes bare til historikken er hentet)
+        run: node scripts/make-sample.mjs
+      - name: Bygg sidene
+        run: node scripts/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
