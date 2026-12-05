@@ -74,6 +74,8 @@ const ICONS = {
 const ico = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const ring = (pct, size = 120) => { const c = 301.6; return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--brand)" stroke-width="16" stroke-dasharray="${(clamp(pct, 0, 100) / 100 * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg>`; };
 
+const AURORA_LAT = 62.5;
+const labelNo = (s) => (s >= 50 ? 'God sjanse' : s >= 25 ? 'Mulig' : s > 0 ? 'Liten sjanse' : 'Usannsynlig');
 const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Kron eller mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
 const gauge = (value, max, unit) => {
   const c = 326.7, f = Math.max(0, Math.min(1, value / max));
@@ -257,6 +259,7 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
   const body = `
 <section class="hero"><div class="wrap hero-grid">
 <div>
+<p class="kicker" style="color:var(--nightSoft)">${daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Planlegg etter været'}</p>
 <h1>Blir det hvit jul i ${xYear}?</h1>
 <p class="lead">Se hvor ofte det har vært snø julaften der du bor, basert på ${history.to - history.from + 1} år med målinger fra Meteorologisk institutt, og følg prognosen fram mot jul.</p>
 ${searchBox('q')}
@@ -270,10 +273,10 @@ ${miniGrid(feat.st)}
 </a>
 </div></section>
 <section class="band"><div class="wrap">
-<h2 style="margin-top:0">Hva lurer du på?</h2>
+<h2 style="margin-top:0">Spørsmål akkurat nå</h2>
 <div class="qs">
-<a class="q" href="${url(0, 'hvit-jul/')}">${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="c-blue">${ranked.length} steder</span></a>
-<a class="q" href="${url(0, 'nordlys/')}">${ico('aurora', 'c-green')}<strong>Blir det nordlys i kveld?</strong><span class="c-green">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score}/100` : `${ast.length} steder i nord`}</span></a>
+<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `Om ${daysToXmas} dager` : 'I dag'}</span>${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
+<a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<strong>Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
 </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
@@ -349,6 +352,13 @@ ${tiles(p, st)}
 <div class="fact"><b>${st.lastWhite ? st.lastWhite.year : 'Ingen'}</b><span>siste hvite jul</span></div>
 <div class="fact"><b>${st.dryStreak} år</b><span>lengste periode uten${st.dryEnd ? ` (til ${st.dryEnd})` : ''}</span></div>
 </div>
+${(() => {
+    const a = auroraAt(p);
+    if (!a) return '';
+    const ap = auroraPlaces.find((x) => x.slug === p.slug);
+    return `<h2>Mer for ${esc(p.name)}</h2>
+<a class="more-q" href="${url(2, ap ? `nordlys/${ap.slug}/` : 'nordlys/')}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${a.score > 0 ? `${labelNo(a.score)}: best rundt kl. ${fmtTime(a.t)}, med ${a.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${a.score}<small>/100</small></span></a>`;
+  })()}
 <h2>I nærheten</h2>
 <ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `hvit-jul/${o.slug}/`)}">${ring(o.st.pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.st.pct)} %</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
@@ -370,8 +380,7 @@ function kpAt(t) {
   for (const k of list) if (new Date(k.t) <= t) v = k.kp;
   return v;
 }
-function hourScores(p) {
-  const fc = live.aurora[p.slug]?.forecast || [];
+function hourScores(p, fc = live.aurora[p.slug]?.forecast || []) {
   const need = p.lat > 75 ? 1 : Math.max(0, (70 - p.lat) / 2.5);
   return fc.filter((f) => new Date(f.t) >= new Date(now.getTime() - 1800000)).slice(0, 18).map((f) => {
     const t = new Date(f.t);
@@ -389,6 +398,13 @@ function auroraTonight() {
     const best = hours.reduce((a, b) => (b.score > a.score ? b : a), hours[0] || { score: 0, t: now, cloud: 100 });
     return { p, hours, best };
   }).sort((a, b) => b.best.score - a.best.score);
+}
+// Nordlys i kveld for et hvit jul-sted (bare der nordlys er aktuelt: Trøndelag og nordover).
+function auroraAt(p) {
+  if (p.lat < AURORA_LAT) return null;
+  const hours = hourScores(p, live.places[p.slug]?.forecast || []);
+  if (!hours.length) return null;
+  return hours.reduce((a, b) => (b.score > a.score ? b : a), hours[0]);
 }
 const label = (s) => (s >= 50 ? 'Good chance' : s >= 25 ? 'Possible' : s > 0 ? 'Low chance' : 'Unlikely');
 const lightTxt = { dark: 'Dark', twi: 'Twilight', day: 'Daylight' };
@@ -440,7 +456,6 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 // ---------- Nordlys (norsk) ----------
 {
   const all = auroraTonight();
-  const labelNo = (s) => (s >= 50 ? 'God sjanse' : s >= 25 ? 'Mulig' : s > 0 ? 'Liten sjanse' : 'Usannsynlig');
   const lightNo = { dark: 'Mørkt', twi: 'Skumring', day: 'Dagslys' };
   const hh = (t) => fmtTime(t);
   const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
@@ -470,6 +485,12 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 <h2>Time for time</h2>
 <ul class="hours">${hours.map((h) => `<li class="${h === best && h.score > 0 ? 'best' : ''}"><span class="num">${hh(h.t)}</span><span><span class="tag ${h.light}">${lightNo[h.light]}</span></span><span class="cl">${h.cloud} % skyer</span><span class="meter" aria-label="Poengsum ${h.score}"><i style="width:${h.score}%"></i></span><span class="num">${h.score}</span></li>`).join('')}</ul>
 <p class="small" style="margin-top:10px">Norsk tid. Mørket er beregnet ut fra solens posisjon, og skydekket kommer fra MET sin prognose. <a href="${url(2, `en/northern-lights/${p.slug}/`)}">In English</a>.</p>
+${(() => {
+      const xp = places.find((x) => x.slug === p.slug && x.st);
+      if (!xp || daysToXmas < 0 || daysToXmas > 40) return '';
+      return `<h2>Mer for ${esc(p.name)}</h2>
+<a class="more-q" href="${url(2, `hvit-jul/${xp.slug}/`)}"><span class="when">Om ${daysToXmas} dager</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${xp.st.white} av ${xp.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(xp.st.pct)}<small>%</small></span></a>`;
+    })()}
 <h2>Bedre sjanse et annet sted i kveld?</h2>
 <ul class="chips">${others.map((o) => `<li><a href="${url(2, `nordlys/${o.p.slug}/`)}">${esc(o.p.name)} <span class="small">${o.best.score}/100</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
