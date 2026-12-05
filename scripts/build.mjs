@@ -35,6 +35,7 @@ const daysToXmas = Math.round((Date.UTC(xYear, 11, 24) - Date.UTC(today.y, today
 const MIN = history.minCm ?? cfg.whiteChristmasMinCm;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pctFmt = (x) => `${Math.round(x)} %`;
+const r0 = (x) => String(Math.round(x) || 0);
 const url = (depth, path) => {
   const rel = '../'.repeat(depth);
   if (path === '') return rel + (PREVIEW ? 'index.html' : '') || './';
@@ -141,7 +142,7 @@ function xmasStatus(p) {
     else if (has) { head = 'Usikkert: mildvær kan ta snøen'; level = 'middels'; }
     else if (snowfall >= 3 && tmax <= 0.5) { head = 'Mulig: det er meldt snø før julaften'; level = 'middels'; }
     else { head = 'Lite sannsynlig med hvit jul i år'; level = 'lav'; }
-    return { head, level, text: `${snowNowTxt} Prognosen for julaften viser ${tmin.toFixed(0)} til ${tmax.toFixed(0)} °C. Fram til julaften er det meldt ${precip.toFixed(0)} mm nedbør, hvorav omtrent ${snowfall.toFixed(0)} mm som snø.`, days: null };
+    return { head, level, text: `${snowNowTxt} Prognosen for julaften viser ${r0(tmin)} til ${r0(tmax)} °C. Fram til julaften er det meldt ${precip.toFixed(0)} mm nedbør, hvorav omtrent ${snowfall.toFixed(0)} mm som snø.`, days: null };
   }
   const outlook = dailyOutlook(fc).slice(0, 7);
   const etaDate = new Date(Date.UTC(xYear, 11, 15, 12));
@@ -242,9 +243,9 @@ for (const p of places) {
   const pct = Math.round(st.pct);
   const trend = st.pct10 > st.pct + 8 ? 'oftere' : st.pct10 < st.pct - 8 ? 'sjeldnere' : 'omtrent like ofte';
   const statusHtml = status ? `<div class="status"><h3>${esc(status.head)}</h3><p style="margin:0">${status.text}</p>
-${status.days ? `<div class="days">${status.days.map((d) => `<div class="day"><b>${fmtDayNo(d.date)}</b>${d.min.toFixed(0)} til ${d.max.toFixed(0)} °C<br>${d.precip < 0.5 ? 'Opphold' : `${d.precip.toFixed(0)} mm ${kind(d)}`}</div>`).join('')}</div>` : ''}</div>` : '';
+${status.days ? `<div class="days">${status.days.map((d) => `<div class="day"><b>${fmtDayNo(d.date)}</b>${r0(d.min)} til ${r0(d.max)} °C<br>${d.precip < 0.5 ? 'Opphold' : `${d.precip.toFixed(0)} mm ${kind(d)}`}</div>`).join('')}</div>` : ''}</div>` : '';
   const faq = [
-    [`Hvor stor er sjansen for hvit jul i ${p.name}?`, `Det var hvit jul i ${p.name} ${st.white} av ${st.n} år fra ${history.from} til ${history.to}, altså ${pct} %. De siste 10 årene var andelen ${Math.round(st.pct10)} %.`],
+    [`Hvor stor er sjansen for hvit jul i ${p.name}?`, `Det var hvit jul i ${p.name} ${st.white} av ${st.n} julaftener med måling fra ${history.from} til ${history.to}, altså ${pct} %. De siste 10 årene var andelen ${Math.round(st.pct10)} %.`],
     [`Når kom den siste hvite julen i ${p.name}?`, st.lastWhite ? `Siste julaften med minst ${MIN} cm snø var i ${st.lastWhite.year}, med ${st.lastWhite.cm} cm.` : `Det var ingen hvit jul i perioden ${history.from}–${history.to}.`],
     [`Når kommer værprognosen for julaften?`, `MET sine prognoser går omtrent ni dager fram i tid, så prognosen for julaften dukker opp rundt 15. desember. Siden oppdateres fire ganger i døgnet.`],
     [`Hva regnes som hvit jul?`, `Her regnes det som hvit jul når det ligger minst ${MIN} cm snø på bakken ved morgenmålingen julaften, målt ved nærmeste målestasjon.`],
@@ -253,7 +254,7 @@ ${status.days ? `<div class="days">${status.days.map((d) => `<div class="day"><b
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'hvit-jul/')}">Hvit jul</a> / ${esc(p.name)}</p>
 <h1>Blir det hvit jul i ${esc(p.name)} i ${xYear}?</h1>
 <div class="answer"><div class="big">${pct}<small>%</small></div>
-<p>Så ofte har det vært hvit jul i ${esc(p.name)} de siste ${st.n} årene: ${st.white} av ${st.n} julaftener hadde minst ${MIN} cm snø. ${esc(p.name)} ligger som nummer ${p.rank} av ${ranked.length} steder.</p></div>
+<p>Så ofte har det vært hvit jul i ${esc(p.name)}: ${st.white} av ${st.n} julaftener med måling siden ${history.from} hadde minst ${MIN} cm snø. ${esc(p.name)} ligger som nummer ${p.rank} av ${ranked.length} steder.</p></div>
 ${bars(st)}
 ${statusHtml}
 <div class="facts">
@@ -271,7 +272,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 </div>`;
   write(`hvit-jul/${p.slug}/index.html`, page({
     depth: 2, path: `hvit-jul/${p.slug}/`, title: `Blir det hvit jul i ${p.name} i ${xYear}? Sjansen er ${pct} %`,
-    desc: `Det var hvit jul i ${p.name} ${st.white} av de siste ${st.n} årene. Se snødybden julaften år for år og prognosen fram mot jul.`,
+    desc: `Det var hvit jul i ${p.name} ${st.white} av ${st.n} julaftener med måling siden ${history.from}. Se snødybden julaften år for år og prognosen fram mot jul.`,
     body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   }));
 }
