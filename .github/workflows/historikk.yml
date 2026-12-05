@@ -1,0 +1,35 @@
+# Henter snødybde julaften for alle år og lagrer data/history.json i repoet.
+# Kjør manuelt én gang nå, og deretter én gang i året etter jul.
+name: Hent historikk
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 2 1 *'   # 2. januar hvert år, så fjorårets julaften kommer med
+
+permissions:
+  contents: write
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Oppdater siste år i config.json etter jul
+        run: |
+          node -e "const f='config.json',c=JSON.parse(require('fs').readFileSync(f));const n=new Date(),y=n.getUTCFullYear()-((n.getUTCMonth()===11&&n.getUTCDate()>=25)?0:1);if(c.historyToYear<y){c.historyToYear=y;c.historyFromYear=y-29}require('fs').writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
+      - name: Hent snødybde fra Frost
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+        run: node scripts/fetch-history.mjs
+      - name: Lagre i repoet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/history.json config.json
+          git commit -m "Oppdater historikk for hvit jul" || echo "Ingen endringer"
+          git push
