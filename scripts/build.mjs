@@ -105,14 +105,16 @@ const searchBox = (id, light = false, compact = false) => `<form class="search${
 <ul class="hits" aria-live="polite"></ul>
 </form>`;
 // Søket: først våre steder, deretter Kartverkets stedsnavn for å finne nærmeste sted vi har.
-const searchScript = (depth) => {
-  const data = ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
-  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')};
+const searchScript = (depth, mode = 'jul') => {
+  const data = mode === 'nordlys'
+    ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
+    : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
+  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : ' %'}';
 const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
 const PREF=['By','Tettsted','Tettbebyggelse','Bydel','Kommune','Bygdelag (bygd)','Grend','Boligfelt','Gard'];
 for(const f of document.querySelectorAll('[data-search]')){const q=f.querySelector('input'),h=f.querySelector('.hits');let tok=0;
-const row=(p,extra)=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=(extra?extra+' · ':'')+p[2]+' %';a.appendChild(s);li.appendChild(a);h.appendChild(li)};
+const row=(p,extra)=>{const li=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=(extra?extra+' · ':'')+p[2]+U;a.appendChild(s);li.appendChild(a);h.appendChild(li)};
 const msg=t=>{const li=document.createElement('li');li.className='none';li.textContent=t;h.appendChild(li)};
 q.addEventListener('input',()=>{const raw=q.value.trim(),v=n(raw),my=++tok;h.innerHTML='';if(!v)return;
 const m=P.filter(p=>n(p[0]).includes(v)).sort((a,b)=>n(b[0]).startsWith(v)-n(a[0]).startsWith(v)).slice(0,6);m.forEach(p=>row(p));
@@ -128,7 +130,7 @@ for(const b of document.querySelectorAll('[data-locate]'))b.addEventListener('cl
 navigator.geolocation.getCurrentPosition(pos=>{const c=pos.coords,best=P.map(p=>[p,km(c.latitude,c.longitude,p[3],p[4])]).sort((a,b)=>a[1]-b[1])[0];if(best)location.href=best[0][1]},()=>say('Fikk ikke tilgang til posisjonen'),{timeout:10000,maximumAge:600000})});
 let mine=[];try{mine=JSON.parse(localStorage.getItem('bd-steder')||'[]')}catch(e){}
 const v=document.querySelector('[data-visit]');if(v){try{const s=v.dataset.visit;mine=[s,...mine.filter(x=>x!==s)].slice(0,6);localStorage.setItem('bd-steder',JSON.stringify(mine))}catch(e){}}
-const box=document.querySelector('[data-mine]');if(box){const list=mine.map(s=>P.find(p=>p[5]===s)).filter(Boolean).slice(0,4);if(list.length){const w=document.createElement('div');w.className='mine';const l=document.createElement('span');l.textContent='Dine steder';w.appendChild(l);for(const p of list){const a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+' %';a.appendChild(s);w.appendChild(a)}box.prepend(w)}}}</script>`;
+const box=document.querySelector('[data-mine]');if(box){const list=mine.map(s=>P.find(p=>p[5]===s)).filter(Boolean).slice(0,4);if(list.length){const w=document.createElement('div');w.className='mine';const l=document.createElement('span');l.textContent='Dine steder';w.appendChild(l);for(const p of list){const a=document.createElement('a'),s=document.createElement('span');a.href=p[1];a.textContent=p[0];s.textContent=p[2]+U;a.appendChild(s);w.appendChild(a)}box.prepend(w)}}}</script>`;
 };
 
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
@@ -176,7 +178,7 @@ ${body}
 <nav class="foot-links"><b>${lang === 'nb' ? 'Hva lurer du på?' : 'Questions'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth) : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, nav === 'nordlys' && lang === 'nb' ? 'nordlys' : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -204,6 +206,11 @@ for (const p of places) p.st = stats(p);
 // Fylker med minst to steder får egen side.
 const regions = [...new Set(places.filter((p) => p.st).map((p) => p.region))].map((name) => ({ name, slug: slug(name), list: places.filter((p) => p.st && p.region === name).sort((a, b) => b.st.pct - a.st.pct) })).filter((r) => r.list.length >= 2).sort((a, b) => a.name.localeCompare(b.name, 'nb'));
 const regionOf = (p) => regions.find((r) => r.name === p.region);
+// Nordlyssteder: de faste stedene i nord, pluss alle hvit jul-steder fra Trøndelag og nordover.
+const aurAll = [
+  ...auroraPlaces.map((p) => ({ p, hours: hourScores(p) })),
+  ...places.filter((p) => p.lat >= AURORA_LAT && !auroraPlaces.some((a) => a.slug === p.slug)).map((p) => ({ p: { ...p, area: p.region }, hours: hourScores(p, live.places[p.slug]?.forecast || []) })),
+].map((a) => ({ ...a, best: a.hours.reduce((x, y) => (y.score > x.score ? y : x), a.hours[0] || { score: 0, t: now, cloud: 100, kp: 0 }) })).sort((a, b) => b.best.score - a.best.score);
 const crumbsLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) });
 const ranked = places.filter((p) => p.st).sort((a, b) => b.st.pct - a.st.pct);
 ranked.forEach((p, i) => (p.rank = i + 1));
@@ -392,11 +399,11 @@ ${tiles(p, st)}
 <div class="fact"><b>${st.dryStreak} år</b><span>lengste periode uten${st.dryEnd ? ` (til ${st.dryEnd})` : ''}</span></div>
 </div>
 ${(() => {
-    const a = auroraAt(p);
-    if (!a) return '';
-    const ap = auroraPlaces.find((x) => x.slug === p.slug);
+    const ap = aurAll.find((x) => x.p.slug === p.slug);
+    if (!ap) return '';
+    const a = ap.best;
     return `<h2>Mer for ${esc(p.name)}</h2>
-<a class="more-q" href="${url(2, ap ? `nordlys/${ap.slug}/` : 'nordlys/')}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${a.score > 0 ? `${labelNo(a.score)}: best rundt kl. ${fmtTime(a.t)}, med ${a.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${a.score}<small>/100</small></span></a>`;
+<a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${a.score > 0 ? `${labelNo(a.score)}: best rundt kl. ${fmtTime(a.t)}, med ${a.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${a.score}<small>/100</small></span></a>`;
   })()}
 <h2>I nærheten</h2>
 <ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `hvit-jul/${o.slug}/`)}">${ring(o.st.pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.st.pct)} %</span></a></li>`).join('')}</ul>
@@ -516,7 +523,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 
 // ---------- Nordlys (norsk) ----------
 {
-  const all = auroraTonight();
+  const all = aurAll;
   const lightNo = { dark: 'Mørkt', twi: 'Skumring', day: 'Dagslys' };
   const hh = (t) => fmtTime(t);
   const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
