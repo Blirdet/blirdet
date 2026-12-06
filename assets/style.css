@@ -4,7 +4,7 @@ IDEA: et svar – spørsmålet du lurte på, besvart med ett stort tall og 30 å
 PICTURE: rutenettet (én rute per år) er kjennetegnet for hvert spørsmål. Ringen brukes bare på stedssidene.
 SYSTEM: hvert spørsmål har egen farge og eget ikon: jul blå (--julInk), nyttår oransje (--ny), nordlys grønn (--nl).
   Nye spørsmål får en ny farge og en klasse .t-<navn> i «Aktuelt nå». Lister med streker, ikke kort med skygge.
-COLOUR & TYPE: nattblå #0E1F3D, merkeblå #3A7BFF, lys flate #F4F7FB. Space Grotesk i titler, systemfont i tekst.
+COLOUR & TYPE: nattblå #0E1F3D, merkeblå #3A7BFF, lys flate #F4F7FB. Systemfont overalt. Ingen skygger, ingen piller, små hjørner.
 LAYOUT: luftig, kort som stables på mobil, fast topplinje.
 */
 @font-face{font-family:"Space Grotesk";src:url(sg-500.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -346,3 +346,40 @@ details p{margin:.6em 0 0;color:var(--soft)}
 .flat h2{margin-top:0}.flat .rank{border-top:1px solid var(--line)}
 .meter i{background:var(--julInk)}
 .chips a{border-radius:6px}
+/* UTKAST 3: tydeligere eksempelboks */
+.feat2{border:1px solid #ffffff26;border-radius:var(--r);padding:clamp(18px,2.4vw,26px);background:#ffffff08}
+.feat2:hover{border-color:#ffffff55}
+.f-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.f-ex{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9fb0cc;width:100%}
+.f-head strong{font-family:var(--head);font-size:24px}
+.f-verdict{margin-left:auto;font-weight:700;font-size:14px;color:var(--jul)}
+.f-mid{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.f-mid p{margin:0;font-size:18px;color:var(--nightSoft)}.f-mid b{color:#fff}
+.feat2 .g-bg{stroke:#ffffff1f}.feat2 .g-fg{stroke:var(--jul)}.feat2 .g-num{color:#fff}.feat2 .g-num small{color:#9fb0cc}
+.f-cap{justify-content:flex-start;gap:18px;align-items:center}
+.f-cap .key{display:inline-flex;align-items:center;gap:6px}
+.f-cap .key i{width:16px;height:16px;border-radius:3px;background:#ffffff12;display:grid;place-items:center;color:var(--night)}
+.f-cap .key i.w{background:var(--jul)}.f-cap .key svg.i{width:12px;height:12px;stroke-width:2.4}
+.f-cap .yrs{margin-left:auto}
+.f-go{display:inline-block;margin-top:14px;font-weight:700;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}
+
+/* UTKAST 4: ingen pynt. Systemfont, ingen skygger, små hjørner, ingen piller. */
+:root{--head:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--shadow:none;--r:8px}
+h1,h2,h3{letter-spacing:-.02em}h1{font-weight:800}
+.card,.feature,a.q:hover{box-shadow:none!important}
+.menu summary{border:0!important;border-radius:6px!important;padding:8px 4px!important;background:none!important}
+.search input{border-radius:8px;box-shadow:none}.search button{border-radius:8px}
+.hero .search button{background:var(--jul);color:var(--night)}.hero .search button:hover{background:#c2dcff}
+.verdict{background:none!important;padding:0!important;border-radius:0!important}
+.chips a{border-radius:4px}
+.meter{height:6px;border-radius:2px}.meter i{border-radius:2px}
+.day{border-radius:8px}.tile{border-radius:6px}.fact{border-radius:8px}.legend i{border-radius:3px}.mini i{border-radius:4px}
+.share{border-radius:8px}
+.q .when,.more-q .when,.night .more-q .when{background:none!important;padding:0!important;border-radius:0!important}
+.more-q{border-radius:8px!important}
+.f-ex{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+.answer.card,.status.card,.more-q{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+.status.card{border-top:0!important}
+.tag{background:none!important;border:0!important;padding:0!important;border-radius:0!important;color:var(--soft)!important;font-weight:500}
+.q-ny .g-fg,.q-ny .meter i{stroke:var(--ny);background:var(--ny)}.q-ny .verdict{color:#a85f00!important}.q-ny .tile.w{background:#fdf0dc;color:#8a5200}
+.night .meter i{background:var(--brand)}

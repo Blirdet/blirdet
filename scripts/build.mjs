@@ -170,11 +170,10 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${url(depth, 'assets/favicon.svg')}?v=${V.icon}" type="image/svg+xml">
 <meta name="theme-color" content="${night ? '#07141f' : '#0E1F3D'}">
-<link rel="preload" href="${url(depth, 'assets/sg-700.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}?v=${V.css}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body class="${night ? 'night' : ''}">
+<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : ''}">
 ${banner}
 <header class="top"><div class="wrap">
 <a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a>
@@ -326,9 +325,11 @@ ${searchBox('q')}
 <p class="quick" data-mine><button type="button" class="loc2" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button><span class="ql">${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)} <b>${Math.round(p.st.pct)} %</b></a>`).join('')}</span></p>
 </div>
 <a class="feat2" href="${url(0, `hvit-jul/${feat.slug}/`)}">
-<p class="f-big"><b>${feat.st.white}</b> av ${feat.st.n} julaftener i ${esc(feat.name)} hadde snø</p>
+<div class="f-head"><span class="f-ex">Eksempel</span><strong>${esc(feat.name)}</strong><span class="f-verdict">${verdict(fp)}</span></div>
+<div class="f-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p><b>${feat.st.white} av ${feat.st.n}</b> julaftener hadde snø.</p></div>
 ${miniGrid(feat.st).replace('class="mini"', 'class="mini big"')}
-<p class="f-cap"><span>${history.from}</span><span>Én rute per julaften. Snøfnugg betyr snø.</span><span>${history.to}</span></p>
+<p class="f-cap"><span class="key"><i class="w">${ico('flake')}</i>Snø</span><span class="key"><i></i>Ikke snø</span><span class="yrs">${history.from}–${history.to}</span></p>
+<span class="f-go">Se ${esc(feat.name)} →</span>
 </a>
 </div></section>
 <section class="band"><div class="wrap">
