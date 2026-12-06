@@ -331,6 +331,12 @@ ${miniGrid(feat.st).replace('class="mini"', 'class="mini big"')}
 <p class="f-cap"><span class="key"><i class="w">${ico('flake')}</i>Snø</span><span class="key"><i></i>Ikke snø</span><span class="yrs">${history.from}–${history.to}</span></p>
 <span class="f-go">Se ${esc(feat.name)} →</span>
 </a>
+<script>{const D=${JSON.stringify(Object.fromEntries(ranked.map((p) => [p.slug, [p.name, p.st.white, p.st.n, Math.round(p.st.pct), verdict(Math.round(p.st.pct)), allYears(p.st).map((r) => r.cm === null ? 'x' : r.cm >= MIN ? 'w' : 'o').join('')]]))).replace(/</g, '\\u003c')},F='${feat.slug}';let m=[];try{m=JSON.parse(localStorage.getItem('bd-steder')||'[]')}catch(e){}
+const s=m.find(x=>D[x]),b=document.querySelector('.feat2');if(s&&s!==F&&b){const d=D[s],c=326.7,q=x=>b.querySelector(x);
+b.setAttribute('href',b.getAttribute('href').replace('/'+F+'/','/'+s+'/'));q('.f-ex').textContent='Ditt sted';q('.f-head strong').textContent=d[0];q('.f-verdict').textContent=d[4];
+q('.g-fg').setAttribute('stroke-dasharray',(d[3]/100*c).toFixed(1)+' '+c);const gn=q('.g-num');gn.classList.toggle('g3',String(d[3]).length>2);gn.querySelector('span').firstChild.textContent=d[3];
+const pp=q('.f-mid p'),bb=document.createElement('b');bb.textContent=d[1]+' av '+d[2];pp.textContent='';pp.append(bb,' julaftener hadde snø.');
+const fl=q('.mini i.w'),svg=fl?fl.innerHTML:'';q('.mini').innerHTML=[...d[5]].map(k=>k==='x'?'<i class="na"></i>':k==='w'?'<i class="w">'+svg+'</i>':'<i></i>').join('');q('.f-go').textContent='Se '+d[0]+' →'}}</script>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Aktuelt nå</h2>

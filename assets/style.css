@@ -383,3 +383,5 @@ h1,h2,h3{letter-spacing:-.02em}h1{font-weight:800}
 .tag{background:none!important;border:0!important;padding:0!important;border-radius:0!important;color:var(--soft)!important;font-weight:500}
 .q-ny .g-fg,.q-ny .meter i{stroke:var(--ny);background:var(--ny)}.q-ny .verdict{color:#a85f00!important}.q-ny .tile.w{background:#fdf0dc;color:#8a5200}
 .night .meter i{background:var(--brand)}
+.mine{gap:4px 14px}.mine>span{font-weight:500;color:#9fb0cc}
+.mine a{padding:0;border-radius:0;background:none;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}.mine a span{color:var(--nightSoft)}
