@@ -140,7 +140,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
     ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
     : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
   const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
-  const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Hva lurer du på?' : 'What do you want to know?'}</p>${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
+  const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</p>${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
   const banner = SAMPLE ? `<div class="sample">${lang === 'nb' ? 'Forhåndsvisning med eksempeldata. Tallene er ikke ekte målinger.' : 'Preview with sample data. These numbers are not real forecasts.'}</div>` : '';
   const updated = lang === 'nb' ? `Sist oppdatert ${fmtDateTimeNo(now)}` : `Updated ${fmtDateEn(now)} (Norway time)`;
   return `<!DOCTYPE html>
@@ -175,7 +175,7 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
-<nav class="foot-links"><b>${lang === 'nb' ? 'Hva lurer du på?' : 'Questions'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
+<nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, nav === 'nordlys' && lang === 'nb' ? 'nordlys' : 'jul') : ''}
@@ -311,7 +311,7 @@ ${miniGrid(feat.st)}
 </a>
 </div></section>
 <section class="band"><div class="wrap">
-<h2 style="margin-top:0">Hva lurer du på?</h2>
+<h2 style="margin-top:0">Aktuelt nå</h2>
 <div class="qs">
 <a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen der du bor</span><span class="go c-blue">Se stedene →</span></a>
 <a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span><strong class="qt">${ico('aurora', 'c-green')}Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
