@@ -1,7 +1,9 @@
 /*
 VOICE: rolig og tydelig – svaret først, ingen pynt.
-IDEA: et svarkort – spørsmålet du lurte på, besvart med ett tall og en dom i ord.
-PICTURE: sjansemåleren (ring) og 30 juler som ruter med snøfnugg.
+IDEA: et svar – spørsmålet du lurte på, besvart med ett stort tall og 30 år som ruter.
+PICTURE: rutenettet (én rute per år) er kjennetegnet for hvert spørsmål. Ringen brukes bare på stedssidene.
+SYSTEM: hvert spørsmål har egen farge og eget ikon: jul blå (--julInk), nyttår oransje (--ny), nordlys grønn (--nl).
+  Nye spørsmål får en ny farge og en klasse .t-<navn> i «Aktuelt nå». Lister med streker, ikke kort med skygge.
 COLOUR & TYPE: nattblå #0E1F3D, merkeblå #3A7BFF, lys flate #F4F7FB. Space Grotesk i titler, systemfont i tekst.
 LAYOUT: luftig, kort som stables på mobil, fast topplinje.
 */
@@ -318,3 +320,29 @@ details p{margin:.6em 0 0;color:var(--soft)}
 .again{margin-top:40px;padding:28px 0 0;border-top:1px solid var(--line)}
 .method{font-size:16px;color:var(--soft);max-width:70ch;padding-top:22px;border-top:1px solid var(--line)}
 @media(max-width:600px){.fact:nth-child(3){border-left:0;padding-left:4px}.fact:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* UTKAST 2: mindre mal, mer eget uttrykk */
+:root{--r:10px;--jul:#9cc8ff;--julInk:#1f5fb8;--ny:#c97a00;--nl:#0f8a62}
+.hero{background:var(--night)!important}.hero::before{display:none}
+.quick{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:16px 0 0;font-size:15px;color:var(--nightSoft)}
+.loc2{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}
+.ql{display:flex;flex-wrap:wrap;gap:4px 14px}.ql a{color:var(--nightSoft);text-decoration:none}.ql a b{color:#fff;font-weight:600}.ql a:hover{color:#fff}
+.feat2{display:block;text-decoration:none;color:#fff}
+.f-big{font-family:var(--head);font-size:clamp(20px,2.2vw,24px);line-height:1.25;margin:0 0 14px;max-width:none;color:var(--nightSoft)}
+.f-big b{display:block;font-size:clamp(64px,8vw,96px);line-height:.95;color:#fff;letter-spacing:-.04em}
+.mini.big{grid-template-columns:repeat(10,1fr);gap:6px}
+.mini.big i{border-radius:4px;background:#ffffff12;color:var(--night)}
+.mini.big i.w{background:var(--jul)}.mini.big i.na{background:transparent;border:1px dashed #ffffff30}
+.mini.big svg.i{width:62%;height:62%;stroke-width:2.2}
+.f-cap{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#9fb0cc;margin:10px 0 0;max-width:none}
+.qlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.qlist li{border-bottom:1px solid var(--line)}
+.qlist a{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:18px 4px;text-decoration:none}
+.qlist a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.qlist svg.i{width:26px;height:26px}
+.qm{display:flex;flex-direction:column}.qm strong{font-family:var(--head);font-size:clamp(18px,2vw,21px);line-height:1.2}.qm span{font-size:14.5px;color:var(--soft)}
+.qw{font-size:14px;font-weight:600;white-space:nowrap}.arr{font-size:26px;color:var(--soft);line-height:1}
+.t-jul svg,.t-jul .qw{color:var(--julInk)}.t-ny svg,.t-ny .qw{color:var(--ny)}.t-nl svg,.t-nl .qw{color:var(--nl)}
+.flat h2{margin-top:0}.flat .rank{border-top:1px solid var(--line)}
+.meter i{background:var(--julInk)}
+.chips a{border-radius:6px}

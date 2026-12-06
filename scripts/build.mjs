@@ -323,26 +323,25 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
 <h1>Blir det hvit jul i ${xYear}?</h1>
 <p class="lead">Se hvor ofte det har vært snø på julaften der du bor.</p>
 ${searchBox('q')}
-<div class="pop" data-mine><button type="button" class="loc" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button>${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}<span>${Math.round(p.st.pct)} %</span></a>`).join('')}</div>
+<p class="quick" data-mine><button type="button" class="loc2" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button><span class="ql">${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)} <b>${Math.round(p.st.pct)} %</b></a>`).join('')}</span></p>
 </div>
-<a class="feature" href="${url(0, `hvit-jul/${feat.slug}/`)}">
-<div class="feature-top"><strong>${esc(feat.name)}</strong><span class="verdict" style="margin:0!important">${verdict(fp)}</span></div>
-<div class="feature-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p>${feat.st.white} av ${feat.st.n} julaftener hadde snø.</p></div>
-${miniGrid(feat.st)}
-<span class="small">Hver rute er én julaften, ${history.from}–${history.to}. Snøfnugg betyr snø.</span>
+<a class="feat2" href="${url(0, `hvit-jul/${feat.slug}/`)}">
+<p class="f-big"><b>${feat.st.white}</b> av ${feat.st.n} julaftener i ${esc(feat.name)} hadde snø</p>
+${miniGrid(feat.st).replace('class="mini"', 'class="mini big"')}
+<p class="f-cap"><span>${history.from}</span><span>Én rute per julaften. Snøfnugg betyr snø.</span><span>${history.to}</span></p>
 </a>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Aktuelt nå</h2>
-<div class="qs">
-<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen der du bor</span><span class="go c-blue">Se stedene →</span></a>
-<a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span><strong class="qt">${ico('aurora', 'c-green')}Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
-${nyttar && nyRanked.length && nyeSeason ? `<a class="q" href="${url(0, 'nyttarsaften/')}"><span class="when">${daysToNye} dager til nyttår</span><strong class="qt">${ico('firework', 'c-sun')}Blir det fint på nyttårsaften?</strong><span class="ans">Tørt og lite vind ved midnatt</span><span class="go c-sun">Se stedene →</span></a>` : ''}
-</div>
+<ul class="qlist">
+<li class="t-jul"><a href="${url(0, 'hvit-jul/')}">${ico('snow')}<span class="qm"><strong>Blir det hvit jul?</strong><span>Sjansen i ${ranked.length} byer, og prognosen fram mot julaften</span></span><span class="qw">${daysToXmas} dager</span><span class="arr">›</span></a></li>
+${nyttar && nyRanked.length && nyeSeason ? `<li class="t-ny"><a href="${url(0, 'nyttarsaften/')}">${ico('firework')}<span class="qm"><strong>Blir det fint på nyttårsaften?</strong><span>Tørt og lite vind ved midnatt</span></span><span class="qw">${daysToNye} dager</span><span class="arr">›</span></a></li>` : ''}
+<li class="t-nl"><a href="${url(0, 'nordlys/')}">${ico('aurora')}<span class="qm"><strong>Blir det nordlys?</strong><span>${bestA && bestA.best.score > 0 ? `Best i kveld: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span></span><span class="qw">I kveld</span><span class="arr">›</span></a></li>
+</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
-<div class="card"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
-<div class="card"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom, true)}</div>
+<div class="flat"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
+<div class="flat"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom, true)}</div>
 </div>
 <div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder →</a></p></div>
 </section>
