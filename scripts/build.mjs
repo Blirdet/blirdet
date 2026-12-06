@@ -328,11 +328,11 @@ ${miniGrid(feat.st)}
 <ul class="chips">${regions.map((r) => `<li><a href="${url(0, `hvit-jul/fylke/${r.slug}/`)}">${esc(r.name)} <span class="small">${Math.round(r.list.reduce((a, p) => a + p.st.pct, 0) / r.list.length)} %</span></a></li>`).join('')}</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
-<p class="method">Tallene er snødybden julaften ved nærmeste målestasjon, ${history.from}–${history.to}. Prognosen hentes fra MET fire ganger i døgnet. <a href="${url(0, 'om/')}">Om tallene</a></p>
+<p class="method">Sjansen bygger på snødybden som er målt julaften hvert år siden ${history.from}, ved målestasjonen nærmest stedet. Prognosen kommer fra Meteorologisk institutt og oppdateres fire ganger i døgnet. <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
 <p class="small">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har.</p>
 </div></section>`;
   write('index.html', page({
-    depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen for ${ranked.length} steder i Norge`,
+    depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen der du bor`,
     desc: `Se sjansen for hvit jul i din by, basert på snømålinger julaften siden ${history.from}, og følg prognosen fram mot julaften.`, body,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.siteName, url: abs('') }],
   }));
