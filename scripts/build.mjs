@@ -156,6 +156,8 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ws.geonorge.no; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -185,7 +187,7 @@ ${body}
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
 <nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
-<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
+<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
@@ -686,7 +688,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 // ---------- Om ----------
 write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om tallene og metoden | ${cfg.siteName}`, desc: 'Slik regner vi ut sjansen for hvit jul og nordlysvarselet, og hvor dataene kommer fra.', body: `<div class="wrap" style="padding-top:28px">
 <h1>Om tallene</h1>
-<p>${esc(cfg.siteName)} viser hvor ofte det har vært hvit jul i norske byer, og hvordan været ser ut fram mot julaften. Alle tall kommer fra åpne data fra Meteorologisk institutt.</p>
+<p>${esc(cfg.siteName)} svarer på værspørsmål som hvit jul, nordlys og fyrverkerivær, ut fra historiske målinger og prognoser. Værdataene er åpne data fra Meteorologisk institutt.</p>
 <h2>Hvit jul</h2>
 <p>Vi regner det som hvit jul når det ligger minst ${MIN} cm snø på bakken ved morgenmålingen 24. desember. For hvert sted henter vi målingen fra nærmeste stasjon som måler snødybde. Mangler den et år, bruker vi neste stasjon innen 35 km. Sjansen er andelen av årene fra ${history.from} til ${history.to} med hvit jul.</p>
 <p>En stasjon er ett punkt. Snødybden kan variere mye innen samme kommune, særlig med høyden over havet.</p>
@@ -697,7 +699,20 @@ ${nyttar ? `<h2>Nyttårsaften</h2>
 ` : ''}<h2>Nordlys</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>
 <h2>Kilder og lisens</h2>
-<p>Værdata: <a href="https://api.met.no/">MET Norway</a> og <a href="https://frost.met.no/">Frost</a>, lisensiert under CC BY 4.0 og NLOD. Kp-indeks: <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p>
+<ul>
+<li>Værdata og målinger: Meteorologisk institutt, via <a href="https://api.met.no/">api.met.no</a> og <a href="https://frost.met.no/">Frost</a>. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a> og <a href="https://data.norge.no/nlod/no/2.0">NLOD 2.0</a>.</li>
+<li>Kp-prognose for nordlys: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, offentlig data fra USA.</li>
+<li>Stedsnavn i søket: <a href="https://www.kartverket.no/">Kartverket</a>, sentralt stedsnavnregister. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a>.</li>
+</ul>
+<p>Vi har bearbeidet dataene, for eksempel ved å velge nærmeste stasjon og regne ut andeler. Feil i bearbeidingen er vårt ansvar.</p>
+<h2>Personvern</h2>
+<p>Siden bruker ikke informasjonskapsler, statistikk eller annonser, og vi lagrer ingenting om deg.</p>
+<ul>
+<li>«Bruk min posisjon» spør nettleseren om posisjonen din. Den brukes bare i nettleseren til å finne nærmeste sted, og sendes ikke til oss.</li>
+<li>Stedene du har sett på, huskes i nettleseren din under «Dine steder». Du kan fjerne dem ved å slette nettstedsdata.</li>
+<li>Søker du på et sted vi ikke har, sendes søkeordet til Kartverket for å finne nærmeste sted.</li>
+<li>Siden ligger på GitHub Pages, som kan føre tekniske logger, for eksempel IP-adresse, av sikkerhetshensyn.</li>
+</ul>
 <h2>Kontakt</h2>
 <p>${esc(cfg.contactEmail)}</p>
 </div>` }));
