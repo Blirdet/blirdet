@@ -31,6 +31,7 @@ function compact(json) {
       t: t.time,
       temp: d.instant.details.air_temperature,
       cloud: d.instant.details.cloud_area_fraction,
+      wind: d.instant.details.wind_speed,
       precip: next.details?.precipitation_amount ?? 0,
       hours,
       symbol: next.summary?.symbol_code || '',

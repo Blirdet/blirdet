@@ -22,6 +22,8 @@ function load(name) {
 const history = load('history');
 const live = load('live');
 SAMPLE = SAMPLE || history.sample || live.sample;
+// Nyttårsaften: ekte data publiseres, eksempeldata brukes bare i forhåndsvisning.
+const nyttar = SAMPLE ? (exists('data/sample/nyttar.json') ? readJson('data/sample/nyttar.json') : null) : (exists('data/nyttar.json') ? readJson('data/nyttar.json') : null);
 
 const DIST = join(ROOT, 'dist');
 rmSync(DIST, { recursive: true, force: true });
@@ -33,6 +35,9 @@ const now = new Date(live.generated);
 const today = osloParts(now);
 const xYear = today.m === 12 && today.d > 26 ? today.y + 1 : today.y;
 const daysToXmas = Math.round((Date.UTC(xYear, 11, 24) - Date.UTC(today.y, today.m - 1, today.d)) / 86400000);
+const daysToNye = Math.round((Date.UTC(today.y, 11, 31) - Date.UTC(today.y, today.m - 1, today.d)) / 86400000);
+const nyeSeason = daysToNye >= 0 && daysToNye <= 31;
+const fmt1 = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
 const MIN = history.minCm ?? cfg.whiteChristmasMinCm;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pctFmt = (x) => `${Math.round(x)} %`;
@@ -70,6 +75,8 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  firework: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   moonc: '<path d="M15.5 3a5 5 0 0 0 5.5 6 5 5 0 0 1-5.5-6z"/><path d="M7 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.4 1.6A2.8 2.8 0 0 0 7 20z"/>',
   locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
@@ -108,6 +115,8 @@ const searchBox = (id, light = false, compact = false) => `<form class="search${
 const searchScript = (depth, mode = 'jul') => {
   const data = mode === 'nordlys'
     ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
+    : mode === 'nyttar'
+    ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
   return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : ' %'}';
 const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
@@ -137,7 +146,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
   sitemap.push(path);
   // Spørsmålene er menyen: samme liste i toppen og nederst, med tidshorisont.
   const qs = lang === 'nb'
-    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
+    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ...(nyttar && nyeSeason ? [['nyttar', 'nyttarsaften/', 'Blir det fint på nyttårsaften?', `${daysToNye} dager til nyttår`, 'firework', 'c-sun']] : []), ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
     : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
   const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
   const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</p>${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
@@ -178,7 +187,7 @@ ${body}
 <nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, nav === 'nordlys' && lang === 'nb' ? 'nordlys' : 'jul') : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -214,6 +223,17 @@ const aurAll = [
 const crumbsLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) });
 const ranked = places.filter((p) => p.st).sort((a, b) => b.st.pct - a.st.pct);
 ranked.forEach((p, i) => (p.rank = i + 1));
+function nyStats(p) {
+  const h = nyttar?.places?.[p.slug];
+  if (!h || h.years.length < 10) return null;
+  const WL = nyttar.windLimit, PL = nyttar.precipLimit;
+  const years = h.years.map((y) => ({ ...y, wet: y.precip >= PL, windy: y.wind >= WL, snow: y.precip >= PL && y.temp !== null && y.temp <= 0.5 }));
+  const fine = years.filter((y) => !y.wet && !y.windy);
+  const temps = years.filter((y) => y.temp !== null);
+  return { years, n: years.length, fine: fine.length, pct: (fine.length / years.length) * 100, wet: years.filter((y) => y.wet).length, windy: years.filter((y) => y.windy).length, snow: years.filter((y) => y.snow).length, lastFine: [...fine].pop(), avgTemp: temps.length ? temps.reduce((a, y) => a + y.temp, 0) / temps.length : null, station: h.stations?.[0] };
+}
+for (const p of places) p.ny = nyStats(p);
+const nyRanked = places.filter((p) => p.ny).sort((a, b) => b.ny.pct - a.ny.pct);
 
 const kind = (d) => (d.snow >= d.precip * 0.7 ? 'snø' : d.snow <= d.precip * 0.3 ? 'regn' : 'sludd og regn');
 
@@ -315,6 +335,7 @@ ${miniGrid(feat.st)}
 <div class="qs">
 <a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen der du bor</span><span class="go c-blue">Se stedene →</span></a>
 <a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span><strong class="qt">${ico('aurora', 'c-green')}Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
+${nyttar && nyRanked.length && nyeSeason ? `<a class="q" href="${url(0, 'nyttarsaften/')}"><span class="when">${daysToNye} dager til nyttår</span><strong class="qt">${ico('firework', 'c-sun')}Blir det fint på nyttårsaften?</strong><span class="ans">Tørt og lite vind ved midnatt</span><span class="go c-sun">Se stedene →</span></a>` : ''}
 </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
@@ -399,6 +420,12 @@ ${(() => {
     return `<h2>Mer for ${esc(p.name)}</h2>
 <a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${a.score > 0 ? `${labelNo(a.score)}: best rundt kl. ${fmtTime(a.t)}, med ${a.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${a.score}<small>/100</small></span></a>`;
   })()}
+${(() => {
+    if (!p.ny || !nyeSeason) return '';
+    const ap = aurAll.find((x) => x.p.slug === p.slug);
+    const shown = ap && !(p.lat < AURORA_LAT && ap.best.score < 25);
+    return `${shown ? '' : `<h2>Mer for ${esc(p.name)}</h2>`}<a class="more-q" style="margin-top:10px" href="${url(2, `nyttarsaften/${p.slug}/`)}"><span class="when">${daysToNye} dager til nyttår</span>${ico('firework', 'c-sun')}<span class="mq-t"><strong>Blir det fint på nyttårsaften?</strong><span>${p.ny.fine} av ${p.ny.n} nyttårsnetter var tørre og med lite vind.</span></span><span class="mq-n">${Math.round(p.ny.pct)}<small>%</small></span></a>`;
+  })()}
 <h2>I nærheten</h2>
 <ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `hvit-jul/${o.slug}/`)}">${ring(o.st.pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.st.pct)} %</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
@@ -432,6 +459,97 @@ for (const r of regions) {
     desc: `Se sjansen for hvit jul i ${r.name}. Størst sjanse har ${top.name} med ${Math.round(top.st.pct)} %, basert på snømålinger julaften siden ${history.from}.`,
     body, jsonld: [crumbsLd([['Forside', ''], ['Hvit jul', 'hvit-jul/'], [r.name, `hvit-jul/fylke/${r.slug}/`]])],
   }));
+}
+
+// ---------- Nyttårsaften ----------
+function nyeStatus(p) {
+  const WL = nyttar.windLimit, PL = nyttar.precipLimit;
+  const target = Date.UTC(today.y, 11, 31, 23);
+  const fc = live.places[p.slug]?.forecast || [];
+  let f = null, best = 3 * 3600000 + 1;
+  for (const x of fc) { const d = Math.abs(new Date(x.t).getTime() - target); if (d < best) { best = d; f = x; } }
+  if (f && daysToNye >= 0) {
+    const precip = f.hours > 1 ? f.precip / f.hours * 2 : f.precip * 2;
+    const wet = precip >= PL, windy = typeof f.wind === 'number' && f.wind >= WL;
+    const head = !wet && !windy ? 'Ser bra ut for fyrverkeri' : windy ? 'Meldt mye vind ved midnatt' : 'Meldt nedbør ved midnatt';
+    const windTxt = typeof f.wind === 'number' ? `${fmt1(f.wind)} m/s vind og ` : '';
+    return { head, icon: !wet && !windy ? 'firework' : windy ? 'wind' : f.temp <= 0.5 ? 'snowfall' : 'rain', level: !wet && !windy ? 'høy' : 'lav', text: `Prognosen for midnatt: ${r0(f.temp)} °C, ${windTxt}${wet ? 'nedbør' : 'oppholdsvær'}. Den kan endre seg, og siden oppdateres fire ganger i døgnet.` };
+  }
+  if (!nyeSeason) return null;
+  return { head: `${daysToNye} dager til nyttårsaften`, icon: 'calendar', level: null, text: 'Prognosen for midnatt kommer rundt 22. desember. Til da er historikken det beste du har.' };
+}
+const nyAll = (st) => { const all = []; for (let y = nyttar.from; y <= nyttar.to; y++) all.push(st.years.find((r) => r.year === y) || { year: y, na: true }); return all; };
+function nyTiles(p, st) {
+  const WL = nyttar.windLimit;
+  const cells = nyAll(st).map((r) => {
+    if (r.na) return `<li class="tile na" title="${r.year}: ingen måling"><b>${r.year}</b>–</li>`;
+    const fine = !r.wet && !r.windy;
+    const icon = fine ? 'firework' : r.windy && !r.wet ? 'wind' : r.snow ? 'snowfall' : 'rain';
+    const txt = r.wet && !r.windy ? `${fmt1(r.precip)} mm` : `${fmt1(r.wind)} m/s`;
+    return `<li class="tile${fine ? ' w' : ''}" title="${r.year}: ${fmt1(r.wind)} m/s, ${fmt1(r.precip)} mm${r.temp !== null ? `, ${r0(r.temp)} °C` : ''}">${ico(icon)}<b>${r.year}</b>${txt}</li>`;
+  }).join('');
+  return `<section class="years" aria-label="Været ved midnatt nyttårsaften per år">
+<h2>${nyAll(st).length} nyttårsnetter i ${esc(p.name)}</h2>
+<ul class="tiles" style="list-style:none;margin:0;padding:0">${cells}</ul>
+<div class="legend"><span><i class="w"></i>Fint fyrverkerivær</span><span><i></i>Nedbør eller mye vind</span><span><i class="na"></i>Ingen måling</span><span>Tallet er vinden ved midnatt, eller nedbøren hvis det regnet eller snødde.</span></div>
+</section>`;
+}
+if (nyttar && nyRanked.length) {
+  const WL = nyttar.windLimit;
+  const top = nyRanked.slice(0, 8), bottom = nyRanked.slice(-8).reverse();
+  const list = (xs, low) => `<ol class="rank${low ? ' low' : ''}">${xs.map((p) => `<li><a href="${url(1, `nyttarsaften/${p.slug}/`)}">${esc(p.name)}</a><span class="meter"><i style="width:${p.ny.pct.toFixed(0)}%"></i></span><span class="num">${pctFmt(p.ny.pct)}</span></li>`).join('')}</ol>`;
+  const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
+<p class="kicker" style="color:var(--nightSoft)">${nyeSeason ? `${daysToNye} dager til nyttårsaften` : 'Nyttårsaften'}</p>
+<h1>Blir det fint vær på nyttårsaften?</h1>
+<p class="lead">Se hvor ofte det har vært tørt og lite vind ved midnatt der du bor.</p>
+</div></section>
+<section class="band"><div class="wrap grid2">
+<div class="card"><h2>Oftest fint fyrverkerivær</h2>${list(top)}</div>
+<div class="card"><h2>Sjeldnest fint fyrverkerivær</h2>${list(bottom, true)}</div>
+</div>
+<div class="wrap"><h2>Alle steder</h2>
+<ul class="chips">${[...nyRanked].sort((a, b) => a.name.localeCompare(b.name, 'nb')).map((p) => `<li><a href="${url(1, `nyttarsaften/${p.slug}/`)}">${esc(p.name)} <span class="small">${Math.round(p.ny.pct)} %</span></a></li>`).join('')}</ul>
+<p class="method" style="margin-top:28px">Fint fyrverkerivær betyr oppholdsvær fra kl. 23 til 01 og under ${WL} m/s vind ved midnatt, målt ved nærmeste målestasjon hver nyttårsaften siden ${nyttar.from}. <a href="${url(1, 'om/')}">Les mer om tallene</a></p>
+</div></section>`;
+  write('nyttarsaften/index.html', page({ depth: 1, path: 'nyttarsaften/', nav: 'nyttar', title: `Blir det fint vær på nyttårsaften ${today.y}? Se sjansen der du bor | ${cfg.siteName}`, desc: `Se hvor ofte det har vært tørt og lite vind ved midnatt nyttårsaften i ${nyRanked.length} norske byer, og følg prognosen fram mot nyttår.`, body }));
+
+  for (const p of nyRanked) {
+    const st = p.ny, pct = Math.round(st.pct);
+    const ns = nyeStatus(p);
+    const near = nyRanked.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const faq = [
+      [`Hvor ofte er det fint fyrverkerivær i ${p.name} nyttårsaften?`, `Det var tørt og under ${WL} m/s vind ved midnatt ${st.fine} av ${st.n} nyttårsnetter med måling fra ${nyttar.from} til ${nyttar.to}, altså ${pct} %.`],
+      ['Hva regnes som fint fyrverkerivær?', `Oppholdsvær fra kl. 23 til 01, altså under ${String(nyttar.precipLimit).replace('.', ',')} mm nedbør, og under ${WL} m/s vind ved midnatt. Med mer vind enn dette blåser raketter og røyk lett av gårde.`],
+      [`Hvor ofte snør det nyttårsaften i ${p.name}?`, `Det snødde ved midnatt ${st.snow} av ${st.n} nyttårsnetter med måling. Regn eller sludd kom ${st.wet - st.snow} ganger.`],
+      ['Når kommer prognosen for nyttårsaften?', 'MET sine prognoser går omtrent ni dager fram i tid, så prognosen for midnatt kommer rundt 22. desember. Siden oppdateres fire ganger i døgnet.'],
+      ['Hvilken målestasjon brukes?', `Vind og nedbør kommer fra nærmeste målestasjon innen 35 km som har målt det aktuelle året${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}.`],
+    ];
+    const body = `<div class="wrap" style="max-width:920px">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nyttarsaften/')}">Nyttårsaften</a> / ${esc(p.name)}</p>
+<h1>Blir det fint vær på nyttårsaften i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${st.fine} av ${st.n} nyttårsnetter</b> siden ${nyttar.from} var det tørt og under ${WL} m/s vind ved midnatt i ${esc(p.name)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+${ns ? `<section class="status card lvl-${ns.level || 'na'}"><div class="status-head">${ico(ns.icon)}<h2>${esc(ns.head)}</h2></div><p>${ns.text}</p></section>` : ''}
+${nyTiles(p, st)}
+<div class="facts">
+<div class="fact"><b>${Math.round(((st.n - st.wet) / st.n) * 100)} %</b><span>tørt ved midnatt</span></div>
+<div class="fact"><b>${Math.round(((st.n - st.windy) / st.n) * 100)} %</b><span>under ${WL} m/s vind</span></div>
+<div class="fact"><b>${st.avgTemp !== null ? r0(st.avgTemp) + '°' : '–'}</b><span>snittemperatur ved midnatt</span></div>
+<div class="fact"><b>${st.lastFine ? st.lastFine.year : 'Ingen'}</b><span>sist det var fint fyrverkerivær</span></div>
+</div>
+${p.st && daysToXmas >= 0 && daysToXmas <= 40 ? `<h2>Mer for ${esc(p.name)}</h2>
+<a class="more-q" href="${url(2, `hvit-jul/${p.slug}/`)}"><span class="when">${daysToXmas} dager til jul</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${p.st.white} av ${p.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(p.st.pct)}<small>%</small></span></a>` : ''}
+<h2>I nærheten</h2>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `nyttarsaften/${o.slug}/`)}">${ring(o.ny.pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.ny.pct)} %</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+</div>`;
+    write(`nyttarsaften/${p.slug}/index.html`, page({
+      depth: 2, path: `nyttarsaften/${p.slug}/`, nav: 'nyttar', title: `Blir det fint vær på nyttårsaften i ${p.name}? Sjansen er ${pct} %`,
+      desc: `Det var tørt og lite vind ved midnatt i ${p.name} ${st.fine} av ${st.n} nyttårsnetter siden ${nyttar.from}. Se været år for år og prognosen for midnatt.`,
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Nyttårsaften', 'nyttarsaften/'], [p.name, `nyttarsaften/${p.slug}/`]])],
+    }));
+  }
 }
 
 // ---------- Nordlys ----------
@@ -574,7 +692,9 @@ write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om talle
 <p>En stasjon er ett punkt. Snødybden kan variere mye innen samme kommune, særlig med høyden over havet.</p>
 <h2>Prognosen</h2>
 <p>Prognosen kommer fra MET sitt Locationforecast-API og oppdateres fire ganger i døgnet. Den går omtrent ni dager fram i tid. Nedbør regnes som snø når temperaturen er 0,5 °C eller lavere.</p>
-<h2>Nordlys</h2>
+${nyttar ? `<h2>Nyttårsaften</h2>
+<p>Vi regner det som fint fyrverkerivær når det er oppholdsvær fra kl. 23 til 01 (under ${String(nyttar.precipLimit).replace('.', ',')} mm nedbør) og under ${nyttar.windLimit} m/s vind ved midnatt. Målingene kommer fra nærmeste målestasjon innen 35 km som har målt vind og nedbør det året, fra ${nyttar.from} til ${nyttar.to}.</p>
+` : ''}<h2>Nordlys</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>
 <h2>Kilder og lisens</h2>
 <p>Værdata: <a href="https://api.met.no/">MET Norway</a> og <a href="https://frost.met.no/">Frost</a>, lisensiert under CC BY 4.0 og NLOD. Kp-indeks: <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p>

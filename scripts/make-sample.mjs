@@ -33,7 +33,7 @@ function fakeForecast(p, steps) {
     cloud = clamp(cloud + (rnd() - 0.5) * 35, 0, 100);
     const temp = Math.round((4 - (p.lat - 58) * 0.9 + Math.sin(i / 9) * 3 + (rnd() - 0.5) * 2) * 10) / 10;
     const precip = cloud > 75 && rnd() > 0.5 ? Math.round(rnd() * (hourly ? 1.5 : 6) * 10) / 10 : 0;
-    out.push({ t: t.toISOString(), temp, cloud: Math.round(cloud), precip, hours: hourly ? 1 : 6, symbol: precip ? (temp <= 0.5 ? 'snow' : 'rain') : cloud > 60 ? 'cloudy' : 'clearsky_night' });
+    out.push({ t: t.toISOString(), temp, cloud: Math.round(cloud), wind: Math.round(rnd() * 90) / 10, precip, hours: hourly ? 1 : 6, symbol: precip ? (temp <= 0.5 ? 'snow' : 'rain') : cloud > 60 ? 'cloudy' : 'clearsky_night' });
   }
   return out;
 }
@@ -49,6 +49,18 @@ for (const p of places) {
 }
 for (const p of aurora) live.aurora[slug(p.name)] = { forecast: fakeForecast(p, 48) };
 
+const nyttar = { generated: now.toISOString(), sample: true, from: cfg.historyFromYear, to: cfg.historyToYear, windLimit: 8, precipLimit: 0.2, places: {} };
+for (const p of places) {
+  const coastal = p.lon < 7.5;
+  const years = [];
+  for (let y = cfg.historyFromYear; y <= cfg.historyToYear; y++) {
+    if (rnd() < 0.1) continue;
+    const wet = rnd() < (coastal ? 0.45 : 0.25);
+    years.push({ year: y, wind: Math.round(rnd() * (coastal ? 14 : 8) * 10) / 10, precip: wet ? Math.round(rnd() * 30) / 10 + 0.2 : 0, temp: Math.round((2 - (p.lat - 58) * 1.2 + (rnd() - 0.5) * 12) * 10) / 10 });
+  }
+  nyttar.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 0, km: 3 }], years };
+}
+writeJson('data/sample/nyttar.json', nyttar);
 writeJson('data/sample/history.json', history);
 writeJson('data/sample/live.json', live);
 console.log('Lagret eksempeldata i data/sample/');
