@@ -174,7 +174,7 @@ ${menu}
 ${body}
 </main>
 <footer class="foot"><div class="wrap foot-grid">
-<div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, basert på flere tiår med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
+<div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
 <nav class="foot-links"><b>${lang === 'nb' ? 'Hva lurer du på?' : 'Questions'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
@@ -264,7 +264,7 @@ function xmasStatus(p) {
   return {
     head: `${daysToXmas} dager til julaften`,
     level: null,
-    text: `Prognosen for selve julaften kommer rundt ${fmtDateNo(etaDate).replace(/ \d{4}$/, '')}. Fram til da gir den historiske sjansen og de neste dagenes vær den beste pekepinnen.`,
+    text: `Prognosen for julaften kommer rundt ${fmtDateNo(etaDate).replace(/ \d{4}$/, '')}. Til da er historikken og været de neste dagene det beste du har.`,
     days: outlook,
   };
 }
@@ -276,7 +276,7 @@ function tiles(p, st) {
     const white = r.cm >= MIN;
     return `<li class="tile${white ? ' w' : ''}" title="${r.year}: ${r.cm} cm">${ico(white ? 'flake' : 'bare')}<b>${r.year}</b>${r.cm} cm</li>`;
   }).join('');
-  return `<section class="years card" aria-label="Snødybde julaften per år">
+  return `<section class="years" aria-label="Snødybde julaften per år">
 <h2>${allYears(st).length} juler i ${esc(p.name)}</h2>
 <ul class="tiles" style="list-style:none;margin:0;padding:0">${cells}</ul>
 <div class="legend"><span><i class="w"></i>Hvit jul</span><span><i></i>Bar bakke</span><span><i class="na"></i>Ingen måling</span><span>Tallet er snødybden julaften.</span></div>
@@ -299,7 +299,7 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
 <div>
 <p class="kicker" style="color:var(--nightSoft)">${daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Planlegg etter været'}</p>
 <h1>Blir det hvit jul i ${xYear}?</h1>
-<p class="lead">Se hvor ofte det har vært snø julaften der du bor, basert på ${history.to - history.from + 1} år med målinger fra Meteorologisk institutt, og følg prognosen fram mot jul.</p>
+<p class="lead">Vi har sjekket snødybden hver julaften de siste ${history.to - history.from + 1} årene. Søk opp stedet ditt og se hvor ofte det har blitt hvit jul.</p>
 ${searchBox('q')}
 <div class="pop" data-mine><button type="button" class="loc" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button>${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}<span>${Math.round(p.st.pct)} %</span></a>`).join('')}</div>
 </div>
@@ -313,8 +313,8 @@ ${miniGrid(feat.st)}
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Hva lurer du på?</h2>
 <div class="qs">
-<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span>${ico('snow', 'c-blue')}<strong>Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
-<a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<strong>Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
+<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
+<a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span><strong class="qt">${ico('aurora', 'c-green')}Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
 </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
@@ -328,13 +328,8 @@ ${miniGrid(feat.st)}
 <ul class="chips">${regions.map((r) => `<li><a href="${url(0, `hvit-jul/fylke/${r.slug}/`)}">${esc(r.name)} <span class="small">${Math.round(r.list.reduce((a, p) => a + p.st.pct, 0) / r.list.length)} %</span></a></li>`).join('')}</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
-<h2 style="margin-top:0">Slik finner vi svaret</h2>
-<div class="how">
-<div>${ico('chart')}<strong>${history.to - history.from + 1} år med målinger</strong><p>Snødybde julaften fra nærmeste målestasjon, hvert år siden ${history.from}.</p></div>
-<div>${ico('fresh')}<strong>Fersk prognose</strong><p>MET sin prognose, hentet fire ganger i døgnet når datoen nærmer seg.</p></div>
-<div>${ico('check')}<strong>Ett tydelig svar</strong><p>En prosent og en dom i ord, så du ser med en gang hva du kan vente deg.</p></div>
-</div>
-<p class="small" style="margin-top:22px">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har. Vi legger til flere steder fortløpende.</p>
+<p class="method">Tallene er snødybden julaften ved nærmeste målestasjon, ${history.from}–${history.to}. Prognosen hentes fra MET fire ganger i døgnet. <a href="${url(0, 'om/')}">Om tallene</a></p>
+<p class="small">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har.</p>
 </div></section>`;
   write('index.html', page({
     depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen for ${ranked.length} steder i Norge`,
@@ -374,7 +369,7 @@ for (const p of places) {
   const snow = live.places[p.slug]?.snowNow;
   const f0 = (live.places[p.slug]?.forecast || [])[0];
   const sy = f0 ? SYM(f0.symbol) : null;
-  const noteHtml = f0 || snow ? `<div class="now card">${f0 ? `<div class="now-i">${ico(sy[0], sy[1])}<b>${r0(f0.temp)}°</b><span>${sy[2]}<small>Været nå</small></span></div>` : ''}${snow ? `<div class="now-i">${ico('ruler', 'w-snowd')}<b>${snow.cm}<em>cm</em></b><span>snø på bakken<small>${esc(snow.stationName || snow.station)}, ${fmtDateNo(new Date(snow.time)).replace(/ \d{4}$/, '')}</small></span></div>` : ''}</div>` : '';
+  const noteHtml = f0 || snow ? `<div class="now">${f0 ? `<div class="now-i">${ico(sy[0], sy[1])}<b>${r0(f0.temp)}°</b><span>${sy[2]}<small>Været nå</small></span></div>` : ''}${snow ? `<div class="now-i">${ico('ruler', 'w-snowd')}<b>${snow.cm}<em>cm</em></b><span>snø på bakken<small>${esc(snow.stationName || snow.station)}, ${fmtDateNo(new Date(snow.time)).replace(/ \d{4}$/, '')}</small></span></div>` : ''}</div>` : '';
   const reg = regionOf(p);
   const statusHtml = status ? `<section class="status card lvl-${status.level || 'na'}"><div class="status-head">${ico(status.level ? 'snowfall' : 'calendar')}<h2>${esc(status.head)}</h2></div><p>${status.text}</p>${status.days ? dayCards(status.days) : ''}</section>` : '';
   const faq = [
@@ -386,9 +381,8 @@ for (const p of places) {
   faq.push([`Hvorfor brukes målestasjonen ${st.station ? st.station.name : 'i nærheten'}?`, `Tallene bygger på snødybde målt julaften ved ${st.station ? `${st.station.name}, ${st.station.km} km unna` : 'nærmeste målestasjon'}. Mangler stasjonen et år, bruker vi neste stasjon innen 35 km. Høyde over havet betyr mye: et nabolag høyere opp kan ha snø selv om stasjonen har bar bakke.`]);
   const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs" data-visit="${p.slug}"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'hvit-jul/')}">Hvit jul</a> / ${reg ? `<a href="${url(2, `hvit-jul/fylke/${reg.slug}/`)}">${esc(reg.name)}</a> / ` : ''}${esc(p.name)}</p>
-<p class="kicker">Hvit jul · ${esc(p.region)}</p>
 <h1>Blir det hvit jul i ${esc(p.name)} i ${xYear}?</h1>
-<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${st.white} av ${st.n} julaftener</b> med måling siden ${history.from} hadde minst ${MIN} cm snø i ${esc(p.name)}. Det gir plass ${p.rank} av ${ranked.length} steder.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${st.white} av ${st.n} julaftener</b> med måling siden ${history.from} hadde minst ${MIN} cm snø i ${esc(p.name)}. ${esc(p.name)} er nummer ${p.rank} av ${ranked.length} steder.</p><div class="actions">${shareBtn('nb')}</div></div></div>
 ${noteHtml}
 ${statusHtml}
 ${tiles(p, st)}
@@ -410,7 +404,7 @@ ${(() => {
 <h2>Spørsmål og svar</h2>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <p class="small" style="margin-top:14px"><a href="${url(2, 'om/')}">Les mer om metoden</a></p>
-<section class="again card"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
 </div>`;
   write(`hvit-jul/${p.slug}/index.html`, page({
     depth: 2, path: `hvit-jul/${p.slug}/`, title: `Blir det hvit jul i ${p.name} i ${xYear}? Sjansen er ${pct} %`,
@@ -426,7 +420,6 @@ for (const r of regions) {
   const others = regions.filter((o) => o !== r);
   const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(3, '')}">Forside</a> / <a href="${url(3, 'hvit-jul/')}">Hvit jul</a> / ${esc(r.name)}</p>
-<p class="kicker">Hvit jul · fylke</p>
 <h1>Blir det hvit jul i ${esc(r.name)} i ${xYear}?</h1>
 <div class="answer card">${gauge(avg, 100, '%')}<div><p class="verdict">${verdict(avg)}</p><p>Stedene i ${esc(r.name)} har i snitt hatt <b>hvit jul ${avg} % av julaftenene</b> siden ${history.from}. Størst sjanse har ${esc(top.name)} (${Math.round(top.st.pct)} %), minst har ${esc(low.name)} (${Math.round(low.st.pct)} %).</p><div class="actions">${shareBtn('nb')}</div></div></div>
 <div class="card" style="padding:22px 24px 12px"><h2 style="margin:0 0 6px;font-size:22px">Alle steder i ${esc(r.name)}</h2>
@@ -529,7 +522,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   const hh = (t) => fmtTime(t);
   const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
 <h1>Blir det nordlys i kveld?</h1>
-<p>Nordlysvarsel time for time for ${all.length} steder i hele Norge. Sjansen er best fra Trøndelag og nordover. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
+<p>Sjansen for nordlys time for time på ${all.length} steder, ut fra skyer, mørke og nordlysaktivitet. Best fra Trøndelag og nordover.</p>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Best i kveld</h2>

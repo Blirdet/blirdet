@@ -300,3 +300,20 @@ details p{margin:.6em 0 0;color:var(--soft)}
 @media(max-width:380px){.answer{grid-template-columns:1fr}}
 @media(max-width:600px){.now-i{gap:10px}.now-i svg.i{width:30px;height:30px}.now-i b{font-size:26px}.now-i small{display:none}}
 @media(max-width:600px){.q{padding:18px;gap:8px}.q svg.i{width:30px;height:30px}}
+
+/* UTKAST: roligere uttrykk */
+.hero{background:var(--night)}
+.verdict{background:none!important;padding:0!important;font-size:15px!important;letter-spacing:.01em}
+.feature-top .verdict{font-size:14px!important}
+.q .qt{display:flex;align-items:center;gap:10px}
+.q .qt svg.i{width:26px;height:26px}
+.now{display:flex;flex-wrap:wrap;gap:6px 28px;padding:4px 2px 18px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.years{padding:28px 0 8px;margin:8px 0 0;border-top:1px solid var(--line)}
+.facts{gap:0;margin:20px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact{background:none;border:0;border-radius:0;padding:16px 4px}
+.fact+.fact{border-left:1px solid var(--line);padding-left:18px}
+.near{gap:0 28px}
+.near a{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px}
+.again{margin-top:40px;padding:28px 0 0;border-top:1px solid var(--line)}
+.method{font-size:16px;color:var(--soft);max-width:70ch;padding-top:22px;border-top:1px solid var(--line)}
+@media(max-width:600px){.fact:nth-child(3){border-left:0;padding-left:4px}.fact:nth-child(n+3){border-top:1px solid var(--line)}}
