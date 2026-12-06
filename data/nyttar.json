@@ -1,0 +1,6476 @@
+{
+ "generated": "2026-12-06T16:20:34.258Z",
+ "sample": false,
+ "from": 1996,
+ "to": 2025,
+ "windLimit": 8,
+ "precipLimit": 0.2,
+ "places": {
+  "oslo": {
+   "stations": [
+    {
+     "id": "SN18690",
+     "name": "E18 HJORTNES",
+     "masl": 20,
+     "km": 3
+    },
+    {
+     "id": "SN18210",
+     "name": "OSLO - HOVIN",
+     "masl": 100,
+     "km": 3
+    },
+    {
+     "id": "SN18700",
+     "name": "OSLO - BLINDERN",
+     "masl": 94,
+     "km": 4
+    },
+    {
+     "id": "SN18950",
+     "name": "TRYVANNSHØGDA",
+     "masl": 514,
+     "km": 9
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -13.3
+    },
+    {
+     "year": 1997,
+     "wind": 2.7,
+     "precip": 0.4,
+     "temp": 1.7
+    },
+    {
+     "year": 1998,
+     "wind": 1.9,
+     "precip": 0.1,
+     "temp": -0.2
+    },
+    {
+     "year": 1999,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": -8
+    },
+    {
+     "year": 2000,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -15.2
+    },
+    {
+     "year": 2001,
+     "wind": 0.8,
+     "precip": 1.8,
+     "temp": -14.7
+    },
+    {
+     "year": 2002,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -14.1
+    },
+    {
+     "year": 2003,
+     "wind": 1,
+     "precip": 0,
+     "temp": -10.5
+    },
+    {
+     "year": 2004,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -4.9
+    },
+    {
+     "year": 2009,
+     "wind": 7.1,
+     "precip": 0,
+     "temp": -5.9
+    },
+    {
+     "year": 2010,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 3.3
+    },
+    {
+     "year": 2011,
+     "wind": 2.8,
+     "precip": 0.1,
+     "temp": -2.3
+    },
+    {
+     "year": 2012,
+     "wind": 4,
+     "precip": 0,
+     "temp": 4.8
+    },
+    {
+     "year": 2013,
+     "wind": 3,
+     "precip": 0,
+     "temp": 5
+    },
+    {
+     "year": 2014,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": 0.4
+    },
+    {
+     "year": 2015,
+     "wind": 2.5,
+     "precip": 0.2,
+     "temp": 1.1
+    },
+    {
+     "year": 2016,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": 2.5
+    },
+    {
+     "year": 2017,
+     "wind": 4.1,
+     "precip": 0.1,
+     "temp": 0.3
+    },
+    {
+     "year": 2018,
+     "wind": 6.2,
+     "precip": 0,
+     "temp": 5.8
+    },
+    {
+     "year": 2019,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": 3.2
+    },
+    {
+     "year": 2020,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -0.2
+    },
+    {
+     "year": 2021,
+     "wind": 3,
+     "precip": 0,
+     "temp": -2
+    },
+    {
+     "year": 2022,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -1.7
+    },
+    {
+     "year": 2023,
+     "wind": 5.1,
+     "precip": 0,
+     "temp": -4.3
+    },
+    {
+     "year": 2024,
+     "wind": 6.1,
+     "precip": 0.2,
+     "temp": -3.5
+    },
+    {
+     "year": 2025,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -0.4
+    }
+   ]
+  },
+  "bergen": {
+   "stations": [
+    {
+     "id": "SN50540",
+     "name": "BERGEN - FLORIDA",
+     "masl": 12,
+     "km": 1
+    }
+   ],
+   "years": [
+    {
+     "year": 2011,
+     "wind": 5.2,
+     "precip": 0.7,
+     "temp": 5.4
+    },
+    {
+     "year": 2012,
+     "wind": 3.2,
+     "precip": 2.3,
+     "temp": 6.2
+    },
+    {
+     "year": 2013,
+     "wind": 7.1,
+     "precip": 0,
+     "temp": 8.4
+    },
+    {
+     "year": 2014,
+     "wind": 4.4,
+     "precip": 4.3,
+     "temp": 6.7
+    },
+    {
+     "year": 2015,
+     "wind": 6.8,
+     "precip": 0,
+     "temp": 7.5
+    },
+    {
+     "year": 2016,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": 3.5
+    },
+    {
+     "year": 2017,
+     "wind": 8,
+     "precip": 1.1,
+     "temp": 4.4
+    },
+    {
+     "year": 2018,
+     "wind": 6.8,
+     "precip": 0.7,
+     "temp": 6.5
+    },
+    {
+     "year": 2019,
+     "wind": 4.1,
+     "precip": 0.5,
+     "temp": 6.3
+    },
+    {
+     "year": 2020,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -0.4
+    },
+    {
+     "year": 2021,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": 2.7
+    },
+    {
+     "year": 2022,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": 0.2
+    },
+    {
+     "year": 2023,
+     "wind": 7.9,
+     "precip": 0,
+     "temp": 5.7
+    },
+    {
+     "year": 2024,
+     "wind": 0.9,
+     "precip": 0.1,
+     "temp": 1.1
+    },
+    {
+     "year": 2025,
+     "wind": 1.1,
+     "precip": 3.1,
+     "temp": 2.6
+    }
+   ]
+  },
+  "trondheim": {
+   "stations": [
+    {
+     "id": "SN68175",
+     "name": "E6 MOHOLTLIA",
+     "masl": 120,
+     "km": 3
+    },
+    {
+     "id": "SN68860",
+     "name": "TRONDHEIM - VOLL",
+     "masl": 127,
+     "km": 4
+    },
+    {
+     "id": "SN69655",
+     "name": "FROSTA",
+     "masl": 32,
+     "km": 21
+    }
+   ],
+   "years": [
+    {
+     "year": 1997,
+     "wind": 6.8,
+     "precip": 0.1,
+     "temp": 5
+    },
+    {
+     "year": 1998,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 1999,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -3.2
+    },
+    {
+     "year": 2000,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -7.7
+    },
+    {
+     "year": 2001,
+     "wind": 3.1,
+     "precip": 3,
+     "temp": -6.5
+    },
+    {
+     "year": 2002,
+     "wind": 3.2,
+     "precip": 5.9,
+     "temp": -0.6
+    },
+    {
+     "year": 2003,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -2.7
+    },
+    {
+     "year": 2004,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": 1.3
+    },
+    {
+     "year": 2005,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -3.9
+    },
+    {
+     "year": 2010,
+     "wind": 5.5,
+     "precip": 0,
+     "temp": 0.3
+    },
+    {
+     "year": 2011,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -0.3
+    },
+    {
+     "year": 2012,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": 2.1
+    },
+    {
+     "year": 2013,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": 4.2
+    },
+    {
+     "year": 2014,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": 4.6
+    },
+    {
+     "year": 2015,
+     "wind": 7.8,
+     "precip": 0,
+     "temp": 3.4
+    },
+    {
+     "year": 2016,
+     "wind": 6.3,
+     "precip": 0.1,
+     "temp": 2.3
+    },
+    {
+     "year": 2017,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2018,
+     "wind": 4.5,
+     "precip": 0.1,
+     "temp": 2.9
+    },
+    {
+     "year": 2019,
+     "wind": 4.6,
+     "precip": 1.5,
+     "temp": 3.8
+    },
+    {
+     "year": 2020,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -4.3
+    },
+    {
+     "year": 2021,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": 0.9
+    },
+    {
+     "year": 2022,
+     "wind": 4.2,
+     "precip": 0.7,
+     "temp": -1.7
+    },
+    {
+     "year": 2023,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": -5
+    },
+    {
+     "year": 2024,
+     "wind": 1,
+     "precip": 0,
+     "temp": -8.2
+    },
+    {
+     "year": 2025,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": 0.6
+    }
+   ]
+  },
+  "stavanger": {
+   "stations": [
+    {
+     "id": "SN44640",
+     "name": "STAVANGER - VÅLAND",
+     "masl": 72,
+     "km": 2
+    },
+    {
+     "id": "SN44560",
+     "name": "SOLA",
+     "masl": 7,
+     "km": 11
+    },
+    {
+     "id": "SN44300",
+     "name": "SÆRHEIM",
+     "masl": 87,
+     "km": 24
+    }
+   ],
+   "years": [
+    {
+     "year": 1997,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": 3.7
+    },
+    {
+     "year": 1998,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 2001,
+     "wind": 1.8,
+     "precip": 0.6,
+     "temp": -0.2
+    },
+    {
+     "year": 2002,
+     "wind": 3,
+     "precip": 0.4,
+     "temp": 0.6
+    },
+    {
+     "year": 2003,
+     "wind": 0,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 2004,
+     "wind": 1,
+     "precip": 0.5,
+     "temp": 2.9
+    },
+    {
+     "year": 2005,
+     "wind": 5.7,
+     "precip": 0,
+     "temp": 1.6
+    },
+    {
+     "year": 2006,
+     "wind": 11.3,
+     "precip": 2.9,
+     "temp": 8.3
+    },
+    {
+     "year": 2007,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 2008,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": 2.9
+    },
+    {
+     "year": 2009,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -5
+    },
+    {
+     "year": 2010,
+     "wind": 12.1,
+     "precip": 0,
+     "temp": 4
+    },
+    {
+     "year": 2011,
+     "wind": 9.8,
+     "precip": 0.1,
+     "temp": 6.2
+    },
+    {
+     "year": 2012,
+     "wind": 5.6,
+     "precip": 0.8,
+     "temp": 4.7
+    },
+    {
+     "year": 2013,
+     "wind": 8.9,
+     "precip": 0.1,
+     "temp": 6.2
+    },
+    {
+     "year": 2014,
+     "wind": 5.4,
+     "precip": 0.8,
+     "temp": 6.6
+    },
+    {
+     "year": 2015,
+     "wind": 8.5,
+     "precip": 0,
+     "temp": 6.9
+    },
+    {
+     "year": 2016,
+     "wind": 5.2,
+     "precip": 0.1,
+     "temp": 4.9
+    },
+    {
+     "year": 2017,
+     "wind": 7.7,
+     "precip": 1.5,
+     "temp": 5.8
+    },
+    {
+     "year": 2018,
+     "wind": 12.4,
+     "precip": 0.1,
+     "temp": 6.6
+    },
+    {
+     "year": 2019,
+     "wind": 3.2,
+     "precip": 0.3,
+     "temp": 5.9
+    },
+    {
+     "year": 2020,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2021,
+     "wind": 0.4,
+     "precip": 0.1,
+     "temp": 5.6
+    },
+    {
+     "year": 2022,
+     "wind": 0.9,
+     "precip": 0.1,
+     "temp": 0.6
+    },
+    {
+     "year": 2023,
+     "wind": 13.8,
+     "precip": 0,
+     "temp": 3.8
+    },
+    {
+     "year": 2024,
+     "wind": 7.8,
+     "precip": 1,
+     "temp": 8.1
+    },
+    {
+     "year": 2025,
+     "wind": 9.8,
+     "precip": 0.8,
+     "temp": 5.2
+    }
+   ]
+  },
+  "drammen": {
+   "stations": [
+    {
+     "id": "SN27010",
+     "name": "KONNERUD",
+     "masl": 193,
+     "km": 5
+    },
+    {
+     "id": "SN26900",
+     "name": "DRAMMEN - BERSKOG",
+     "masl": 6,
+     "km": 5
+    },
+    {
+     "id": "SN26990",
+     "name": "SANDE - GALLEBERG",
+     "masl": 60,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2004,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -8
+    },
+    {
+     "year": 2005,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2006,
+     "wind": 1.9,
+     "precip": 0.6,
+     "temp": 1
+    },
+    {
+     "year": 2007,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2008,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": -7.9
+    },
+    {
+     "year": 2009,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -11.6
+    },
+    {
+     "year": 2010,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2011,
+     "wind": 0.3,
+     "precip": 0.2,
+     "temp": -3.7
+    },
+    {
+     "year": 2012,
+     "wind": 2.5,
+     "precip": 0,
+     "temp": 3.5
+    },
+    {
+     "year": 2013,
+     "wind": 1.9,
+     "precip": 0.1,
+     "temp": 3.1
+    },
+    {
+     "year": 2014,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2015,
+     "wind": 0.8,
+     "precip": 0.4,
+     "temp": 0.1
+    },
+    {
+     "year": 2016,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -1.8
+    },
+    {
+     "year": 2017,
+     "wind": 0.1,
+     "precip": 0.2,
+     "temp": -1.8
+    },
+    {
+     "year": 2018,
+     "wind": 2.8,
+     "precip": 0.2,
+     "temp": 7.5
+    },
+    {
+     "year": 2019,
+     "wind": 0.8,
+     "precip": 0.1,
+     "temp": -3.5
+    },
+    {
+     "year": 2020,
+     "wind": 0,
+     "precip": 0.4,
+     "temp": -1.4
+    },
+    {
+     "year": 2021,
+     "wind": 1.7,
+     "precip": 0.1,
+     "temp": -4.9
+    },
+    {
+     "year": 2022,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -6.7
+    },
+    {
+     "year": 2023,
+     "wind": 1.7,
+     "precip": 3.6,
+     "temp": -5.1
+    },
+    {
+     "year": 2024,
+     "wind": 1.4,
+     "precip": 0.5,
+     "temp": -4
+    },
+    {
+     "year": 2025,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -0.4
+    }
+   ]
+  },
+  "fredrikstad": {
+   "stations": [
+    {
+     "id": "SN17000",
+     "name": "STRØMTANGEN FYR",
+     "masl": 10,
+     "km": 9
+    },
+    {
+     "id": "SN3370",
+     "name": "ØSAKER",
+     "masl": 45,
+     "km": 13
+    },
+    {
+     "id": "SN17050",
+     "name": "RÅDE - TOMB",
+     "masl": 12,
+     "km": 13
+    },
+    {
+     "id": "SN17150",
+     "name": "RYGGE",
+     "masl": 40,
+     "km": 19
+    },
+    {
+     "id": "SN17380",
+     "name": "RYGGE - HUGGENES",
+     "masl": 35,
+     "km": 22
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -9.5
+    },
+    {
+     "year": 1997,
+     "wind": 6.9,
+     "precip": 1.7,
+     "temp": 4.1
+    },
+    {
+     "year": 1998,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": 0.7
+    },
+    {
+     "year": 2001,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -10.1
+    },
+    {
+     "year": 2002,
+     "wind": 14.2,
+     "precip": 0.5,
+     "temp": -2.5
+    },
+    {
+     "year": 2003,
+     "wind": 6.1,
+     "precip": 0,
+     "temp": -7.6
+    },
+    {
+     "year": 2004,
+     "wind": 3.1,
+     "precip": 0.1,
+     "temp": -0.6
+    },
+    {
+     "year": 2005,
+     "wind": 7.8,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2007,
+     "wind": 6.9,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2008,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -6.3
+    },
+    {
+     "year": 2009,
+     "wind": 2.4,
+     "precip": 0.2,
+     "temp": -6.6
+    },
+    {
+     "year": 2010,
+     "wind": 12.1,
+     "precip": 0,
+     "temp": 3.8
+    },
+    {
+     "year": 2011,
+     "wind": 8.1,
+     "precip": 0.1,
+     "temp": 3
+    },
+    {
+     "year": 2012,
+     "wind": 8.8,
+     "precip": 0,
+     "temp": 4.2
+    },
+    {
+     "year": 2013,
+     "wind": 8.6,
+     "precip": 0,
+     "temp": 5.6
+    },
+    {
+     "year": 2014,
+     "wind": 12.6,
+     "precip": 0,
+     "temp": 5.2
+    },
+    {
+     "year": 2015,
+     "wind": 9.4,
+     "precip": 0.2,
+     "temp": 3.6
+    },
+    {
+     "year": 2016,
+     "wind": 8.6,
+     "precip": 0,
+     "temp": 6.1
+    },
+    {
+     "year": 2017,
+     "wind": 8.1,
+     "precip": 1.4,
+     "temp": 6.2
+    },
+    {
+     "year": 2018,
+     "wind": 15.1,
+     "precip": 0,
+     "temp": 6.3
+    },
+    {
+     "year": 2019,
+     "wind": 5.6,
+     "precip": 0,
+     "temp": 5.1
+    },
+    {
+     "year": 2020,
+     "wind": 2.6,
+     "precip": 0.2,
+     "temp": 1.1
+    },
+    {
+     "year": 2021,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -1.2
+    },
+    {
+     "year": 2022,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 2
+    },
+    {
+     "year": 2023,
+     "wind": 12.8,
+     "precip": 0,
+     "temp": -0.9
+    },
+    {
+     "year": 2024,
+     "wind": 4.3,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2025,
+     "wind": 10.7,
+     "precip": 0,
+     "temp": 5.1
+    }
+   ]
+  },
+  "kristiansand": {
+   "stations": [
+    {
+     "id": "SN39040",
+     "name": "KJEVIK",
+     "masl": 12,
+     "km": 8
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -12.8
+    },
+    {
+     "year": 1997,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": 3.9
+    },
+    {
+     "year": 1998,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 1.9
+    },
+    {
+     "year": 1999,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 3.3
+    },
+    {
+     "year": 2000,
+     "wind": 4.6,
+     "precip": 0.4,
+     "temp": -2.1
+    },
+    {
+     "year": 2001,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -12.2
+    },
+    {
+     "year": 2002,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -6.5
+    },
+    {
+     "year": 2003,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": -1.8
+    },
+    {
+     "year": 2008,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2009,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": -15.9
+    },
+    {
+     "year": 2010,
+     "wind": 7.3,
+     "precip": 0.1,
+     "temp": 4.6
+    },
+    {
+     "year": 2011,
+     "wind": 3.3,
+     "precip": 1.8,
+     "temp": 0.5
+    },
+    {
+     "year": 2012,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 5.6
+    },
+    {
+     "year": 2013,
+     "wind": 2.3,
+     "precip": 2,
+     "temp": 5.6
+    },
+    {
+     "year": 2014,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": 5.5
+    },
+    {
+     "year": 2015,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": 6.6
+    },
+    {
+     "year": 2016,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": 6.9
+    },
+    {
+     "year": 2017,
+     "wind": 6.3,
+     "precip": 0,
+     "temp": 5.2
+    },
+    {
+     "year": 2018,
+     "wind": 11.6,
+     "precip": 0.3,
+     "temp": 9.4
+    },
+    {
+     "year": 2019,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 6.3
+    },
+    {
+     "year": 2020,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2021,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 1.8
+    },
+    {
+     "year": 2022,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -1.8
+    },
+    {
+     "year": 2023,
+     "wind": 7.2,
+     "precip": 0.8,
+     "temp": -1.2
+    },
+    {
+     "year": 2024,
+     "wind": 4,
+     "precip": 4.9,
+     "temp": 0.2
+    },
+    {
+     "year": 2025,
+     "wind": 1,
+     "precip": 0,
+     "temp": 0.6
+    }
+   ]
+  },
+  "sandnes": {
+   "stations": [
+    {
+     "id": "SN44560",
+     "name": "SOLA",
+     "masl": 7,
+     "km": 7
+    },
+    {
+     "id": "SN44300",
+     "name": "SÆRHEIM",
+     "masl": 87,
+     "km": 11
+    },
+    {
+     "id": "SN44640",
+     "name": "STAVANGER - VÅLAND",
+     "masl": 72,
+     "km": 12
+    },
+    {
+     "id": "SN44080",
+     "name": "OBRESTAD FYR",
+     "masl": 24,
+     "km": 24
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 4,
+     "precip": 0,
+     "temp": -6.9
+    },
+    {
+     "year": 1997,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": 3.7
+    },
+    {
+     "year": 1998,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 1999,
+     "wind": 11.4,
+     "precip": 1.1,
+     "temp": 6.2
+    },
+    {
+     "year": 2001,
+     "wind": 1.8,
+     "precip": 0.6,
+     "temp": -0.2
+    },
+    {
+     "year": 2002,
+     "wind": 3,
+     "precip": 0.4,
+     "temp": 0.6
+    },
+    {
+     "year": 2003,
+     "wind": 0,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 2004,
+     "wind": 1,
+     "precip": 0.5,
+     "temp": 2.9
+    },
+    {
+     "year": 2005,
+     "wind": 5.7,
+     "precip": 0,
+     "temp": 1.6
+    },
+    {
+     "year": 2006,
+     "wind": 11.3,
+     "precip": 2.9,
+     "temp": 8.3
+    },
+    {
+     "year": 2007,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 2008,
+     "wind": 1.6,
+     "precip": 2.9,
+     "temp": 2.1
+    },
+    {
+     "year": 2009,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -11.2
+    },
+    {
+     "year": 2010,
+     "wind": 12.1,
+     "precip": 0.1,
+     "temp": 5.1
+    },
+    {
+     "year": 2011,
+     "wind": 9.8,
+     "precip": 0.4,
+     "temp": 5.7
+    },
+    {
+     "year": 2012,
+     "wind": 5.6,
+     "precip": 0.4,
+     "temp": 6.6
+    },
+    {
+     "year": 2013,
+     "wind": 8.9,
+     "precip": 0.9,
+     "temp": 6
+    },
+    {
+     "year": 2014,
+     "wind": 5.4,
+     "precip": 0.6,
+     "temp": 7.2
+    },
+    {
+     "year": 2015,
+     "wind": 8.5,
+     "precip": 0,
+     "temp": 7.1
+    },
+    {
+     "year": 2016,
+     "wind": 5.2,
+     "precip": 0.9,
+     "temp": 5.6
+    },
+    {
+     "year": 2017,
+     "wind": 7.7,
+     "precip": 0.5,
+     "temp": 5.6
+    },
+    {
+     "year": 2018,
+     "wind": 12.4,
+     "precip": 0.5,
+     "temp": 7.5
+    },
+    {
+     "year": 2019,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 6.5
+    },
+    {
+     "year": 2020,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": 2.4
+    },
+    {
+     "year": 2021,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": 4.9
+    },
+    {
+     "year": 2022,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2023,
+     "wind": 13.8,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 2024,
+     "wind": 7.8,
+     "precip": 0.6,
+     "temp": 8.7
+    },
+    {
+     "year": 2025,
+     "wind": 9.8,
+     "precip": 1.6,
+     "temp": 6.7
+    }
+   ]
+  },
+  "tromso": {
+   "stations": [
+    {
+     "id": "SN90450",
+     "name": "TROMSØ",
+     "masl": 100,
+     "km": 1
+    },
+    {
+     "id": "SN90400",
+     "name": "TROMSØ - HOLT",
+     "masl": 20,
+     "km": 2
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 4.2,
+     "precip": 0.1,
+     "temp": -2.8
+    },
+    {
+     "year": 1997,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -4.3
+    },
+    {
+     "year": 1998,
+     "wind": 5,
+     "precip": 1.9,
+     "temp": 3.9
+    },
+    {
+     "year": 1999,
+     "wind": 1,
+     "precip": 0,
+     "temp": -4.7
+    },
+    {
+     "year": 2000,
+     "wind": 6.1,
+     "precip": 0,
+     "temp": 0.3
+    },
+    {
+     "year": 2001,
+     "wind": 6,
+     "precip": 0.8,
+     "temp": -4.2
+    },
+    {
+     "year": 2002,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -11.2
+    },
+    {
+     "year": 2003,
+     "wind": 4,
+     "precip": 0,
+     "temp": -5.5
+    },
+    {
+     "year": 2004,
+     "wind": 5.3,
+     "precip": 0.1,
+     "temp": 2.3
+    },
+    {
+     "year": 2005,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -4.1
+    },
+    {
+     "year": 2006,
+     "wind": 5.6,
+     "precip": 0,
+     "temp": 4.1
+    },
+    {
+     "year": 2007,
+     "wind": 6.3,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2008,
+     "wind": 1.1,
+     "precip": 2.5,
+     "temp": -6.4
+    },
+    {
+     "year": 2009,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -7.5
+    },
+    {
+     "year": 2010,
+     "wind": 2.5,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 2011,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -6.8
+    },
+    {
+     "year": 2012,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -3.6
+    },
+    {
+     "year": 2013,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": -0.4
+    },
+    {
+     "year": 2014,
+     "wind": 5,
+     "precip": 3.3,
+     "temp": 2.3
+    },
+    {
+     "year": 2015,
+     "wind": 7.4,
+     "precip": 0,
+     "temp": 5.6
+    },
+    {
+     "year": 2016,
+     "wind": 5.3,
+     "precip": 2.6,
+     "temp": -0.1
+    },
+    {
+     "year": 2017,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": 0.6
+    },
+    {
+     "year": 2018,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2019,
+     "wind": 3.1,
+     "precip": 0.1,
+     "temp": -1
+    },
+    {
+     "year": 2020,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": 0.7
+    },
+    {
+     "year": 2021,
+     "wind": 1.8,
+     "precip": 0.3,
+     "temp": -5.1
+    },
+    {
+     "year": 2022,
+     "wind": 7,
+     "precip": 0.5,
+     "temp": -0.2
+    },
+    {
+     "year": 2023,
+     "wind": 4.3,
+     "precip": 0,
+     "temp": -7
+    },
+    {
+     "year": 2024,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": -2.5
+    },
+    {
+     "year": 2025,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -11.6
+    }
+   ]
+  },
+  "sarpsborg": {
+   "stations": [
+    {
+     "id": "SN3190",
+     "name": "SARPSBORG",
+     "masl": 57,
+     "km": 0
+    },
+    {
+     "id": "SN3370",
+     "name": "ØSAKER",
+     "masl": 45,
+     "km": 5
+    },
+    {
+     "id": "SN17050",
+     "name": "RÅDE - TOMB",
+     "masl": 12,
+     "km": 17
+    },
+    {
+     "id": "SN3290",
+     "name": "RAKKESTAD",
+     "masl": 100,
+     "km": 20
+    },
+    {
+     "id": "SN17150",
+     "name": "RYGGE",
+     "masl": 40,
+     "km": 20
+    },
+    {
+     "id": "SN17000",
+     "name": "STRØMTANGEN FYR",
+     "masl": 10,
+     "km": 22
+    },
+    {
+     "id": "SN17380",
+     "name": "RYGGE - HUGGENES",
+     "masl": 35,
+     "km": 24
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -9.5
+    },
+    {
+     "year": 1997,
+     "wind": 6.9,
+     "precip": 1.7,
+     "temp": 4.1
+    },
+    {
+     "year": 1998,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": 0.7
+    },
+    {
+     "year": 2001,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -10.1
+    },
+    {
+     "year": 2002,
+     "wind": 14.2,
+     "precip": 0.5,
+     "temp": -2.5
+    },
+    {
+     "year": 2003,
+     "wind": 6.1,
+     "precip": 0,
+     "temp": -7.6
+    },
+    {
+     "year": 2004,
+     "wind": 3.1,
+     "precip": 0.1,
+     "temp": -0.6
+    },
+    {
+     "year": 2005,
+     "wind": 4.6,
+     "precip": 0,
+     "temp": -3.1
+    },
+    {
+     "year": 2007,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2008,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -7
+    },
+    {
+     "year": 2009,
+     "wind": 0.5,
+     "precip": 0.1,
+     "temp": -14.5
+    },
+    {
+     "year": 2010,
+     "wind": 7.3,
+     "precip": 0,
+     "temp": 2.4
+    },
+    {
+     "year": 2011,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2012,
+     "wind": 4.9,
+     "precip": 0.4,
+     "temp": 5.3
+    },
+    {
+     "year": 2013,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": 4.9
+    },
+    {
+     "year": 2014,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": 3
+    },
+    {
+     "year": 2015,
+     "wind": 3.2,
+     "precip": 0.2,
+     "temp": 0.9
+    },
+    {
+     "year": 2016,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": 6.8
+    },
+    {
+     "year": 2017,
+     "wind": 2.4,
+     "precip": 1.4,
+     "temp": 2.5
+    },
+    {
+     "year": 2018,
+     "wind": 4.5,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2019,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 4
+    },
+    {
+     "year": 2020,
+     "wind": 2.3,
+     "precip": 0.2,
+     "temp": 0.8
+    },
+    {
+     "year": 2021,
+     "wind": 0,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2022,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -0.6
+    },
+    {
+     "year": 2023,
+     "wind": 7.2,
+     "precip": 0,
+     "temp": -2.8
+    },
+    {
+     "year": 2024,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": -1.8
+    },
+    {
+     "year": 2025,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": 0.8
+    }
+   ]
+  },
+  "skien": {
+   "stations": [
+    {
+     "id": "SN30330",
+     "name": "GJERPEN - ÅRHUS",
+     "masl": 41,
+     "km": 3
+    },
+    {
+     "id": "SN30255",
+     "name": "PORSGRUNN - ÅS",
+     "masl": 100,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 4.1
+    },
+    {
+     "year": 2014,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": -3.2
+    },
+    {
+     "year": 2015,
+     "wind": 1.3,
+     "precip": 0.2,
+     "temp": 1.6
+    },
+    {
+     "year": 2016,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": 2.5
+    },
+    {
+     "year": 2017,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": 0.4
+    },
+    {
+     "year": 2018,
+     "wind": 0,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2019,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -0.6
+    },
+    {
+     "year": 2020,
+     "wind": 2.6,
+     "precip": 0.2,
+     "temp": 1.2
+    },
+    {
+     "year": 2021,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": -8.5
+    },
+    {
+     "year": 2022,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2023,
+     "wind": 3.5,
+     "precip": 0.9,
+     "temp": -2.5
+    },
+    {
+     "year": 2024,
+     "wind": 1.8,
+     "precip": 0.3,
+     "temp": -2.6
+    },
+    {
+     "year": 2025,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -3.5
+    }
+   ]
+  },
+  "alesund": {
+   "stations": [
+    {
+     "id": "SN60947",
+     "name": "E136 ÅLESUND",
+     "masl": 10,
+     "km": 3
+    },
+    {
+     "id": "SN60980",
+     "name": "FV5957 GISKEBRUA",
+     "masl": 17,
+     "km": 5
+    },
+    {
+     "id": "SN60990",
+     "name": "VIGRA",
+     "masl": 22,
+     "km": 10
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 14.9,
+     "precip": 0,
+     "temp": 6.3
+    },
+    {
+     "year": 2019,
+     "wind": 16.3,
+     "precip": 0,
+     "temp": 6.9
+    },
+    {
+     "year": 2020,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": 1.3
+    },
+    {
+     "year": 2021,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 0.3
+    },
+    {
+     "year": 2022,
+     "wind": 7.3,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 2023,
+     "wind": 7,
+     "precip": 0,
+     "temp": 4.9
+    },
+    {
+     "year": 2024,
+     "wind": 10.2,
+     "precip": 0,
+     "temp": -0.6
+    },
+    {
+     "year": 2025,
+     "wind": 4.7,
+     "precip": 0,
+     "temp": 3.9
+    }
+   ]
+  },
+  "sandefjord": {
+   "stations": [
+    {
+     "id": "SN27480",
+     "name": "SANDEFJORD - NORDRE BERGAN",
+     "masl": 50,
+     "km": 5
+    },
+    {
+     "id": "SN27730",
+     "name": "E18 FOKSERØD",
+     "masl": 94,
+     "km": 6
+    },
+    {
+     "id": "SN27470",
+     "name": "TORP",
+     "masl": 88,
+     "km": 6
+    },
+    {
+     "id": "SN27420",
+     "name": "TJØME",
+     "masl": 32,
+     "km": 10
+    },
+    {
+     "id": "SN27780",
+     "name": "TJØLLING",
+     "masl": 15,
+     "km": 11
+    },
+    {
+     "id": "SN27450",
+     "name": "MELSOM",
+     "masl": 26,
+     "km": 13
+    }
+   ],
+   "years": [
+    {
+     "year": 1999,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": -5.6
+    },
+    {
+     "year": 2002,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": -5.6
+    },
+    {
+     "year": 2003,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -10.6
+    },
+    {
+     "year": 2004,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -5.1
+    },
+    {
+     "year": 2005,
+     "wind": 3.7,
+     "precip": 0.1,
+     "temp": -1.7
+    },
+    {
+     "year": 2011,
+     "wind": 1.5,
+     "precip": 0.2,
+     "temp": -2.3
+    },
+    {
+     "year": 2012,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2013,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": 5.9
+    },
+    {
+     "year": 2014,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": 3.4
+    },
+    {
+     "year": 2015,
+     "wind": 5.5,
+     "precip": 0.2,
+     "temp": 6.4
+    },
+    {
+     "year": 2016,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 7
+    },
+    {
+     "year": 2017,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": 0.3
+    },
+    {
+     "year": 2018,
+     "wind": 6,
+     "precip": 0,
+     "temp": 7.7
+    },
+    {
+     "year": 2019,
+     "wind": 5.7,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2020,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": -0.4
+    },
+    {
+     "year": 2021,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": 3.2
+    },
+    {
+     "year": 2022,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": 0.8
+    },
+    {
+     "year": 2023,
+     "wind": 6.7,
+     "precip": 5.2,
+     "temp": -3.6
+    },
+    {
+     "year": 2024,
+     "wind": 5.1,
+     "precip": 1.2,
+     "temp": -3.1
+    },
+    {
+     "year": 2025,
+     "wind": 2,
+     "precip": 0,
+     "temp": 3
+    }
+   ]
+  },
+  "haugesund": {
+   "stations": [
+    {
+     "id": "SN47260",
+     "name": "HAUGESUND LUFTHAVN",
+     "masl": 24,
+     "km": 8
+    },
+    {
+     "id": "SN47300",
+     "name": "UTSIRA FYR",
+     "masl": 55,
+     "km": 25
+    }
+   ],
+   "years": [
+    {
+     "year": 2014,
+     "wind": 7.2,
+     "precip": 3.5,
+     "temp": 7.5
+    },
+    {
+     "year": 2016,
+     "wind": 8.5,
+     "precip": 2.4,
+     "temp": 5.5
+    },
+    {
+     "year": 2017,
+     "wind": 13.4,
+     "precip": 1,
+     "temp": 7.2
+    },
+    {
+     "year": 2018,
+     "wind": 17.8,
+     "precip": 0,
+     "temp": 7.7
+    },
+    {
+     "year": 2020,
+     "wind": 4.2,
+     "precip": 0,
+     "temp": 2.5
+    },
+    {
+     "year": 2021,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": 6.2
+    },
+    {
+     "year": 2022,
+     "wind": 1.7,
+     "precip": 2,
+     "temp": 0.5
+    },
+    {
+     "year": 2023,
+     "wind": 11.4,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 2024,
+     "wind": 6.1,
+     "precip": 0.3,
+     "temp": 8
+    },
+    {
+     "year": 2025,
+     "wind": 12.5,
+     "precip": 0.2,
+     "temp": 5.9
+    }
+   ]
+  },
+  "tonsberg": {
+   "stations": [
+    {
+     "id": "SN27450",
+     "name": "MELSOM",
+     "masl": 26,
+     "km": 5
+    }
+   ],
+   "years": [
+    {
+     "year": 1999,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": -5.6
+    },
+    {
+     "year": 2002,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": -5.6
+    },
+    {
+     "year": 2003,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -10.6
+    },
+    {
+     "year": 2004,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -5.1
+    },
+    {
+     "year": 2005,
+     "wind": 3.7,
+     "precip": 0.1,
+     "temp": -1.7
+    },
+    {
+     "year": 2011,
+     "wind": 1.5,
+     "precip": 0.2,
+     "temp": -2.3
+    },
+    {
+     "year": 2012,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2013,
+     "wind": 2,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2014,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 3.5
+    },
+    {
+     "year": 2015,
+     "wind": 2.6,
+     "precip": 1.1,
+     "temp": 6
+    },
+    {
+     "year": 2016,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": 6.2
+    },
+    {
+     "year": 2017,
+     "wind": 1,
+     "precip": 0.1,
+     "temp": -0.5
+    },
+    {
+     "year": 2018,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 5.8
+    },
+    {
+     "year": 2019,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 6.3
+    },
+    {
+     "year": 2020,
+     "wind": 2.2,
+     "precip": 0.1,
+     "temp": 0.1
+    },
+    {
+     "year": 2021,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -8.6
+    },
+    {
+     "year": 2022,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2023,
+     "wind": 4.2,
+     "precip": 3,
+     "temp": -2.6
+    },
+    {
+     "year": 2024,
+     "wind": 3.5,
+     "precip": 0.3,
+     "temp": -2.7
+    },
+    {
+     "year": 2025,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": 2.8
+    }
+   ]
+  },
+  "moss": {
+   "stations": [
+    {
+     "id": "SN17280",
+     "name": "GULLHOLMEN",
+     "masl": 14,
+     "km": 5
+    },
+    {
+     "id": "SN17380",
+     "name": "RYGGE - HUGGENES",
+     "masl": 35,
+     "km": 7
+    },
+    {
+     "id": "SN17150",
+     "name": "RYGGE",
+     "masl": 40,
+     "km": 10
+    }
+   ],
+   "years": [
+    {
+     "year": 2007,
+     "wind": 8.3,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2008,
+     "wind": 8,
+     "precip": 0,
+     "temp": -7
+    },
+    {
+     "year": 2009,
+     "wind": 5.2,
+     "precip": 0.1,
+     "temp": -9.6
+    },
+    {
+     "year": 2010,
+     "wind": 9.1,
+     "precip": 0,
+     "temp": 3.9
+    },
+    {
+     "year": 2011,
+     "wind": 1.2,
+     "precip": 0.2,
+     "temp": 0
+    },
+    {
+     "year": 2012,
+     "wind": 10.2,
+     "precip": 0,
+     "temp": 4.3
+    },
+    {
+     "year": 2013,
+     "wind": 9.6,
+     "precip": 0,
+     "temp": 5.8
+    },
+    {
+     "year": 2014,
+     "wind": 5.1,
+     "precip": 0,
+     "temp": 3.2
+    },
+    {
+     "year": 2015,
+     "wind": 8,
+     "precip": 0.2,
+     "temp": 2.5
+    },
+    {
+     "year": 2016,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": 6.2
+    },
+    {
+     "year": 2017,
+     "wind": 0.9,
+     "precip": 1.4,
+     "temp": 1.5
+    },
+    {
+     "year": 2018,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": 4.8
+    },
+    {
+     "year": 2019,
+     "wind": 6.6,
+     "precip": 0,
+     "temp": 6.1
+    },
+    {
+     "year": 2020,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": 1.1
+    },
+    {
+     "year": 2021,
+     "wind": 6.1,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2022,
+     "wind": 2.9,
+     "precip": 0,
+     "temp": 1.2
+    },
+    {
+     "year": 2023,
+     "wind": 7.7,
+     "precip": 0.5,
+     "temp": -2.2
+    },
+    {
+     "year": 2024,
+     "wind": 9.5,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2025,
+     "wind": 9.5,
+     "precip": 0,
+     "temp": 4.1
+    }
+   ]
+  },
+  "porsgrunn": {
+   "stations": [
+    {
+     "id": "SN30255",
+     "name": "PORSGRUNN - ÅS",
+     "masl": 100,
+     "km": 6
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 2.5,
+     "precip": 0.1,
+     "temp": 4.2
+    },
+    {
+     "year": 2014,
+     "wind": 1,
+     "precip": 0,
+     "temp": 0.5
+    },
+    {
+     "year": 2015,
+     "wind": 2.1,
+     "precip": 1.1,
+     "temp": 6
+    },
+    {
+     "year": 2016,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": 5.4
+    },
+    {
+     "year": 2017,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": 0.6
+    },
+    {
+     "year": 2018,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": 7.8
+    },
+    {
+     "year": 2019,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 5.2
+    },
+    {
+     "year": 2020,
+     "wind": 2.6,
+     "precip": 0.2,
+     "temp": 0
+    },
+    {
+     "year": 2021,
+     "wind": 2,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2022,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2023,
+     "wind": 4,
+     "precip": 0.9,
+     "temp": -3.3
+    },
+    {
+     "year": 2024,
+     "wind": 2.4,
+     "precip": 0.3,
+     "temp": -2.7
+    },
+    {
+     "year": 2025,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 1.1
+    }
+   ]
+  },
+  "bodo": {
+   "stations": [
+    {
+     "id": "SN82290",
+     "name": "BODØ VI",
+     "masl": 16,
+     "km": 1
+    },
+    {
+     "id": "SN82210",
+     "name": "RV80 BERTNES",
+     "masl": 30,
+     "km": 8
+    },
+    {
+     "id": "SN80870",
+     "name": "FV7438 SANDHORNØYA",
+     "masl": 62,
+     "km": 23
+    },
+    {
+     "id": "SN82110",
+     "name": "VALNESFJORD",
+     "masl": 20,
+     "km": 30
+    }
+   ],
+   "years": [
+    {
+     "year": 2014,
+     "wind": 13.2,
+     "precip": 0.9,
+     "temp": 7.7
+    },
+    {
+     "year": 2015,
+     "wind": 13.3,
+     "precip": 0,
+     "temp": 6.9
+    },
+    {
+     "year": 2016,
+     "wind": 2.9,
+     "precip": 0.2,
+     "temp": 1.5
+    },
+    {
+     "year": 2017,
+     "wind": 12.4,
+     "precip": 0,
+     "temp": -2.6
+    },
+    {
+     "year": 2018,
+     "wind": 11,
+     "precip": 0,
+     "temp": 4.7
+    },
+    {
+     "year": 2019,
+     "wind": 6.2,
+     "precip": 0,
+     "temp": 3
+    },
+    {
+     "year": 2020,
+     "wind": 6.5,
+     "precip": 0,
+     "temp": 1.1
+    },
+    {
+     "year": 2021,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -9.5
+    },
+    {
+     "year": 2022,
+     "wind": 11.1,
+     "precip": 0.4,
+     "temp": 2.4
+    },
+    {
+     "year": 2023,
+     "wind": 13.4,
+     "precip": 0,
+     "temp": -4.9
+    },
+    {
+     "year": 2024,
+     "wind": 18,
+     "precip": 0.2,
+     "temp": -0.6
+    },
+    {
+     "year": 2025,
+     "wind": 12.9,
+     "precip": 0,
+     "temp": -5.6
+    }
+   ]
+  },
+  "arendal": {
+   "stations": [
+    {
+     "id": "SN36200",
+     "name": "TORUNGEN FYR",
+     "masl": 12,
+     "km": 7
+    },
+    {
+     "id": "SN38140",
+     "name": "LANDVIK",
+     "masl": 6,
+     "km": 20
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 0,
+     "precip": 0,
+     "temp": -13.8
+    },
+    {
+     "year": 1997,
+     "wind": 2,
+     "precip": 0.1,
+     "temp": 4.5
+    },
+    {
+     "year": 1998,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 1999,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": 0.8
+    },
+    {
+     "year": 2001,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -6.9
+    },
+    {
+     "year": 2002,
+     "wind": 6.9,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2003,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2004,
+     "wind": 2,
+     "precip": 0,
+     "temp": -0.4
+    },
+    {
+     "year": 2005,
+     "wind": 11.4,
+     "precip": 0.4,
+     "temp": 0.1
+    },
+    {
+     "year": 2009,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": -7.7
+    },
+    {
+     "year": 2010,
+     "wind": 9,
+     "precip": 0,
+     "temp": 4.8
+    },
+    {
+     "year": 2011,
+     "wind": 2.6,
+     "precip": 2.5,
+     "temp": 1.5
+    },
+    {
+     "year": 2012,
+     "wind": 11.5,
+     "precip": 0,
+     "temp": 6.4
+    },
+    {
+     "year": 2013,
+     "wind": 7.1,
+     "precip": 1.8,
+     "temp": 6
+    },
+    {
+     "year": 2014,
+     "wind": 7.2,
+     "precip": 0,
+     "temp": 5.6
+    },
+    {
+     "year": 2015,
+     "wind": 6.9,
+     "precip": 0,
+     "temp": 7.5
+    },
+    {
+     "year": 2016,
+     "wind": 5.6,
+     "precip": 0,
+     "temp": 7.9
+    },
+    {
+     "year": 2017,
+     "wind": 14.6,
+     "precip": 0,
+     "temp": 6.8
+    },
+    {
+     "year": 2018,
+     "wind": 15.1,
+     "precip": 0,
+     "temp": 9.8
+    },
+    {
+     "year": 2019,
+     "wind": 12.9,
+     "precip": 0,
+     "temp": 7.3
+    },
+    {
+     "year": 2020,
+     "wind": 5.2,
+     "precip": 0,
+     "temp": 1.3
+    },
+    {
+     "year": 2021,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": 3.8
+    },
+    {
+     "year": 2022,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 2.8
+    },
+    {
+     "year": 2023,
+     "wind": 18.3,
+     "precip": 6.2,
+     "temp": 1.4
+    },
+    {
+     "year": 2024,
+     "wind": 7.5,
+     "precip": 1.9,
+     "temp": -0.8
+    },
+    {
+     "year": 2025,
+     "wind": 8.3,
+     "precip": 0,
+     "temp": 4.6
+    }
+   ]
+  },
+  "hamar": {
+   "stations": [
+    {
+     "id": "SN12320",
+     "name": "HAMAR - STAVSBERG",
+     "masl": 221,
+     "km": 3
+    },
+    {
+     "id": "SN12550",
+     "name": "KISE PÅ HEDMARK",
+     "masl": 128,
+     "km": 14
+    },
+    {
+     "id": "SN11500",
+     "name": "ØSTRE TOTEN - APELSVOLL",
+     "masl": 264,
+     "km": 15
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 3.5,
+     "precip": 0,
+     "temp": -13.8
+    },
+    {
+     "year": 1997,
+     "wind": 2.1,
+     "precip": 0.4,
+     "temp": 0.9
+    },
+    {
+     "year": 1998,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 1999,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -10.6
+    },
+    {
+     "year": 2000,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -15.9
+    },
+    {
+     "year": 2001,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -15.6
+    },
+    {
+     "year": 2002,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -21.9
+    },
+    {
+     "year": 2003,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -14.3
+    },
+    {
+     "year": 2004,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -7.2
+    },
+    {
+     "year": 2005,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": -3.2
+    },
+    {
+     "year": 2006,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2007,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": -4.2
+    },
+    {
+     "year": 2008,
+     "wind": 0,
+     "precip": 0.3,
+     "temp": -12.9
+    },
+    {
+     "year": 2009,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": -8.2
+    },
+    {
+     "year": 2010,
+     "wind": 2.9,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2011,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -5.7
+    },
+    {
+     "year": 2012,
+     "wind": 1,
+     "precip": 0,
+     "temp": 1.7
+    },
+    {
+     "year": 2013,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": 1.6
+    },
+    {
+     "year": 2014,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2015,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2016,
+     "wind": 3,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2017,
+     "wind": 3,
+     "precip": 0.4,
+     "temp": -1.4
+    },
+    {
+     "year": 2018,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2019,
+     "wind": 2,
+     "precip": 0,
+     "temp": 0.9
+    },
+    {
+     "year": 2020,
+     "wind": 2,
+     "precip": 1,
+     "temp": -2.5
+    },
+    {
+     "year": 2021,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -5.9
+    },
+    {
+     "year": 2022,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -0.1
+    },
+    {
+     "year": 2023,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": -5.8
+    },
+    {
+     "year": 2024,
+     "wind": 2.7,
+     "precip": 0.3,
+     "temp": -6.2
+    },
+    {
+     "year": 2025,
+     "wind": 1.6,
+     "precip": 0.9,
+     "temp": -2.4
+    }
+   ]
+  },
+  "larvik": {
+   "stations": [
+    {
+     "id": "SN27780",
+     "name": "TJØLLING",
+     "masl": 15,
+     "km": 5
+    },
+    {
+     "id": "SN30246",
+     "name": "FV2962 PAULER",
+     "masl": 60,
+     "km": 5
+    },
+    {
+     "id": "SN29950",
+     "name": "SVENNER FYR",
+     "masl": 15,
+     "km": 11
+    },
+    {
+     "id": "SN30255",
+     "name": "PORSGRUNN - ÅS",
+     "masl": 100,
+     "km": 22
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": 5.9
+    },
+    {
+     "year": 2014,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": 3.4
+    },
+    {
+     "year": 2015,
+     "wind": 5.5,
+     "precip": 0.2,
+     "temp": 6.4
+    },
+    {
+     "year": 2016,
+     "wind": 2,
+     "precip": 0,
+     "temp": 7
+    },
+    {
+     "year": 2017,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 0.3
+    },
+    {
+     "year": 2018,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": 7.5
+    },
+    {
+     "year": 2019,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": 4.8
+    },
+    {
+     "year": 2020,
+     "wind": 2.5,
+     "precip": 0.2,
+     "temp": 0.3
+    },
+    {
+     "year": 2021,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": 0.9
+    },
+    {
+     "year": 2022,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": 0.1
+    },
+    {
+     "year": 2023,
+     "wind": 6,
+     "precip": 14.8,
+     "temp": -2.6
+    },
+    {
+     "year": 2024,
+     "wind": 7.4,
+     "precip": 0.3,
+     "temp": -2.3
+    },
+    {
+     "year": 2025,
+     "wind": 11.2,
+     "precip": 0,
+     "temp": 3.1
+    }
+   ]
+  },
+  "halden": {
+   "stations": [
+    {
+     "id": "SN3003",
+     "name": "E6 SOLBERGTÅRNET SYD",
+     "masl": 17,
+     "km": 15
+    },
+    {
+     "id": "SN1135",
+     "name": "FV884 PRESTEBAKKE",
+     "masl": 160,
+     "km": 17
+    },
+    {
+     "id": "SN3190",
+     "name": "SARPSBORG",
+     "masl": 57,
+     "km": 24
+    },
+    {
+     "id": "SN3370",
+     "name": "ØSAKER",
+     "masl": 45,
+     "km": 29
+    },
+    {
+     "id": "SN3290",
+     "name": "RAKKESTAD",
+     "masl": 100,
+     "km": 29
+    },
+    {
+     "id": "SN17000",
+     "name": "STRØMTANGEN FYR",
+     "masl": 10,
+     "km": 32
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -9.5
+    },
+    {
+     "year": 1997,
+     "wind": 6.9,
+     "precip": 1.7,
+     "temp": 4.1
+    },
+    {
+     "year": 1998,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": 0.7
+    },
+    {
+     "year": 2001,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -10.1
+    },
+    {
+     "year": 2002,
+     "wind": 14.2,
+     "precip": 0.5,
+     "temp": -2.5
+    },
+    {
+     "year": 2003,
+     "wind": 6.1,
+     "precip": 0,
+     "temp": -7.6
+    },
+    {
+     "year": 2004,
+     "wind": 3.1,
+     "precip": 0.1,
+     "temp": -0.6
+    },
+    {
+     "year": 2005,
+     "wind": 7.8,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2009,
+     "wind": 2.4,
+     "precip": 0.2,
+     "temp": -14.5
+    },
+    {
+     "year": 2010,
+     "wind": 12.1,
+     "precip": 0,
+     "temp": 2.4
+    },
+    {
+     "year": 2011,
+     "wind": 8.1,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2012,
+     "wind": 4.9,
+     "precip": 0.4,
+     "temp": 5.3
+    },
+    {
+     "year": 2013,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": 4.9
+    },
+    {
+     "year": 2014,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": 3
+    },
+    {
+     "year": 2015,
+     "wind": 3.2,
+     "precip": 0.2,
+     "temp": 0.9
+    },
+    {
+     "year": 2016,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": 6.8
+    },
+    {
+     "year": 2018,
+     "wind": 4.5,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2019,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 4
+    },
+    {
+     "year": 2023,
+     "wind": 7.2,
+     "precip": 4.3,
+     "temp": -2.8
+    },
+    {
+     "year": 2024,
+     "wind": 3.1,
+     "precip": 0.6,
+     "temp": -1.8
+    },
+    {
+     "year": 2025,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": 0.8
+    }
+   ]
+  },
+  "lillehammer": {
+   "stations": [
+    {
+     "id": "SN12666",
+     "name": "E6 VINGNES",
+     "masl": 130,
+     "km": 2
+    },
+    {
+     "id": "SN12680",
+     "name": "LILLEHAMMER - SÆTHERENGEN",
+     "masl": 240,
+     "km": 3
+    },
+    {
+     "id": "SN13030",
+     "name": "GAUSDAL - FOLLEBU",
+     "masl": 375,
+     "km": 17
+    },
+    {
+     "id": "SN21680",
+     "name": "VEST-TORPA II",
+     "masl": 542,
+     "km": 31
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -15.2
+    },
+    {
+     "year": 1997,
+     "wind": 0,
+     "precip": 0,
+     "temp": -0.5
+    },
+    {
+     "year": 1998,
+     "wind": 0,
+     "precip": 0,
+     "temp": -0.7
+    },
+    {
+     "year": 1999,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -12
+    },
+    {
+     "year": 2000,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -19.2
+    },
+    {
+     "year": 2001,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -18.6
+    },
+    {
+     "year": 2013,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -0.3
+    },
+    {
+     "year": 2014,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2015,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -1.6
+    },
+    {
+     "year": 2016,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -2.9
+    },
+    {
+     "year": 2017,
+     "wind": 0.4,
+     "precip": 0.7,
+     "temp": -7.4
+    },
+    {
+     "year": 2018,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -1.7
+    },
+    {
+     "year": 2019,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -2.4
+    },
+    {
+     "year": 2020,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -2.8
+    },
+    {
+     "year": 2021,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -3.5
+    },
+    {
+     "year": 2022,
+     "wind": 1,
+     "precip": 0,
+     "temp": -4.6
+    },
+    {
+     "year": 2023,
+     "wind": 0,
+     "precip": 0,
+     "temp": -6.6
+    },
+    {
+     "year": 2024,
+     "wind": 2.3,
+     "precip": 0.1,
+     "temp": -9.9
+    },
+    {
+     "year": 2025,
+     "wind": 1.7,
+     "precip": 0.2,
+     "temp": -3.2
+    }
+   ]
+  },
+  "molde": {
+   "stations": [
+    {
+     "id": "SN62295",
+     "name": "MOLDE - HINDALSRØRA",
+     "masl": 258,
+     "km": 3
+    },
+    {
+     "id": "SN62270",
+     "name": "MOLDE LUFTHAVN",
+     "masl": 3,
+     "km": 5
+    },
+    {
+     "id": "SN61065",
+     "name": "E136 TRESFJORDBRUA",
+     "masl": 20,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2016,
+     "wind": 9.5,
+     "precip": 2.4,
+     "temp": 0.1
+    },
+    {
+     "year": 2017,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2018,
+     "wind": 1.7,
+     "precip": 1.4,
+     "temp": 2.1
+    },
+    {
+     "year": 2019,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": 5.3
+    },
+    {
+     "year": 2020,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2021,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2022,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2023,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -0.2
+    },
+    {
+     "year": 2024,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -4
+    },
+    {
+     "year": 2025,
+     "wind": 1,
+     "precip": 5,
+     "temp": -0.1
+    }
+   ]
+  },
+  "harstad": {
+   "stations": [
+    {
+     "id": "SN87640",
+     "name": "HARSTAD STADION",
+     "masl": 45,
+     "km": 1
+    },
+    {
+     "id": "SN87763",
+     "name": "E10 TJELDSUNDBRUA ØST",
+     "masl": 20,
+     "km": 19
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 2.3,
+     "precip": 2.5,
+     "temp": -0.9
+    },
+    {
+     "year": 2019,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -0.9
+    },
+    {
+     "year": 2020,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": 0.1
+    },
+    {
+     "year": 2021,
+     "wind": 2.5,
+     "precip": 0.1,
+     "temp": -5.4
+    },
+    {
+     "year": 2022,
+     "wind": 2.9,
+     "precip": 0.1,
+     "temp": 1.9
+    },
+    {
+     "year": 2023,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -9.1
+    },
+    {
+     "year": 2024,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2025,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -9
+    }
+   ]
+  },
+  "gjovik": {
+   "stations": [
+    {
+     "id": "SN12550",
+     "name": "KISE PÅ HEDMARK",
+     "masl": 128,
+     "km": 7
+    },
+    {
+     "id": "SN11500",
+     "name": "ØSTRE TOTEN - APELSVOLL",
+     "masl": 264,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 3.5,
+     "precip": 0,
+     "temp": -13.8
+    },
+    {
+     "year": 1997,
+     "wind": 2.1,
+     "precip": 0.4,
+     "temp": 0.9
+    },
+    {
+     "year": 1998,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 1999,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -10.6
+    },
+    {
+     "year": 2000,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -15.9
+    },
+    {
+     "year": 2001,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -15.6
+    },
+    {
+     "year": 2002,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -21.9
+    },
+    {
+     "year": 2003,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -14.3
+    },
+    {
+     "year": 2004,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -7.2
+    },
+    {
+     "year": 2005,
+     "wind": 4.2,
+     "precip": 0,
+     "temp": -3.3
+    },
+    {
+     "year": 2006,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2007,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": -4.7
+    },
+    {
+     "year": 2008,
+     "wind": 1.4,
+     "precip": 0.3,
+     "temp": -11.4
+    },
+    {
+     "year": 2009,
+     "wind": 1.5,
+     "precip": 0.9,
+     "temp": -6.2
+    },
+    {
+     "year": 2010,
+     "wind": 2.9,
+     "precip": 0,
+     "temp": -5.9
+    },
+    {
+     "year": 2011,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -5.5
+    },
+    {
+     "year": 2012,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": 0.6
+    },
+    {
+     "year": 2013,
+     "wind": 1,
+     "precip": 0,
+     "temp": 0.4
+    },
+    {
+     "year": 2014,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2015,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 0.1
+    },
+    {
+     "year": 2016,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 2.1
+    },
+    {
+     "year": 2017,
+     "wind": 0.5,
+     "precip": 0.3,
+     "temp": -4.7
+    },
+    {
+     "year": 2018,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -1.7
+    },
+    {
+     "year": 2019,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": 3.9
+    },
+    {
+     "year": 2020,
+     "wind": 0.4,
+     "precip": 0.6,
+     "temp": -1.5
+    },
+    {
+     "year": 2021,
+     "wind": 0.6,
+     "precip": 0.2,
+     "temp": -3.3
+    },
+    {
+     "year": 2022,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2023,
+     "wind": 2.3,
+     "precip": 0.1,
+     "temp": -4.9
+    },
+    {
+     "year": 2024,
+     "wind": 1,
+     "precip": 1,
+     "temp": -6.7
+    },
+    {
+     "year": 2025,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": 0
+    }
+   ]
+  },
+  "kongsberg": {
+   "stations": [
+    {
+     "id": "SN28380",
+     "name": "KONGSBERG BRANNSTASJON",
+     "masl": 170,
+     "km": 5
+    },
+    {
+     "id": "SN26820",
+     "name": "HOKKSUND",
+     "masl": 15,
+     "km": 17
+    },
+    {
+     "id": "SN26900",
+     "name": "DRAMMEN - BERSKOG",
+     "masl": 6,
+     "km": 28
+    },
+    {
+     "id": "SN27010",
+     "name": "KONNERUD",
+     "masl": 193,
+     "km": 28
+    },
+    {
+     "id": "SN26990",
+     "name": "SANDE - GALLEBERG",
+     "masl": 60,
+     "km": 32
+    }
+   ],
+   "years": [
+    {
+     "year": 2003,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -15
+    },
+    {
+     "year": 2004,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -8.9
+    },
+    {
+     "year": 2005,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -3.3
+    },
+    {
+     "year": 2006,
+     "wind": 0.7,
+     "precip": 0.6,
+     "temp": 1.1
+    },
+    {
+     "year": 2007,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -5
+    },
+    {
+     "year": 2008,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -6.6
+    },
+    {
+     "year": 2009,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -11.9
+    },
+    {
+     "year": 2010,
+     "wind": 5.1,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 2011,
+     "wind": 0.3,
+     "precip": 0.2,
+     "temp": -5
+    },
+    {
+     "year": 2012,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": 3.9
+    },
+    {
+     "year": 2013,
+     "wind": 0,
+     "precip": 0,
+     "temp": 1.4
+    },
+    {
+     "year": 2014,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": 1.4
+    },
+    {
+     "year": 2015,
+     "wind": 0.2,
+     "precip": 1,
+     "temp": 0.3
+    },
+    {
+     "year": 2016,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": 0.6
+    },
+    {
+     "year": 2017,
+     "wind": 0.3,
+     "precip": 0.2,
+     "temp": -4.4
+    },
+    {
+     "year": 2018,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 7.2
+    },
+    {
+     "year": 2019,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2020,
+     "wind": 0.4,
+     "precip": 0.2,
+     "temp": -1.8
+    },
+    {
+     "year": 2021,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -6.3
+    },
+    {
+     "year": 2022,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -4.7
+    },
+    {
+     "year": 2023,
+     "wind": 2.9,
+     "precip": 0.9,
+     "temp": -4.6
+    },
+    {
+     "year": 2024,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": -4.2
+    },
+    {
+     "year": 2025,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -3
+    }
+   ]
+  },
+  "narvik": {
+   "stations": [
+    {
+     "id": "SN84701",
+     "name": "NARVIK SENTRUM",
+     "masl": 31,
+     "km": 0
+    },
+    {
+     "id": "SN84630",
+     "name": "NARVIK - FAGERNESFJELLET",
+     "masl": 1000,
+     "km": 3
+    },
+    {
+     "id": "SN84500",
+     "name": "STRAUMSNES",
+     "masl": 200,
+     "km": 10
+    }
+   ],
+   "years": [
+    {
+     "year": 2011,
+     "wind": 5.2,
+     "precip": 0,
+     "temp": -2.8
+    },
+    {
+     "year": 2012,
+     "wind": 1,
+     "precip": 0,
+     "temp": -4.5
+    },
+    {
+     "year": 2013,
+     "wind": 5.3,
+     "precip": 0,
+     "temp": 1.2
+    },
+    {
+     "year": 2014,
+     "wind": 23.4,
+     "precip": 2.5,
+     "temp": 0.4
+    },
+    {
+     "year": 2015,
+     "wind": 19.9,
+     "precip": 0,
+     "temp": 2.2
+    },
+    {
+     "year": 2016,
+     "wind": 9.4,
+     "precip": 0,
+     "temp": -7.6
+    },
+    {
+     "year": 2017,
+     "wind": 9.1,
+     "precip": 0,
+     "temp": -5.2
+    },
+    {
+     "year": 2018,
+     "wind": 2.8,
+     "precip": 2,
+     "temp": -2.7
+    },
+    {
+     "year": 2019,
+     "wind": 1.7,
+     "precip": 1.2,
+     "temp": -0.3
+    },
+    {
+     "year": 2020,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -0.6
+    },
+    {
+     "year": 2021,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -6.4
+    },
+    {
+     "year": 2022,
+     "wind": 4.2,
+     "precip": 1.6,
+     "temp": 2.4
+    },
+    {
+     "year": 2023,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -10.9
+    },
+    {
+     "year": 2024,
+     "wind": 4,
+     "precip": 0,
+     "temp": -0.3
+    },
+    {
+     "year": 2025,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -12.3
+    }
+   ]
+  },
+  "alta": {
+   "stations": [
+    {
+     "id": "SN93140",
+     "name": "ALTA LUFTHAVN",
+     "masl": 3,
+     "km": 3
+    }
+   ],
+   "years": [
+    {
+     "year": 2011,
+     "wind": 2.9,
+     "precip": 0,
+     "temp": -6.8
+    },
+    {
+     "year": 2012,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -5.1
+    },
+    {
+     "year": 2013,
+     "wind": 5.5,
+     "precip": 0,
+     "temp": -2.3
+    },
+    {
+     "year": 2016,
+     "wind": 2,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2017,
+     "wind": 5.6,
+     "precip": 0,
+     "temp": -7.7
+    },
+    {
+     "year": 2018,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -6.3
+    },
+    {
+     "year": 2019,
+     "wind": 3,
+     "precip": 1,
+     "temp": -2.3
+    },
+    {
+     "year": 2020,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -1.4
+    },
+    {
+     "year": 2021,
+     "wind": 1.2,
+     "precip": 0.1,
+     "temp": -11
+    },
+    {
+     "year": 2022,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": -1.7
+    },
+    {
+     "year": 2023,
+     "wind": 7,
+     "precip": 0,
+     "temp": -9.1
+    },
+    {
+     "year": 2024,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2025,
+     "wind": 2,
+     "precip": 0,
+     "temp": -18.3
+    }
+   ]
+  },
+  "steinkjer": {
+   "stations": [
+    {
+     "id": "SN71000",
+     "name": "STEINKJER - SØNDRE EGGE",
+     "masl": 6,
+     "km": 2
+    },
+    {
+     "id": "SN70680",
+     "name": "MÆRE III",
+     "masl": 59,
+     "km": 9
+    }
+   ],
+   "years": [
+    {
+     "year": 1999,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2001,
+     "wind": 1.1,
+     "precip": 2.5,
+     "temp": -14.8
+    },
+    {
+     "year": 2002,
+     "wind": 4.1,
+     "precip": 1.1,
+     "temp": -6.6
+    },
+    {
+     "year": 2003,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2004,
+     "wind": 3.4,
+     "precip": 0.2,
+     "temp": 2.8
+    },
+    {
+     "year": 2013,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 4.3
+    },
+    {
+     "year": 2014,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": 2.9
+    },
+    {
+     "year": 2015,
+     "wind": 2.5,
+     "precip": 0,
+     "temp": 3.8
+    },
+    {
+     "year": 2019,
+     "wind": 4,
+     "precip": 3.7,
+     "temp": 3.7
+    },
+    {
+     "year": 2020,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -3.2
+    },
+    {
+     "year": 2021,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -0.5
+    },
+    {
+     "year": 2022,
+     "wind": 5.9,
+     "precip": 1.1,
+     "temp": -0.3
+    },
+    {
+     "year": 2023,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": -5.5
+    },
+    {
+     "year": 2024,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -6
+    },
+    {
+     "year": 2025,
+     "wind": 2.9,
+     "precip": 0.3,
+     "temp": -1.8
+    }
+   ]
+  },
+  "namsos": {
+   "stations": [
+    {
+     "id": "SN72580",
+     "name": "NAMSOS LUFTHAVN",
+     "masl": 2,
+     "km": 4
+    },
+    {
+     "id": "SN72200",
+     "name": "FV17 GRYTA",
+     "masl": 38,
+     "km": 17
+    },
+    {
+     "id": "SN72710",
+     "name": "OVERHALLA - SKOGMO",
+     "masl": 22,
+     "km": 26
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": 1.7
+    },
+    {
+     "year": 2014,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": 5.4
+    },
+    {
+     "year": 2015,
+     "wind": 4.7,
+     "precip": 0,
+     "temp": 4.1
+    },
+    {
+     "year": 2020,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -3.4
+    },
+    {
+     "year": 2021,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -0.8
+    }
+   ]
+  },
+  "levanger": {
+   "stations": [
+    {
+     "id": "SN69730",
+     "name": "SKOGN",
+     "masl": 25,
+     "km": 8
+    },
+    {
+     "id": "SN69640",
+     "name": "E6 RONGLAN",
+     "masl": 65,
+     "km": 13
+    },
+    {
+     "id": "SN70680",
+     "name": "MÆRE III",
+     "masl": 59,
+     "km": 23
+    },
+    {
+     "id": "SN71230",
+     "name": "FV755 MELTINGEN",
+     "masl": 225,
+     "km": 28
+    },
+    {
+     "id": "SN71000",
+     "name": "STEINKJER - SØNDRE EGGE",
+     "masl": 6,
+     "km": 31
+    },
+    {
+     "id": "SN69150",
+     "name": "KVITHAMAR",
+     "masl": 27,
+     "km": 35
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.1,
+     "precip": 1.4,
+     "temp": -0.3
+    },
+    {
+     "year": 1997,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": 3.2
+    },
+    {
+     "year": 1998,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -2.7
+    },
+    {
+     "year": 1999,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -3.8
+    },
+    {
+     "year": 2001,
+     "wind": 1.1,
+     "precip": 2.5,
+     "temp": -14.8
+    },
+    {
+     "year": 2002,
+     "wind": 4.1,
+     "precip": 1.1,
+     "temp": -6.6
+    },
+    {
+     "year": 2003,
+     "wind": 2.8,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2004,
+     "wind": 3.4,
+     "precip": 0.2,
+     "temp": 2.8
+    },
+    {
+     "year": 2005,
+     "wind": 2.5,
+     "precip": 0.1,
+     "temp": -4.2
+    },
+    {
+     "year": 2006,
+     "wind": 1.7,
+     "precip": 0.2,
+     "temp": -0.2
+    },
+    {
+     "year": 2007,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -2.5
+    },
+    {
+     "year": 2008,
+     "wind": 1,
+     "precip": 0.1,
+     "temp": -3.4
+    },
+    {
+     "year": 2009,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -6.1
+    },
+    {
+     "year": 2010,
+     "wind": 1.6,
+     "precip": 0.2,
+     "temp": -1.1
+    },
+    {
+     "year": 2013,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2014,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": 4.4
+    },
+    {
+     "year": 2015,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": 3.3
+    },
+    {
+     "year": 2016,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2018,
+     "wind": 2.2,
+     "precip": 0.6,
+     "temp": 2.4
+    },
+    {
+     "year": 2019,
+     "wind": 2.8,
+     "precip": 5.8,
+     "temp": 3.2
+    },
+    {
+     "year": 2020,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -4
+    },
+    {
+     "year": 2021,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -0.9
+    },
+    {
+     "year": 2022,
+     "wind": 1.8,
+     "precip": 1.1,
+     "temp": -1.6
+    },
+    {
+     "year": 2023,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": -6.7
+    },
+    {
+     "year": 2024,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -10.9
+    },
+    {
+     "year": 2025,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -1
+    }
+   ]
+  },
+  "stjordal": {
+   "stations": [
+    {
+     "id": "SN69100",
+     "name": "VÆRNES",
+     "masl": 12,
+     "km": 1
+    },
+    {
+     "id": "SN69150",
+     "name": "KVITHAMAR",
+     "masl": 27,
+     "km": 3
+    },
+    {
+     "id": "SN69655",
+     "name": "FROSTA",
+     "masl": 32,
+     "km": 15
+    },
+    {
+     "id": "SN68860",
+     "name": "TRONDHEIM - VOLL",
+     "masl": 127,
+     "km": 24
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 1,
+     "precip": 1.4,
+     "temp": 1.2
+    },
+    {
+     "year": 1997,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 4.6
+    },
+    {
+     "year": 1998,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": -1.6
+    },
+    {
+     "year": 1999,
+     "wind": 0.1,
+     "precip": 0.1,
+     "temp": -0.8
+    },
+    {
+     "year": 2000,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -7.7
+    },
+    {
+     "year": 2001,
+     "wind": 4.9,
+     "precip": 0.5,
+     "temp": -6.1
+    },
+    {
+     "year": 2002,
+     "wind": 2.5,
+     "precip": 1.2,
+     "temp": 0.3
+    },
+    {
+     "year": 2003,
+     "wind": 4.5,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 2004,
+     "wind": 3.2,
+     "precip": 0.3,
+     "temp": 3.5
+    },
+    {
+     "year": 2005,
+     "wind": 4.5,
+     "precip": 0.1,
+     "temp": -5
+    },
+    {
+     "year": 2006,
+     "wind": 2.1,
+     "precip": 0.2,
+     "temp": 0.1
+    },
+    {
+     "year": 2007,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -4.7
+    },
+    {
+     "year": 2008,
+     "wind": 6.3,
+     "precip": 0.1,
+     "temp": -1.4
+    },
+    {
+     "year": 2009,
+     "wind": 3.6,
+     "precip": 0,
+     "temp": -5.7
+    },
+    {
+     "year": 2010,
+     "wind": 6.2,
+     "precip": 0.2,
+     "temp": 0.6
+    },
+    {
+     "year": 2011,
+     "wind": 4.9,
+     "precip": 0,
+     "temp": 0.4
+    },
+    {
+     "year": 2012,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": 4.5
+    },
+    {
+     "year": 2013,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 1.1
+    },
+    {
+     "year": 2014,
+     "wind": 4,
+     "precip": 0,
+     "temp": 2.7
+    },
+    {
+     "year": 2015,
+     "wind": 6.7,
+     "precip": 0,
+     "temp": 4
+    },
+    {
+     "year": 2016,
+     "wind": 8.7,
+     "precip": 0.1,
+     "temp": 3.6
+    },
+    {
+     "year": 2017,
+     "wind": 5.3,
+     "precip": 0,
+     "temp": 2.2
+    },
+    {
+     "year": 2018,
+     "wind": 2.3,
+     "precip": 0.1,
+     "temp": 3.3
+    },
+    {
+     "year": 2019,
+     "wind": 5.2,
+     "precip": 1.9,
+     "temp": 5
+    },
+    {
+     "year": 2020,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -6.1
+    },
+    {
+     "year": 2021,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": 1.1
+    },
+    {
+     "year": 2022,
+     "wind": 8.3,
+     "precip": 0,
+     "temp": -0.9
+    },
+    {
+     "year": 2023,
+     "wind": 12.1,
+     "precip": 0,
+     "temp": -3.6
+    },
+    {
+     "year": 2024,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -8
+    },
+    {
+     "year": 2025,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": 1.6
+    }
+   ]
+  },
+  "mo-i-rana": {
+   "stations": [
+    {
+     "id": "SN79600",
+     "name": "MO I RANA LUFTHAVN",
+     "masl": 70,
+     "km": 9
+    },
+    {
+     "id": "SN79610",
+     "name": "SKONSENG",
+     "masl": 55,
+     "km": 11
+    },
+    {
+     "id": "SN79220",
+     "name": "SKAMDAL",
+     "masl": 37,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2011,
+     "wind": 2.4,
+     "precip": 0,
+     "temp": -4.9
+    },
+    {
+     "year": 2012,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2013,
+     "wind": 1.4,
+     "precip": 0.1,
+     "temp": 1.8
+    },
+    {
+     "year": 2014,
+     "wind": 8.1,
+     "precip": 0.6,
+     "temp": 6.9
+    },
+    {
+     "year": 2015,
+     "wind": 6.2,
+     "precip": 0,
+     "temp": 1.8
+    },
+    {
+     "year": 2016,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -3.1
+    },
+    {
+     "year": 2017,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -16.1
+    },
+    {
+     "year": 2018,
+     "wind": 3.4,
+     "precip": 1.8,
+     "temp": 1.9
+    },
+    {
+     "year": 2019,
+     "wind": 0.8,
+     "precip": 1.8,
+     "temp": 0.1
+    },
+    {
+     "year": 2020,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -2.7
+    },
+    {
+     "year": 2021,
+     "wind": 2,
+     "precip": 0,
+     "temp": -11.4
+    },
+    {
+     "year": 2022,
+     "wind": 5.4,
+     "precip": 0.5,
+     "temp": -0.5
+    },
+    {
+     "year": 2023,
+     "wind": 5.3,
+     "precip": 0,
+     "temp": -7
+    },
+    {
+     "year": 2024,
+     "wind": 2.3,
+     "precip": 0.2,
+     "temp": -3.5
+    },
+    {
+     "year": 2025,
+     "wind": 9.1,
+     "precip": 0,
+     "temp": -7.1
+    }
+   ]
+  },
+  "mosjoen": {
+   "stations": [
+    {
+     "id": "SN77150",
+     "name": "MIDDAGSEIDKLUMPEN",
+     "masl": 652,
+     "km": 5
+    },
+    {
+     "id": "SN77230",
+     "name": "MOSJØEN LUFTHAVN",
+     "masl": 72,
+     "km": 6
+    },
+    {
+     "id": "SN76530",
+     "name": "TJØTTA",
+     "masl": 21,
+     "km": 35
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 7.9,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 1997,
+     "wind": 7,
+     "precip": 0,
+     "temp": 5
+    },
+    {
+     "year": 1998,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 3.9
+    },
+    {
+     "year": 1999,
+     "wind": 0.2,
+     "precip": 0,
+     "temp": 1.3
+    },
+    {
+     "year": 2000,
+     "wind": 0.3,
+     "precip": 0,
+     "temp": 1
+    },
+    {
+     "year": 2001,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2002,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -9.4
+    },
+    {
+     "year": 2003,
+     "wind": 2,
+     "precip": 0,
+     "temp": 0.5
+    },
+    {
+     "year": 2004,
+     "wind": 2.1,
+     "precip": 0.3,
+     "temp": 3.4
+    },
+    {
+     "year": 2005,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": -12.5
+    },
+    {
+     "year": 2006,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": 2.7
+    },
+    {
+     "year": 2007,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -6.2
+    },
+    {
+     "year": 2008,
+     "wind": 2.2,
+     "precip": 0.9,
+     "temp": -5
+    },
+    {
+     "year": 2009,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -7.1
+    },
+    {
+     "year": 2010,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -7.1
+    },
+    {
+     "year": 2011,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -9.1
+    },
+    {
+     "year": 2012,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -8.6
+    },
+    {
+     "year": 2013,
+     "wind": 1.5,
+     "precip": 1,
+     "temp": 0.5
+    },
+    {
+     "year": 2014,
+     "wind": 4,
+     "precip": 4.3,
+     "temp": 7.9
+    },
+    {
+     "year": 2015,
+     "wind": 8.5,
+     "precip": 0,
+     "temp": 2.7
+    },
+    {
+     "year": 2016,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": 0.6
+    },
+    {
+     "year": 2017,
+     "wind": 2,
+     "precip": 0,
+     "temp": -13.3
+    },
+    {
+     "year": 2018,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": 3.8
+    },
+    {
+     "year": 2019,
+     "wind": 3.1,
+     "precip": 1.3,
+     "temp": 1.1
+    },
+    {
+     "year": 2020,
+     "wind": 1.7,
+     "precip": 0,
+     "temp": -2.4
+    },
+    {
+     "year": 2021,
+     "wind": 0,
+     "precip": 0,
+     "temp": -6.5
+    },
+    {
+     "year": 2022,
+     "wind": 1.7,
+     "precip": 1.4,
+     "temp": 0.2
+    },
+    {
+     "year": 2023,
+     "wind": 9.1,
+     "precip": 0,
+     "temp": -13.7
+    },
+    {
+     "year": 2024,
+     "wind": 7.9,
+     "precip": 0,
+     "temp": -8.1
+    },
+    {
+     "year": 2025,
+     "wind": 10.5,
+     "precip": 0,
+     "temp": -10
+    }
+   ]
+  },
+  "kristiansund": {
+   "stations": [
+    {
+     "id": "SN64330",
+     "name": "KRISTIANSUND LUFTHAVN",
+     "masl": 62,
+     "km": 4
+    },
+    {
+     "id": "SN64242",
+     "name": "RV70 FREI",
+     "masl": 40,
+     "km": 5
+    },
+    {
+     "id": "SN62860",
+     "name": "FV64 ATLANTERHAVSVEGEN",
+     "masl": 7,
+     "km": 22
+    },
+    {
+     "id": "SN64510",
+     "name": "TINGVOLL",
+     "masl": 23,
+     "km": 32
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 3.4,
+     "precip": 0,
+     "temp": 2.9
+    },
+    {
+     "year": 2014,
+     "wind": 4.2,
+     "precip": 0,
+     "temp": 9.3
+    },
+    {
+     "year": 2015,
+     "wind": 5.7,
+     "precip": 0,
+     "temp": 6.9
+    },
+    {
+     "year": 2016,
+     "wind": 8.4,
+     "precip": 0,
+     "temp": 3.1
+    },
+    {
+     "year": 2018,
+     "wind": 7.2,
+     "precip": 1.7,
+     "temp": 4.4
+    },
+    {
+     "year": 2019,
+     "wind": 12,
+     "precip": 0,
+     "temp": 7.9
+    },
+    {
+     "year": 2020,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2021,
+     "wind": 1.2,
+     "precip": 0.2,
+     "temp": 1.2
+    },
+    {
+     "year": 2022,
+     "wind": 8,
+     "precip": 1.5,
+     "temp": 0.7
+    },
+    {
+     "year": 2023,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": 0.9
+    },
+    {
+     "year": 2024,
+     "wind": 3.5,
+     "precip": 0,
+     "temp": -3.3
+    },
+    {
+     "year": 2025,
+     "wind": 4.2,
+     "precip": 1.6,
+     "temp": 2.3
+    }
+   ]
+  },
+  "elverum": {
+   "stations": [
+    {
+     "id": "SN6700",
+     "name": "RV3 SVINGEN",
+     "masl": 200,
+     "km": 9
+    },
+    {
+     "id": "SN12280",
+     "name": "RV3 STABEKKEN",
+     "masl": 219,
+     "km": 17
+    },
+    {
+     "id": "SN12180",
+     "name": "ILSENG",
+     "masl": 182,
+     "km": 21
+    },
+    {
+     "id": "SN12320",
+     "name": "HAMAR - STAVSBERG",
+     "masl": 221,
+     "km": 28
+    }
+   ],
+   "years": [
+    {
+     "year": 2009,
+     "wind": 0.7,
+     "precip": 0.1,
+     "temp": -8.2
+    },
+    {
+     "year": 2010,
+     "wind": 2.9,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2011,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": -5.7
+    },
+    {
+     "year": 2012,
+     "wind": 1,
+     "precip": 0,
+     "temp": 1.7
+    },
+    {
+     "year": 2013,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": 2.2
+    },
+    {
+     "year": 2014,
+     "wind": 0,
+     "precip": 0,
+     "temp": -3.2
+    },
+    {
+     "year": 2015,
+     "wind": 2.2,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2016,
+     "wind": 0,
+     "precip": 0,
+     "temp": -2
+    },
+    {
+     "year": 2017,
+     "wind": 2.3,
+     "precip": 0.4,
+     "temp": -2.1
+    },
+    {
+     "year": 2018,
+     "wind": 0,
+     "precip": 0,
+     "temp": -2
+    },
+    {
+     "year": 2019,
+     "wind": 2,
+     "precip": 0,
+     "temp": 0.5
+    },
+    {
+     "year": 2020,
+     "wind": 0.2,
+     "precip": 1,
+     "temp": -2.4
+    },
+    {
+     "year": 2021,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -6.2
+    },
+    {
+     "year": 2022,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -4.2
+    },
+    {
+     "year": 2023,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -5.6
+    },
+    {
+     "year": 2024,
+     "wind": 1.5,
+     "precip": 0.6,
+     "temp": -6.2
+    },
+    {
+     "year": 2025,
+     "wind": 2.9,
+     "precip": 94.8,
+     "temp": -1.8
+    }
+   ]
+  },
+  "kongsvinger": {
+   "stations": [
+    {
+     "id": "SN5590",
+     "name": "KONGSVINGER",
+     "masl": 148,
+     "km": 1
+    },
+    {
+     "id": "SN5660",
+     "name": "ROVERUD",
+     "masl": 170,
+     "km": 9
+    },
+    {
+     "id": "SN5495",
+     "name": "RV2 SIGERNESSJØEN",
+     "masl": 185,
+     "km": 11
+    },
+    {
+     "id": "SN4920",
+     "name": "ÅRNES",
+     "masl": 160,
+     "km": 34
+    }
+   ],
+   "years": [
+    {
+     "year": 2010,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -6.6
+    },
+    {
+     "year": 2011,
+     "wind": 2,
+     "precip": 0,
+     "temp": -4.1
+    },
+    {
+     "year": 2012,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 4.8
+    },
+    {
+     "year": 2013,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": 4.5
+    },
+    {
+     "year": 2014,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -5.8
+    },
+    {
+     "year": 2015,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -0.4
+    },
+    {
+     "year": 2016,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -0.7
+    },
+    {
+     "year": 2017,
+     "wind": 1.6,
+     "precip": 0.4,
+     "temp": -1
+    },
+    {
+     "year": 2018,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": 4
+    },
+    {
+     "year": 2019,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": 0.5
+    },
+    {
+     "year": 2020,
+     "wind": 0.8,
+     "precip": 0.1,
+     "temp": 0
+    },
+    {
+     "year": 2021,
+     "wind": 1.1,
+     "precip": 0,
+     "temp": -4
+    },
+    {
+     "year": 2022,
+     "wind": 1,
+     "precip": 0,
+     "temp": -2.8
+    },
+    {
+     "year": 2023,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": -4.8
+    },
+    {
+     "year": 2024,
+     "wind": 2.2,
+     "precip": 0.2,
+     "temp": -4.6
+    },
+    {
+     "year": 2025,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": -2.2
+    }
+   ]
+  },
+  "hammerfest": {
+   "stations": [
+    {
+     "id": "SN94280",
+     "name": "HAMMERFEST LUFTHAVN",
+     "masl": 81,
+     "km": 2
+    }
+   ],
+   "years": [
+    {
+     "year": 2008,
+     "wind": 8.7,
+     "precip": 0.4,
+     "temp": -5.8
+    },
+    {
+     "year": 2009,
+     "wind": 4.7,
+     "precip": 0,
+     "temp": -8
+    },
+    {
+     "year": 2010,
+     "wind": 1.9,
+     "precip": 0.4,
+     "temp": -0.2
+    },
+    {
+     "year": 2011,
+     "wind": 4.5,
+     "precip": 0,
+     "temp": -3.1
+    },
+    {
+     "year": 2012,
+     "wind": 1.6,
+     "precip": 0,
+     "temp": -1.8
+    },
+    {
+     "year": 2013,
+     "wind": 6.5,
+     "precip": 0.1,
+     "temp": -3.4
+    },
+    {
+     "year": 2014,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": 1.9
+    },
+    {
+     "year": 2015,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": 3.7
+    },
+    {
+     "year": 2016,
+     "wind": 8.6,
+     "precip": 0.6,
+     "temp": 0.4
+    },
+    {
+     "year": 2017,
+     "wind": 2.5,
+     "precip": 0,
+     "temp": -2.6
+    },
+    {
+     "year": 2018,
+     "wind": 8.1,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2019,
+     "wind": 0.8,
+     "precip": 2.2,
+     "temp": -3.6
+    },
+    {
+     "year": 2020,
+     "wind": 4.7,
+     "precip": 0,
+     "temp": -1.1
+    },
+    {
+     "year": 2021,
+     "wind": 4.9,
+     "precip": 0.3,
+     "temp": -2.9
+    },
+    {
+     "year": 2022,
+     "wind": 5.6,
+     "precip": 0,
+     "temp": -1.9
+    },
+    {
+     "year": 2023,
+     "wind": 4.6,
+     "precip": 0,
+     "temp": -6.7
+    },
+    {
+     "year": 2024,
+     "wind": 3.1,
+     "precip": 0.5,
+     "temp": -2.4
+    },
+    {
+     "year": 2025,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -11
+    }
+   ]
+  },
+  "kirkenes": {
+   "stations": [
+    {
+     "id": "SN99420",
+     "name": "E6 KIRKENES SYD",
+     "masl": 60,
+     "km": 5
+    },
+    {
+     "id": "SN99370",
+     "name": "KIRKENES LUFTHAVN",
+     "masl": 89,
+     "km": 5
+    },
+    {
+     "id": "SN99460",
+     "name": "PASVIK - SVANVIK",
+     "masl": 27,
+     "km": 30
+    }
+   ],
+   "years": [
+    {
+     "year": 2009,
+     "wind": 4.3,
+     "precip": 0,
+     "temp": -11.1
+    },
+    {
+     "year": 2010,
+     "wind": 6.2,
+     "precip": 0,
+     "temp": -10.4
+    },
+    {
+     "year": 2011,
+     "wind": 1,
+     "precip": 0,
+     "temp": -4.2
+    },
+    {
+     "year": 2012,
+     "wind": 6.5,
+     "precip": 0.2,
+     "temp": -5.3
+    },
+    {
+     "year": 2013,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": -4.2
+    },
+    {
+     "year": 2014,
+     "wind": 8.1,
+     "precip": 0,
+     "temp": -1.2
+    },
+    {
+     "year": 2015,
+     "wind": 11.8,
+     "precip": 0,
+     "temp": -0.3
+    },
+    {
+     "year": 2016,
+     "wind": 4.1,
+     "precip": 0,
+     "temp": -1.3
+    },
+    {
+     "year": 2017,
+     "wind": 5.9,
+     "precip": 0,
+     "temp": -6.2
+    },
+    {
+     "year": 2018,
+     "wind": 0,
+     "precip": 1.1,
+     "temp": -8.7
+    },
+    {
+     "year": 2019,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": -7.1
+    },
+    {
+     "year": 2020,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": -4.8
+    },
+    {
+     "year": 2021,
+     "wind": 8.8,
+     "precip": 0,
+     "temp": -4.8
+    },
+    {
+     "year": 2022,
+     "wind": 6.3,
+     "precip": 0,
+     "temp": -4.5
+    },
+    {
+     "year": 2023,
+     "wind": 4.3,
+     "precip": 0,
+     "temp": -10.8
+    },
+    {
+     "year": 2024,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": -4.5
+    },
+    {
+     "year": 2025,
+     "wind": 3.5,
+     "precip": 0,
+     "temp": -23.1
+    }
+   ]
+  },
+  "vadso": {
+   "stations": [
+    {
+     "id": "SN98790",
+     "name": "VADSØ LUFTHAVN",
+     "masl": 39,
+     "km": 3
+    },
+    {
+     "id": "SN99090",
+     "name": "E6 GANDVIKBAKKEN",
+     "masl": 84,
+     "km": 24
+    },
+    {
+     "id": "SN98630",
+     "name": "E75 KOMAGVÆR",
+     "masl": 25,
+     "km": 35
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 3.2,
+     "precip": 0.1,
+     "temp": -5
+    },
+    {
+     "year": 2019,
+     "wind": 6.1,
+     "precip": 1.1,
+     "temp": -7.9
+    },
+    {
+     "year": 2020,
+     "wind": 5.9,
+     "precip": 0,
+     "temp": -0.8
+    },
+    {
+     "year": 2021,
+     "wind": 7.7,
+     "precip": 0.2,
+     "temp": -4.4
+    },
+    {
+     "year": 2022,
+     "wind": 9.1,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2023,
+     "wind": 6.3,
+     "precip": 0,
+     "temp": -7
+    },
+    {
+     "year": 2024,
+     "wind": 4.8,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2025,
+     "wind": 5.4,
+     "precip": 0,
+     "temp": -11.6
+    }
+   ]
+  },
+  "svolvaer": {
+   "stations": [
+    {
+     "id": "SN85450",
+     "name": "SVOLVÆR LUFTHAVN",
+     "masl": 9,
+     "km": 4
+    },
+    {
+     "id": "SN85480",
+     "name": "E10 GIMSØYSTRAUMEN BRU",
+     "masl": 20,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 6.3,
+     "precip": 0.4,
+     "temp": 0.8
+    },
+    {
+     "year": 2019,
+     "wind": 1.7,
+     "precip": 1.2,
+     "temp": 0.1
+    },
+    {
+     "year": 2020,
+     "wind": 7.3,
+     "precip": 0,
+     "temp": 3.2
+    },
+    {
+     "year": 2022,
+     "wind": 10.8,
+     "precip": 0.2,
+     "temp": 2.1
+    },
+    {
+     "year": 2023,
+     "wind": 8.7,
+     "precip": 0,
+     "temp": -4
+    },
+    {
+     "year": 2024,
+     "wind": 10.8,
+     "precip": 0.7,
+     "temp": 1.7
+    },
+    {
+     "year": 2025,
+     "wind": 6.9,
+     "precip": 0,
+     "temp": -4.6
+    }
+   ]
+  },
+  "forde": {
+   "stations": [],
+   "years": []
+  },
+  "voss": {
+   "stations": [
+    {
+     "id": "SN51530",
+     "name": "VOSSAVANGEN",
+     "masl": 54,
+     "km": 1
+    },
+    {
+     "id": "SN51610",
+     "name": "E16 VOSS NORD",
+     "masl": 81,
+     "km": 2
+    },
+    {
+     "id": "SN51470",
+     "name": "BULKEN",
+     "masl": 328,
+     "km": 11
+    },
+    {
+     "id": "SN51440",
+     "name": "EVANGER",
+     "masl": 17,
+     "km": 17
+    },
+    {
+     "id": "SN51800",
+     "name": "MJØLFJELL UH",
+     "masl": 695,
+     "km": 29
+    }
+   ],
+   "years": [
+    {
+     "year": 2009,
+     "wind": 0.1,
+     "precip": 0,
+     "temp": -18.6
+    },
+    {
+     "year": 2010,
+     "wind": 4.3,
+     "precip": 0.2,
+     "temp": 3.9
+    },
+    {
+     "year": 2011,
+     "wind": 3.7,
+     "precip": 0.3,
+     "temp": -0.2
+    },
+    {
+     "year": 2012,
+     "wind": 0.6,
+     "precip": 0.2,
+     "temp": 1.6
+    },
+    {
+     "year": 2013,
+     "wind": 3.1,
+     "precip": 0,
+     "temp": 3.7
+    },
+    {
+     "year": 2014,
+     "wind": 1,
+     "precip": 0.4,
+     "temp": 0.8
+    },
+    {
+     "year": 2015,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": 4.5
+    },
+    {
+     "year": 2016,
+     "wind": 0.2,
+     "precip": 0.2,
+     "temp": 1.9
+    },
+    {
+     "year": 2017,
+     "wind": 3.4,
+     "precip": 0.1,
+     "temp": 1.7
+    },
+    {
+     "year": 2018,
+     "wind": 3.5,
+     "precip": 1,
+     "temp": 4.9
+    },
+    {
+     "year": 2019,
+     "wind": 1.3,
+     "precip": 0,
+     "temp": 3.3
+    },
+    {
+     "year": 2020,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -2
+    },
+    {
+     "year": 2021,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": 2.1
+    },
+    {
+     "year": 2022,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2023,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": 2
+    },
+    {
+     "year": 2024,
+     "wind": 2.7,
+     "precip": 0.5,
+     "temp": -1.5
+    },
+    {
+     "year": 2025,
+     "wind": 0.8,
+     "precip": 1.1,
+     "temp": 0.2
+    }
+   ]
+  },
+  "geilo": {
+   "stations": [
+    {
+     "id": "SN25630",
+     "name": "GEILO - OLDEBRÅTEN",
+     "masl": 772,
+     "km": 1
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 8.4,
+     "precip": 1,
+     "temp": -0.2
+    },
+    {
+     "year": 2019,
+     "wind": 5.2,
+     "precip": 0,
+     "temp": 2.3
+    },
+    {
+     "year": 2020,
+     "wind": 0.2,
+     "precip": 0.5,
+     "temp": -6.5
+    },
+    {
+     "year": 2021,
+     "wind": 3.7,
+     "precip": 0,
+     "temp": 2.5
+    },
+    {
+     "year": 2022,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": -9.5
+    },
+    {
+     "year": 2023,
+     "wind": 5.7,
+     "precip": 0.2,
+     "temp": -9.3
+    },
+    {
+     "year": 2024,
+     "wind": 2.5,
+     "precip": 1.1,
+     "temp": -9.5
+    },
+    {
+     "year": 2025,
+     "wind": 3,
+     "precip": 0.7,
+     "temp": -0.2
+    }
+   ]
+  },
+  "hemsedal": {
+   "stations": [
+    {
+     "id": "SN25112",
+     "name": "HEMSEDAL - HOLLEKOLTEN",
+     "masl": 807,
+     "km": 2
+    },
+    {
+     "id": "SN25140",
+     "name": "RV52 STORESKAR",
+     "masl": 848,
+     "km": 11
+    },
+    {
+     "id": "SN25165",
+     "name": "RV52 HEMSEDALSFJELLET",
+     "masl": 1130,
+     "km": 25
+    },
+    {
+     "id": "SN23300",
+     "name": "FV51 GOLSFJELLET",
+     "masl": 830,
+     "km": 31
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 9.9,
+     "precip": 1.4,
+     "temp": 0.8
+    },
+    {
+     "year": 2020,
+     "wind": 2.5,
+     "precip": 0,
+     "temp": -5.7
+    },
+    {
+     "year": 2021,
+     "wind": 3.9,
+     "precip": 0,
+     "temp": 0.1
+    },
+    {
+     "year": 2022,
+     "wind": 5.7,
+     "precip": 0,
+     "temp": -6.5
+    },
+    {
+     "year": 2023,
+     "wind": 6.9,
+     "precip": 0.7,
+     "temp": -9.2
+    },
+    {
+     "year": 2024,
+     "wind": 3.2,
+     "precip": 0.4,
+     "temp": -10.1
+    },
+    {
+     "year": 2025,
+     "wind": 3.2,
+     "precip": 1.8,
+     "temp": -5
+    }
+   ]
+  },
+  "roros": {
+   "stations": [
+    {
+     "id": "SN10380",
+     "name": "RØROS LUFTHAVN",
+     "masl": 625,
+     "km": 2
+    },
+    {
+     "id": "SN10070",
+     "name": "FV30 OSMOEN",
+     "masl": 598,
+     "km": 14
+    }
+   ],
+   "years": [
+    {
+     "year": 2018,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": 0
+    },
+    {
+     "year": 2019,
+     "wind": 3.3,
+     "precip": 0,
+     "temp": 1.1
+    },
+    {
+     "year": 2020,
+     "wind": 0.9,
+     "precip": 0,
+     "temp": -9.9
+    },
+    {
+     "year": 2021,
+     "wind": 2.6,
+     "precip": 0,
+     "temp": -4.5
+    },
+    {
+     "year": 2022,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": -8.7
+    },
+    {
+     "year": 2023,
+     "wind": 2.7,
+     "precip": 0,
+     "temp": -10.1
+    },
+    {
+     "year": 2024,
+     "wind": 0.5,
+     "precip": 0,
+     "temp": -15.2
+    },
+    {
+     "year": 2025,
+     "wind": 4.8,
+     "precip": 1.4,
+     "temp": -5.4
+    }
+   ]
+  },
+  "oppdal": {
+   "stations": [
+    {
+     "id": "SN63705",
+     "name": "OPPDAL - SÆTER",
+     "masl": 604,
+     "km": 2
+    },
+    {
+     "id": "SN63725",
+     "name": "E6 OPPDAL",
+     "masl": 555,
+     "km": 2
+    }
+   ],
+   "years": [
+    {
+     "year": 2010,
+     "wind": 8.7,
+     "precip": 1.6,
+     "temp": -2.8
+    },
+    {
+     "year": 2011,
+     "wind": 1.5,
+     "precip": 0,
+     "temp": -0.2
+    },
+    {
+     "year": 2012,
+     "wind": 3,
+     "precip": 0,
+     "temp": 2.5
+    },
+    {
+     "year": 2013,
+     "wind": 4.5,
+     "precip": 0,
+     "temp": 2.6
+    },
+    {
+     "year": 2014,
+     "wind": 1.2,
+     "precip": 0,
+     "temp": 6.3
+    },
+    {
+     "year": 2015,
+     "wind": 3.2,
+     "precip": 0,
+     "temp": 0.7
+    },
+    {
+     "year": 2016,
+     "wind": 4.4,
+     "precip": 0,
+     "temp": -1.5
+    },
+    {
+     "year": 2017,
+     "wind": 5.2,
+     "precip": 0,
+     "temp": -2.7
+    },
+    {
+     "year": 2018,
+     "wind": 3,
+     "precip": 2.1,
+     "temp": -0.3
+    },
+    {
+     "year": 2019,
+     "wind": 3.5,
+     "precip": 0.2,
+     "temp": 3.5
+    },
+    {
+     "year": 2020,
+     "wind": 1.9,
+     "precip": 0,
+     "temp": -6.6
+    },
+    {
+     "year": 2021,
+     "wind": 3.5,
+     "precip": 0,
+     "temp": -2.2
+    },
+    {
+     "year": 2022,
+     "wind": 3.8,
+     "precip": 0,
+     "temp": -5.8
+    },
+    {
+     "year": 2023,
+     "wind": 4.6,
+     "precip": 0,
+     "temp": -6.1
+    },
+    {
+     "year": 2024,
+     "wind": 3,
+     "precip": 0,
+     "temp": -7.7
+    },
+    {
+     "year": 2025,
+     "wind": 2.3,
+     "precip": 0,
+     "temp": -2.3
+    }
+   ]
+  },
+  "trysil": {
+   "stations": [
+    {
+     "id": "SN180",
+     "name": "TRYSIL MOSANDEN",
+     "masl": 360,
+     "km": 2
+    },
+    {
+     "id": "SN210",
+     "name": "TRYSIL - NORDRE KANKEN",
+     "masl": 1020,
+     "km": 4
+    },
+    {
+     "id": "SN120",
+     "name": "FV2168 FLERMOBERGET",
+     "masl": 580,
+     "km": 26
+    }
+   ],
+   "years": [
+    {
+     "year": 1996,
+     "wind": 2.1,
+     "precip": 0,
+     "temp": -11
+    },
+    {
+     "year": 1997,
+     "wind": 1.7,
+     "precip": 0.5,
+     "temp": -0.8
+    },
+    {
+     "year": 1998,
+     "wind": 2,
+     "precip": 0,
+     "temp": -2.5
+    },
+    {
+     "year": 1999,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -15.1
+    },
+    {
+     "year": 2000,
+     "wind": 0.7,
+     "precip": 0,
+     "temp": -26.7
+    },
+    {
+     "year": 2001,
+     "wind": 0.4,
+     "precip": 0,
+     "temp": -25.4
+    },
+    {
+     "year": 2018,
+     "wind": 0.8,
+     "precip": 0,
+     "temp": 0.2
+    },
+    {
+     "year": 2019,
+     "wind": 2,
+     "precip": 0,
+     "temp": -3.1
+    },
+    {
+     "year": 2020,
+     "wind": 1.8,
+     "precip": 0,
+     "temp": -3.5
+    },
+    {
+     "year": 2021,
+     "wind": 0.6,
+     "precip": 0,
+     "temp": -8
+    },
+    {
+     "year": 2022,
+     "wind": 1.4,
+     "precip": 0,
+     "temp": -2.1
+    },
+    {
+     "year": 2023,
+     "wind": 1.3,
+     "precip": 0.1,
+     "temp": -7.5
+    },
+    {
+     "year": 2024,
+     "wind": 6.2,
+     "precip": 0.8,
+     "temp": -12.5
+    },
+    {
+     "year": 2025,
+     "wind": 2.6,
+     "precip": 1,
+     "temp": -4.8
+    }
+   ]
+  },
+  "rjukan": {
+   "stations": [
+    {
+     "id": "SN31970",
+     "name": "GAUSTATOPPEN",
+     "masl": 1804,
+     "km": 5
+    },
+    {
+     "id": "SN31400",
+     "name": "FYRIEGG",
+     "masl": 1008,
+     "km": 6
+    },
+    {
+     "id": "SN31620",
+     "name": "MØSSTRAND II",
+     "masl": 977,
+     "km": 24
+    }
+   ],
+   "years": [
+    {
+     "year": 2013,
+     "wind": 4.8,
+     "precip": 0.3,
+     "temp": -5.8
+    },
+    {
+     "year": 2014,
+     "wind": 20.6,
+     "precip": 0,
+     "temp": -3.7
+    },
+    {
+     "year": 2015,
+     "wind": 15.2,
+     "precip": 0.3,
+     "temp": -7.2
+    },
+    {
+     "year": 2016,
+     "wind": 6.3,
+     "precip": 0,
+     "temp": -5.8
+    },
+    {
+     "year": 2017,
+     "wind": 5.5,
+     "precip": 2.2,
+     "temp": -6.3
+    },
+    {
+     "year": 2018,
+     "wind": 13.2,
+     "precip": 1,
+     "temp": -7.2
+    },
+    {
+     "year": 2019,
+     "wind": 11.4,
+     "precip": 0,
+     "temp": -5.4
+    },
+    {
+     "year": 2020,
+     "wind": 4.4,
+     "precip": 0.3,
+     "temp": -11.1
+    },
+    {
+     "year": 2021,
+     "wind": 10,
+     "precip": 0,
+     "temp": -7.5
+    },
+    {
+     "year": 2022,
+     "wind": 4.7,
+     "precip": 0,
+     "temp": -16.4
+    },
+    {
+     "year": 2023,
+     "wind": 1.3,
+     "precip": 1.9,
+     "temp": -13.3
+    },
+    {
+     "year": 2024,
+     "wind": 0.5,
+     "precip": 0.7,
+     "temp": -10.7
+    },
+    {
+     "year": 2025,
+     "wind": 5.1,
+     "precip": 0.4,
+     "temp": -7.5
+    }
+   ]
+  }
+ }
+}
