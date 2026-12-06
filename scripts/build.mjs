@@ -93,7 +93,7 @@ const ring = (pct, size = 120) => { const c = 301.6; return `<svg class="ring" v
 
 const AURORA_LAT = 62.5;
 const labelNo = (s) => (s >= 50 ? 'God sjanse' : s >= 25 ? 'Mulig' : s > 0 ? 'Liten sjanse' : 'Usannsynlig');
-const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Kron eller mynt' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
+const verdict = (p) => (p >= 80 ? 'Svært sannsynlig' : p >= 60 ? 'Sannsynlig' : p >= 40 ? 'Usikkert' : p >= 20 ? 'Lite sannsynlig' : 'Svært lite sannsynlig');
 const gauge = (value, max, unit) => {
   const c = 326.7, f = Math.max(0, Math.min(1, value / max));
   return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="g-bg"/><circle cx="60" cy="60" r="52" class="g-fg" stroke-dasharray="${(f * c).toFixed(1)} ${c}" transform="rotate(-90 60 60)"/></svg><div class="g-num${String(value).length > 2 ? ' g3' : ''}"><span>${value}<small class="${unit === '%' ? 'pc' : 'u2'}">${unit}</small></span></div></div>`;
@@ -299,21 +299,21 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
 <div>
 <p class="kicker" style="color:var(--nightSoft)">${daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Planlegg etter været'}</p>
 <h1>Blir det hvit jul i ${xYear}?</h1>
-<p class="lead">Vi har sjekket snødybden hver julaften de siste ${history.to - history.from + 1} årene. Søk opp stedet ditt og se hvor ofte det har blitt hvit jul.</p>
+<p class="lead">Se hvor ofte det har vært snø på julaften der du bor.</p>
 ${searchBox('q')}
 <div class="pop" data-mine><button type="button" class="loc" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button>${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}<span>${Math.round(p.st.pct)} %</span></a>`).join('')}</div>
 </div>
 <a class="feature" href="${url(0, `hvit-jul/${feat.slug}/`)}">
 <div class="feature-top"><strong>${esc(feat.name)}</strong><span class="verdict" style="margin:0!important">${verdict(fp)}</span></div>
-<div class="feature-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p>${feat.st.white} av ${feat.st.n} julaftener med måling hadde snø på bakken.</p></div>
+<div class="feature-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p>${feat.st.white} av ${feat.st.n} julaftener hadde snø.</p></div>
 ${miniGrid(feat.st)}
-<span class="small">Julaften ${history.from}–${history.to}. Snøfnugg betyr hvit jul.</span>
+<span class="small">Hver rute er én julaften, ${history.from}–${history.to}. Snøfnugg betyr snø.</span>
 </a>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Hva lurer du på?</h2>
 <div class="qs">
-<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen for ${ranked.length} steder, ut fra 30 års målinger</span><span class="go c-blue">Se stedene →</span></a>
+<a class="q" href="${url(0, 'hvit-jul/')}"><span class="when">${daysToXmas > 0 ? `${daysToXmas} dager til jul` : 'I dag'}</span><strong class="qt">${ico('snow', 'c-blue')}Blir det hvit jul?</strong><span class="ans">Sjansen der du bor</span><span class="go c-blue">Se stedene →</span></a>
 <a class="q" href="${url(0, 'nordlys/')}"><span class="when night">I kveld</span><strong class="qt">${ico('aurora', 'c-green')}Blir det nordlys?</strong><span class="ans">${bestA && bestA.best.score > 0 ? `Best nå: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span><span class="go c-green">Se varselet →</span></a>
 </div>
 </div></section>
@@ -328,7 +328,7 @@ ${miniGrid(feat.st)}
 <ul class="chips">${regions.map((r) => `<li><a href="${url(0, `hvit-jul/fylke/${r.slug}/`)}">${esc(r.name)} <span class="small">${Math.round(r.list.reduce((a, p) => a + p.st.pct, 0) / r.list.length)} %</span></a></li>`).join('')}</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
-<p class="method">Sjansen bygger på snødybden som er målt julaften hvert år siden ${history.from}, ved målestasjonen nærmest stedet. Prognosen kommer fra Meteorologisk institutt og oppdateres fire ganger i døgnet. <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
+<p class="method">Tallene kommer fra Meteorologisk institutt: snømålinger fra hver julaften siden ${history.from}, og prognosen fire ganger i døgnet. <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
 <p class="small">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har.</p>
 </div></section>`;
   write('index.html', page({
