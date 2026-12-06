@@ -528,7 +528,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   const hh = (t) => fmtTime(t);
   const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
 <h1>Blir det nordlys i kveld?</h1>
-<p>Nordlysvarsel time for time for ${all.length} steder i Nord-Norge og på Svalbard. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
+<p>Nordlysvarsel time for time for ${all.length} steder fra Møre og Trøndelag til Svalbard. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Best i kveld</h2>
@@ -537,7 +537,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 <p>Hver time får en poengsum fra 0 til 100. Den blir bare høy når det er mørkt, lite skyer og nok nordlysaktivitet (Kp-indeks) for breddegraden. Skyene avgjør oftest, så en kort kjøretur innover i landet kan gi mye bedre sjanse.</p>
 <p class="small">Poengsummen er en indikator, ikke en garanti. <a href="${url(1, 'en/northern-lights/')}">In English</a>.</p>
 </div></section>`;
-  write('nordlys/index.html', page({ depth: 1, path: 'nordlys/', nav: 'nordlys', night: true, title: `Blir det nordlys i kveld? Nordlysvarsel for Nord-Norge | ${cfg.siteName}`, desc: `Nordlysvarsel time for time for ${all.length} steder i Nord-Norge og på Svalbard, basert på skydekke, mørke og Kp-indeks.`, body }));
+  write('nordlys/index.html', page({ depth: 1, path: 'nordlys/', nav: 'nordlys', night: true, title: `Blir det nordlys i kveld? Nordlysvarsel for Midt- og Nord-Norge | ${cfg.siteName}`, desc: `Nordlysvarsel time for time for ${all.length} steder fra Møre og Trøndelag til Svalbard, basert på skydekke, mørke og Kp-indeks.`, body }));
   for (const { p, hours, best } of all) {
     const others = all.filter((a) => a.p !== p).slice(0, 4);
     const need = p.lat > 75 ? null : Math.max(0, (70 - p.lat) / 2.5);
