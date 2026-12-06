@@ -209,7 +209,7 @@ const regionOf = (p) => regions.find((r) => r.name === p.region);
 // Nordlyssteder: de faste stedene i nord, pluss alle hvit jul-steder fra Trøndelag og nordover.
 const aurAll = [
   ...auroraPlaces.map((p) => ({ p, hours: hourScores(p) })),
-  ...places.filter((p) => p.lat >= AURORA_LAT && !auroraPlaces.some((a) => a.slug === p.slug)).map((p) => ({ p: { ...p, area: p.region }, hours: hourScores(p, live.places[p.slug]?.forecast || []) })),
+  ...places.filter((p) => !auroraPlaces.some((a) => a.slug === p.slug)).map((p) => ({ p: { ...p, area: p.region }, hours: hourScores(p, live.places[p.slug]?.forecast || []) })),
 ].map((a) => ({ ...a, best: a.hours.reduce((x, y) => (y.score > x.score ? y : x), a.hours[0] || { score: 0, t: now, cloud: 100, kp: 0 }) })).sort((a, b) => b.best.score - a.best.score);
 const crumbsLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) });
 const ranked = places.filter((p) => p.st).sort((a, b) => b.st.pct - a.st.pct);
@@ -400,7 +400,7 @@ ${tiles(p, st)}
 </div>
 ${(() => {
     const ap = aurAll.find((x) => x.p.slug === p.slug);
-    if (!ap) return '';
+    if (!ap || (p.lat < AURORA_LAT && ap.best.score < 25)) return '';
     const a = ap.best;
     return `<h2>Mer for ${esc(p.name)}</h2>
 <a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${a.score > 0 ? `${labelNo(a.score)}: best rundt kl. ${fmtTime(a.t)}, med ${a.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${a.score}<small>/100</small></span></a>`;
@@ -449,7 +449,7 @@ function kpAt(t) {
   return v;
 }
 function hourScores(p, fc = live.aurora[p.slug]?.forecast || []) {
-  const need = p.lat > 75 ? 1 : Math.max(0, (70 - p.lat) / 2.5);
+  const need = p.lat > 75 ? 1 : Math.max(0, (70 - p.lat) / 2.5) + (p.lat < AURORA_LAT ? 1 : 0);
   return fc.filter((f) => new Date(f.t) >= new Date(now.getTime() - 1800000)).slice(0, 18).map((f) => {
     const t = new Date(f.t);
     const elev = sunElevation(t, p.lat, p.lon);
@@ -524,23 +524,27 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 // ---------- Nordlys (norsk) ----------
 {
   const all = aurAll;
+  const north = all.filter((a) => a.p.lat >= AURORA_LAT), south = all.filter((a) => a.p.lat < AURORA_LAT);
   const lightNo = { dark: 'Mørkt', twi: 'Skumring', day: 'Dagslys' };
   const hh = (t) => fmtTime(t);
   const body = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
 <h1>Blir det nordlys i kveld?</h1>
-<p>Nordlysvarsel time for time for ${all.length} steder fra Møre og Trøndelag til Svalbard. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
+<p>Nordlysvarsel time for time for ${all.length} steder i hele Norge. Sjansen er best fra Trøndelag og nordover. Vi kombinerer skydekke, mørke og nordlysaktivitet, og oppdaterer fire ganger i døgnet.</p>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Best i kveld</h2>
-<div class="cards">${all.map(({ p, best }) => `<a class="place" href="${url(1, `nordlys/${p.slug}/`)}"><span class="small">${esc(p.area)}</span><br><strong style="font-size:19px">${esc(p.name)}</strong><br><b>${best.score}</b> <span class="small">/ 100 · ${labelNo(best.score)}</span><br><span class="small">${best.score > 0 ? `Best rundt kl. ${hh(best.t)}, ${best.cloud} % skydekke` : 'Skyer eller dagslys stenger utsikten'}</span></a>`).join('')}</div>
+<div class="cards">${north.map(({ p, best }) => `<a class="place" href="${url(1, `nordlys/${p.slug}/`)}"><span class="small">${esc(p.area)}</span><br><strong style="font-size:19px">${esc(p.name)}</strong><br><b>${best.score}</b> <span class="small">/ 100 · ${labelNo(best.score)}</span><br><span class="small">${best.score > 0 ? `Best rundt kl. ${hh(best.t)}, ${best.cloud} % skydekke` : 'Skyer eller dagslys stenger utsikten'}</span></a>`).join('')}</div>
+<h2>Resten av landet</h2>
+<p>Her trengs en kraftig nordlysstorm, rundt Kp 5–6, og klar himmel mot nord. Når det skjer, stiger tallene under.</p>
+<ul class="chips">${south.map((a) => `<li><a href="${url(1, `nordlys/${a.p.slug}/`)}">${esc(a.p.name)} <span class="small">${a.best.score}/100</span></a></li>`).join('')}</ul>
 <h2>Slik regner vi ut poengsummen</h2>
 <p>Hver time får en poengsum fra 0 til 100. Den blir bare høy når det er mørkt, lite skyer og nok nordlysaktivitet (Kp-indeks) for breddegraden. Skyene avgjør oftest, så en kort kjøretur innover i landet kan gi mye bedre sjanse.</p>
 <p class="small">Poengsummen er en indikator, ikke en garanti. <a href="${url(1, 'en/northern-lights/')}">In English</a>.</p>
 </div></section>`;
-  write('nordlys/index.html', page({ depth: 1, path: 'nordlys/', nav: 'nordlys', night: true, title: `Blir det nordlys i kveld? Nordlysvarsel for Midt- og Nord-Norge | ${cfg.siteName}`, desc: `Nordlysvarsel time for time for ${all.length} steder fra Møre og Trøndelag til Svalbard, basert på skydekke, mørke og Kp-indeks.`, body }));
+  write('nordlys/index.html', page({ depth: 1, path: 'nordlys/', nav: 'nordlys', night: true, title: `Blir det nordlys i kveld? Nordlysvarsel for hele Norge | ${cfg.siteName}`, desc: `Nordlysvarsel time for time for ${all.length} steder i hele Norge, basert på skydekke, mørke og Kp-indeks.`, body }));
   for (const { p, hours, best } of all) {
     const others = all.filter((a) => a.p !== p).slice(0, 4);
-    const need = p.lat > 75 ? null : Math.max(0, (70 - p.lat) / 2.5);
+    const need = p.lat > 75 ? null : Math.max(0, (70 - p.lat) / 2.5) + (p.lat < AURORA_LAT ? 1 : 0);
     const faq = [
       [`Blir det nordlys i ${p.name} i kveld?`, best.score > 0 ? `Beste poengsum i ${p.name} i kveld er ${best.score} av 100 rundt kl. ${hh(best.t)}, med ${best.cloud} % skydekke. ${labelNo(best.score)}.` : `Det ser lite lovende ut i ${p.name} i kveld på grunn av skyer eller dagslys. Sjekk stedene under.`],
       [`Når er nordlyssesongen i ${p.name}?`, p.lat > 75 ? 'På Svalbard varer sesongen fra november til februar, når mørketida gir mørke hele døgnet.' : 'Fra slutten av august til begynnelsen av april, når himmelen er mørk og klar. Midtvinters gir flest mørke timer.'],
@@ -549,10 +553,10 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
     const body = `<div class="wrap">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nordlys/')}">Nordlys</a> / ${esc(p.name)}</p>
 <h1>Blir det nordlys i ${esc(p.name)} i kveld?</h1>
-<div class="answer card">${gauge(best.score, 100, '/100')}<div><p class="verdict">${labelNo(best.score)}</p><p>${best.score > 0 ? `Best sjanse rundt kl. ${hh(best.t)}, med ${best.cloud} % skydekke og Kp ${best.kp.toFixed(1).replace('.', ',')}.` : 'Skyer eller dagslys stenger utsikten de neste 18 timene.'} ${esc(p.noteNo || '')}</p>${shareBtn('nb')}</div></div>
+<div class="answer card">${gauge(best.score, 100, '/100')}<div><p class="verdict">${labelNo(best.score)}</p><p>${best.score > 0 ? `Best sjanse rundt kl. ${hh(best.t)}, med ${best.cloud} % skydekke og Kp ${best.kp.toFixed(1).replace('.', ',')}.` : 'Skyer eller dagslys stenger utsikten de neste 18 timene.'} ${esc(p.noteNo || '')}${p.lat < AURORA_LAT ? ` I ${esc(p.name)} er nordlys sjeldent: det krever en kraftig nordlysstorm, rundt Kp ${need.toFixed(0)} eller mer, og klar himmel mot nord.` : ''}</p>${shareBtn('nb')}</div></div>
 <h2>Time for time</h2>
 <ul class="hours">${hours.map((h) => `<li class="${h === best && h.score > 0 ? 'best' : ''}"><span class="num">${hh(h.t)}</span><span><span class="tag ${h.light}">${lightNo[h.light]}</span></span><span class="cl">${h.cloud} % skyer</span><span class="meter" aria-label="Poengsum ${h.score}"><i style="width:${h.score}%"></i></span><span class="num">${h.score}</span></li>`).join('')}</ul>
-<p class="small" style="margin-top:10px">Norsk tid. Mørket er beregnet ut fra solens posisjon, og skydekket kommer fra MET sin prognose. <a href="${url(2, `en/northern-lights/${p.slug}/`)}">In English</a>.</p>
+<p class="small" style="margin-top:10px">Norsk tid. Mørket er beregnet ut fra solens posisjon, og skydekket kommer fra MET sin prognose.${auroraPlaces.some((x) => x.slug === p.slug) ? ` <a href="${url(2, `en/northern-lights/${p.slug}/`)}">In English</a>.` : ''}</p>
 ${(() => {
       const xp = places.find((x) => x.slug === p.slug && x.st);
       if (!xp || daysToXmas < 0 || daysToXmas > 40) return '';
