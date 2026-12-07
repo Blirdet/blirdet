@@ -149,7 +149,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
     ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ...(nyttar && nyeSeason ? [['nyttar', 'nyttarsaften/', 'Blir det fint på nyttårsaften?', `${daysToNye} dager til nyttår`, 'firework', 'c-sun']] : []), ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
     : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
   const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
-  const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</p>${qs.map(qItem).join('')}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
+  const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</p>${qs.map(qItem).join('')}${lang === 'nb' ? `<a class="menu-om" href="${url(depth, 'sporsmal/')}"${nav === 'sporsmal' ? ' aria-current="page"' : ''}>Alle spørsmål gjennom året</a>` : ''}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
   const banner = SAMPLE ? `<div class="sample">${lang === 'nb' ? 'Forhåndsvisning med eksempeldata. Tallene er ikke ekte målinger.' : 'Preview with sample data. These numbers are not real forecasts.'}</div>` : '';
   const updated = lang === 'nb' ? `Sist oppdatert ${fmtDateTimeNo(now)}` : `Updated ${fmtDateEn(now)} (Norway time)`;
   return `<!DOCTYPE html>
@@ -185,7 +185,7 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
-<nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
+<nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}${lang === 'nb' ? `<a href="${url(depth, 'sporsmal/')}">Alle spørsmål</a>` : ''}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
@@ -345,6 +345,7 @@ const fl=q('.mini i.w'),svg=fl?fl.innerHTML:'';q('.mini').innerHTML=[...d[5]].ma
 ${nyttar && nyRanked.length && nyeSeason ? `<li class="t-ny"><a href="${url(0, 'nyttarsaften/')}">${ico('firework')}<span class="qm"><strong>Blir det fint på nyttårsaften?</strong><span>Tørt og lite vind ved midnatt</span></span><span class="qw">${daysToNye} dager</span><span class="arr">›</span></a></li>` : ''}
 <li class="t-nl"><a href="${url(0, 'nordlys/')}">${ico('aurora')}<span class="qm"><strong>Blir det nordlys?</strong><span>${bestA && bestA.best.score > 0 ? `Best i kveld: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span></span><span class="qw">I kveld</span><span class="arr">›</span></a></li>
 </ul>
+<p style="margin:14px 0 0"><a class="more" href="${url(0, 'sporsmal/')}">Alle spørsmål gjennom året →</a></p>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
 <div class="flat"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
@@ -689,6 +690,55 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 </div>`;
     write(`nordlys/${p.slug}/index.html`, page({ depth: 2, path: `nordlys/${p.slug}/`, nav: 'nordlys', night: true, title: `Blir det nordlys i ${p.name} i kveld? Nordlysvarsel | ${cfg.siteName}`, desc: `Se om det blir nordlys i ${p.name} i kveld, time for time, ut fra skydekke, mørke og Kp-indeks.`, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }));
   }
+}
+
+// ---------- Alle spørsmål (årshjulet) ----------
+// Én liste styrer kalenderen. Nytt spørsmål: legg det inn her med path når sidene finnes.
+// months = månedene det er aktuelt (første tall = når det starter). Uten path vises det som «Kommer»,
+// men bare når cfg.showPlanned er true eller i forhåndsvisning.
+const QUESTIONS = [
+  { title: 'Blir det hvit jul?', months: [11, 12], color: 'jul', icon: 'snow', path: 'hvit-jul/', sub: 'Sjansen for snø på julaften der du bor' },
+  { title: 'Blir det fint vær på nyttårsaften?', months: [12], color: 'ny', icon: 'firework', path: nyttar && nyRanked.length ? 'nyttarsaften/' : null, sub: 'Tørt og lite vind ved midnatt' },
+  { title: 'Blir det nordlys i kveld?', months: [9, 10, 11, 12, 1, 2, 3], color: 'nl', icon: 'aurora', path: 'nordlys/', sub: 'Varsel time for time, september til mars' },
+  { title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
+  { title: 'Blir det skiføre i vinterferien?', months: [2], color: 'jul', icon: 'snow', sub: 'Snødybde i uke 8 og 9' },
+  { title: 'Blir det sol og skiføre i påsken?', months: [3], color: 'sun', icon: 'sun', sub: 'Snø og sol i påskeuka' },
+  { title: 'Når kan jeg bytte til sommerdekk?', months: [4], color: 'gray', icon: 'calendar', sub: 'Siste snø og frost etter dato' },
+  { title: 'Blir det sol 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Vær på nasjonaldagen år for år' },
+  { title: 'Når kan jeg plante ute?', months: [5], color: 'nl', icon: 'calendar', sub: 'Siste frostnatt om våren' },
+  { title: 'Blir det fint vær på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt 23. juni' },
+  { title: 'Hvor blir det best vær i fellesferien?', months: [7], color: 'sun', icon: 'sun', sub: 'Sol og varme i uke 28–30' },
+  { title: 'Blir det nattefrost?', months: [8], color: 'jul', icon: 'calendar', sub: 'Første frostnatt om høsten' },
+  { title: 'Når bør jeg bytte til vinterdekk?', months: [10], color: 'gray', icon: 'calendar', sub: 'Første snø og frost etter dato' },
+  { title: 'Blir det fint i høstferien?', months: [10], color: 'sun', icon: 'sun', sub: 'Vær i uke 40 og 41' },
+  { title: 'Blir det skiføre til sesongstart?', months: [11], color: 'jul', icon: 'snow', sub: 'Snødybde i november og desember' },
+];
+{
+  const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+  const showPlanned = SAMPLE || cfg.showPlanned === true;
+  const visible = QUESTIONS.filter((q) => q.path || showPlanned);
+  const cur = today.m;
+  const row = (q, isNow) => q.path
+    ? `<li class="t-${q.color}"><a href="${url(1, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub)}</span></span>${isNow ? '<span class="qw">Nå</span>' : ''}<span class="arr">›</span></a></li>`
+    : `<li class="t-${q.color} planned"><div>${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub)}</span></span><span class="qw">Kommer</span></div></li>`;
+  const nowQs = visible.filter((q) => q.path && q.months.includes(cur));
+  let months = '';
+  for (let i = 0; i < 12; i++) {
+    const m = ((cur - 1 + i) % 12) + 1;
+    const qs = visible.filter((q) => q.months[0] === m);
+    if (!qs.length) continue;
+    months += `<section class="cal-m${m === cur ? ' cur' : ''}"><h2>${MONTHS[m - 1][0].toUpperCase() + MONTHS[m - 1].slice(1)}${m === cur ? ' <small>denne måneden</small>' : ''}</h2><ul class="qlist">${qs.map((q) => row(q, false)).join('')}</ul></section>`;
+  }
+  const body = `<div class="wrap" style="max-width:820px;padding-top:28px">
+<h1>Alle spørsmål gjennom året</h1>
+<p class="lead-soft">Hver årstid har sine spørsmål. Når et spørsmål blir aktuelt, kommer det på forsiden og i menyen.</p>
+<h2>Aktuelt nå</h2>
+<ul class="qlist">${nowQs.map((q) => row(q, true)).join('')}</ul>
+<h2 style="margin-top:44px">Måned for måned</h2>
+${months}
+${showPlanned ? '' : '<p class="method" style="margin-top:28px">Flere spørsmål kommer gjennom året.</p>'}
+</div>`;
+  write('sporsmal/index.html', page({ depth: 1, path: 'sporsmal/', nav: 'sporsmal', title: `Alle spørsmål gjennom året | ${cfg.siteName}`, desc: 'Værspørsmålene som følger årstidene: hvit jul, nyttårsaften, nordlys og flere, måned for måned.', body }));
 }
 
 // ---------- Om ----------

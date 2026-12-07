@@ -385,3 +385,10 @@ h1,h2,h3{letter-spacing:-.02em}h1{font-weight:800}
 .night .meter i{background:var(--brand)}
 .mine{gap:4px 14px}.mine>span{font-weight:500;color:#9fb0cc}
 .mine a{padding:0;border-radius:0;background:none;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}.mine a span{color:var(--nightSoft)}
+
+/* Alle spørsmål (årshjulet) */
+.lead-soft{color:var(--soft);font-size:17px;max-width:60ch}
+.cal-m h2{font-size:20px;margin:28px 0 8px}.cal-m h2 small{font-size:14px;font-weight:600;color:var(--soft);margin-left:6px}
+.t-sun svg,.t-sun .qw{color:#a85f00}.t-gray svg,.t-gray .qw{color:var(--soft)}
+.qlist .planned>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;opacity:.6}
+.qlist .planned .qw{color:var(--soft)!important;font-weight:500}
