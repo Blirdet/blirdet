@@ -11,7 +11,9 @@ const FROST = process.env.FROST_CLIENT_ID;
 
 async function getJson(url, headers = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, ...headers } });
+    let res;
+    try { res = await fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(30000) }); }
+    catch (e) { console.warn(`Nettverksfeil (${e.cause?.code || e.name}) mot ${new URL(url).host}, forsøk ${attempt + 1} av 3`); await sleep(2000 * (attempt + 1)); continue; }
     if (res.ok) return res.json();
     if (res.status === 429 || res.status >= 500) { await sleep(2000 * (attempt + 1)); continue; }
     if (res.status === 404 || res.status === 412) return null;
