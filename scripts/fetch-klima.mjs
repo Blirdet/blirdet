@@ -55,7 +55,7 @@ async function stationsFor(p, el) {
 
 // Henter ett element for stasjonene, og gir år -> tabell med 365 verdier.
 // Stasjoner som har målt minst halve perioden går foran, i rekkefølge etter avstand. Korte serier fyller bare hull.
-async function series(key, stations) {
+async function series(key, stations, fyrLast = false) {
   const el = ELEMENTS[key];
   const ids = stations.map((s) => s.id).join(',');
   const per = new Map(stations.map((s) => [s.id, new Map()])); // stasjon -> 'yyyy-mm-dd' -> verdi
@@ -84,7 +84,10 @@ async function series(key, stations) {
     await sleep(250);
   }
   const span = (TO - FROM + 1) * 365;
-  const order = [...stations].sort((x, y) => ((per.get(y.id).size >= span / 2) - (per.get(x.id).size >= span / 2)) || x.km - y.km);
+  const long = (s) => per.get(s.id).size >= span / 2;
+  const fyr = (s) => (fyrLast && /\bFYR\b/i.test(s.name || '') ? 1 : 0);
+  // Fyr ute i havet er for milde om høsten og for kalde om sommeren, så for temperatur kommer de sist.
+  const order = [...stations].sort((x, y) => (long(y) - long(x)) || (fyr(x) - fyr(y)) || x.km - y.km);
   const years = new Map(), used = new Set();
   for (const s of order) {
     for (const [d, v] of per.get(s.id)) {
@@ -103,10 +106,14 @@ for (const p of places) {
   const key = slug(p.name);
   console.log(`${p.name}`);
   const per = {}, stations = {};
+  // Høyden til nærmeste nedbørstasjon brukes som stedets høyde. Temperatur fra stasjoner mer enn 250 m høyere eller lavere hopper vi over.
+  const ref = (await stationsFor(p, ELEMENTS.rr)).find((s) => Number.isFinite(s.masl))?.masl;
   for (const k of Object.keys(ELEMENTS)) {
-    const st = await stationsFor(p, ELEMENTS[k]);
+    const temp = ['tg', 'tn', 'tx'].includes(k);
+    let st = await stationsFor(p, ELEMENTS[k]);
+    if (temp && Number.isFinite(ref)) st = st.filter((s) => !Number.isFinite(s.masl) || Math.abs(s.masl - ref) <= 250);
     if (!st.length) { console.log(`  ${k}: ingen stasjon innen ${MAX_KM} km`); per[k] = new Map(); continue; }
-    const { years, used } = await series(k, st);
+    const { years, used } = await series(k, st, temp);
     per[k] = years; stations[k] = used;
     console.log(`  ${k}: ${years.size} år fra ${used.map((s) => `${s.id} (${s.km} km)`).join(', ') || '–'}`);
   }

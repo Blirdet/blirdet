@@ -7,7 +7,7 @@ import { DEF, doy, doyDate } from './klima-lib.mjs';
 
 // Spørsmålene som er publisert. Et spørsmål legges til her når det er sjekket mot ekte data.
 // De andre står som «Kommer» i årshjulet (bare synlig med showPlanned eller i forhåndsvisning).
-const READY = new Set(['midnattssol']);
+const READY = new Set(['midnattssol', 'snoen', 'hostferie']);
 
 export function setupKlima(H) {
   const { klima, places, today, todayUTC, live, esc, url, ico, gauge, ring, shareBtn, searchBox, verdict, pctFmt, fmt1, r0, distKm, crumbsLd, page, write, cfg, SAFETY_NOTE, MONTHS_LONG, MONTHS_SHORT, osloParts, sunDay, sunElevation, solCandidates, DAY, hm, fmtTime, easterUTC } = H;
@@ -105,7 +105,9 @@ export function setupKlima(H) {
     RENDER.push(() => {
       const first = ranked.slice(0, 8), last = ranked.slice(-8).reverse();
       const rl = (xs) => `<ol class="rank kr">${xs.map((p) => `<li><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a><span class="num">${dShort(S(p).main)}</span></li>`).join('')}</ol>`;
-      const rows = [...ranked].map((p) => `<tr><td><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num"><b>${dShort(S(p).main)}</b></td><td class="num">${Number.isFinite(S(p).p10) ? dShort(S(p).p10) : '–'}</td><td class="num">${Number.isFinite(S(p).p90) ? dShort(S(p).p90) : cfgQ.neverShort}</td></tr>`).join('');
+      const cols = headline === 'p90' ? ['p50', 'p10'] : headline === 'p10' ? ['p50', 'p90'] : ['p10', 'p90'];
+      const colName = { p10: 'Tidlig år', p50: cfgQ.colMid || 'Vanlig år', p90: 'Sent år' };
+      const rows = [...ranked].map((p) => `<tr><td><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num"><b>${dShort(S(p).main)}</b></td>${cols.map((c) => `<td class="num">${Number.isFinite(S(p)[c]) ? dShort(S(p)[c]) : c === 'p10' ? '–' : cfgQ.neverShort}</td>`).join('')}</tr>`).join('');
       const idx = `<section class="hero hero-k"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
 <p class="kicker" style="color:var(--nightSoft)">${esc(cfgQ.kickerIndex())}</p>
 <h1>${esc(cfgQ.h1Index)}</h1>
@@ -121,7 +123,7 @@ ${cfgQ.indexIntro ? cfgQ.indexIntro() : ''}
 </div>
 <h2>Alle steder</h2>
 <div class="scroll card" style="padding:6px 14px"><table>
-<thead><tr><th>Sted</th><th>Fylke</th><th class="num">${esc(cfgQ.colMain)}</th><th class="num">Tidlig år</th><th class="num">Sent år</th></tr></thead>
+<thead><tr><th>Sted</th><th>Fylke</th><th class="num">${esc(cfgQ.colMain)}</th>${cols.map((c) => `<th class="num">${esc(colName[c])}</th>`).join('')}</tr></thead>
 <tbody>${rows}</tbody></table></div>
 <p class="small" style="margin-top:10px">Tidlig og sent år: ett av ti år kom det før eller etter denne datoen.</p>
 <p class="method" style="margin-top:28px">${cfgQ.method} <a href="${url(1, 'om/')}">Les mer om tallene</a></p>
@@ -211,20 +213,20 @@ ${faqHtml(faq)}
     const pigEndTxt = (p) => (north(p) ? '30. april' : `${new Date(pigEnd).getUTCDate()}. ${MONTHS_LONG[new Date(pigEnd).getUTCMonth()]}`);
     whenQuestion({
       key: 'sommerdekk', path: 'sommerdekk/', crumb: 'Sommerdekk', months: [4], icon: 'calendar', color: 'gray', headline: 'p90', safety: true, win: [doy(3, 1), doy(6, 15)],
-      value: (r) => (r.lastFrost === undefined ? null : r.lastFrost === -1 ? -Infinity : r.lastFrost),
+      value: (r) => (r.lastFrost === undefined ? null : r.lastFrost === -1 ? -Infinity : Math.min(r.lastFrost, doy(5, 31))),
       neverShort: 'Ingen frost',
       h1Index: 'Når kan jeg bytte til sommerdekk?', leadIndex: 'Se når den siste frostnatta pleier å komme der du bor, og når piggdekkene må av.',
       kickerIndex: () => `Piggdekk til og med ${pigEndTxt({})} ${pigYear} i Sør-Norge`, heroKicker: () => `Piggdekk til og med ${pigEndTxt({})}`,
       heroPhrase: () => `år var siste frostnatt over innen ${dLong(todayDoy)}.`, heroYes: 'Siste frost var over', heroNo: 'Frost senere',
-      firstTitle: 'Tidligst trygt', lastTitle: 'Senest trygt', colMain: 'Frost bare 1 av 10 år etter',
+      firstTitle: 'Tidligst trygt', lastTitle: 'Senest trygt', colMain: 'Frost bare 1 av 10 år etter', colMid: 'Vanlig siste frost',
       titleIndex: `Når kan jeg bytte til sommerdekk ${pigYear}? Siste frost der du bor`, descIndex: (n) => `Se når den siste frostnatta om våren pleier å komme i ${n} norske byer, og når piggdekkene må av i ${pigYear}.`,
-      method: `Siste frostnatt er den siste dagen før 1. august med minimumstemperatur under 0 °C ved nærmeste målestasjon, ${N}. Datoen vi viser er den som bare ett av ti år hadde frost senere. Frost kan gi glatte veier, særlig om morgenen og i høyden.`,
+      method: `Siste frostnatt er den siste dagen før 1. august med minimumstemperatur under 0 °C ved nærmeste målestasjon, ${N}. Datoen vi viser er den som bare ett av ti år hadde frost senere. Frost i juni og juli regner vi som 31. mai, fordi en kald sommernatt sjelden gjør veien glatt. Frost kan gi glatte veier, særlig om morgenen og i høyden.`,
       indexIntro: () => `<p>Piggdekk kan brukes til og med første søndag etter 2. påskedag, som er <b>${pigEndTxt({})} ${pigYear}</b>. I Nordland, Troms og Finnmark gjelder 30. april. Piggfrie vinterdekk kan brukes hele året, og føret kan kreve vinterdekk også etter datoen (<a href="https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/dekk-og-kjetting/">Statens vegvesen</a>).</p>`,
       omTitle: 'Frost og dekk', omText: `Siste frostnatt om våren er den siste dagen før 1. august med minimumstemperatur under 0 °C. Første frostnatt om høsten er den første dagen fra 1. juli med minimumstemperatur under 0 °C. Første snø er den første dagen fra 1. august med minst ${DEF.snowCm} cm snø på bakken. For vinterdekk bruker vi det som kommer først av frost og snø. Datoene for piggdekk er fra Statens vegvesen. Temperaturen måles to meter over bakken, så det kan være frost på bakken og på veien selv om målingen viser litt over null.`,
       whenTxt: () => `Piggdekk av ${pigEndTxt({})}`, subTxt: () => 'Siste frostnatt og piggdekkdatoen',
       h1Place: (p) => `Når kan jeg bytte til sommerdekk i ${p.name}?`,
       verdictTxt: () => 'Frost bare 1 av 10 år etter',
-      answer: (p, st) => `Etter <b>${dLong(st.main)}</b> har det vært frost i ${esc(p.name)} bare ett av ti år. Siste frostnatt kommer vanligvis ${Number.isFinite(st.p50) ? dLong(st.p50) : 'før mars'}. Piggdekk kan brukes til og med ${pigEndTxt(p)}.`,
+      answer: (p, st) => `${st.main >= doy(5, 31) ? `I ${esc(p.name)} kan det bli frost helt inn i juni, så vent til <b>${dLong(st.main)}</b> hvis du skal kjøre tidlig om morgenen eller over fjellet.` : `Etter <b>${dLong(st.main)}</b> har det vært frost i ${esc(p.name)} bare ett av ti år.`} Siste frostnatt kommer vanligvis ${!Number.isFinite(st.p50) ? 'før mars' : st.p50 >= doy(5, 31) ? 'i juni eller senere' : dLong(st.p50)}. Piggdekk kan brukes til og med ${pigEndTxt(p)}.`,
       status: (p, st) => (today.m >= 3 && today.m <= 5 ? frostStatus(p, st, 'Vent med å bytte til frosten er over, eller bruk piggfrie vinterdekk.') : null),
       facts: (p, st) => [[pigEndTxt(p), `siste dag med piggdekk ${pigYear}`], [Number.isFinite(st.p50) ? dShort(st.p50) : '–', 'vanlig siste frostnatt'], [dShort(st.main), 'frost bare 1 av 10 år etter'], [dShort(st.max), 'seneste frostnatt på 30 år']],
       barsTitle: (p) => `Siste frostnatt i ${p.name}`, barsWhat: 'hadde siste frostnatt',
@@ -279,7 +281,7 @@ ${faqHtml(faq)}
       h1Index: 'Når kan jeg plante ute?', leadIndex: 'Se når den siste frostnatta pleier å komme der du bor, så du vet når det er trygt å sette ut planter.',
       kickerIndex: () => 'Siste frostnatt', heroKicker: () => dLong(todayDoy),
       heroPhrase: () => `år var siste frostnatt over innen ${dLong(todayDoy)}.`, heroYes: 'Frosten var over', heroNo: 'Frost senere',
-      firstTitle: 'Tidligst trygt å plante', lastTitle: 'Senest trygt å plante', colMain: 'Trygg dato',
+      firstTitle: 'Tidligst trygt å plante', lastTitle: 'Senest trygt å plante', colMain: 'Trygg dato', colMid: 'Vanlig siste frost',
       titleIndex: 'Når kan jeg plante ute? Siste frostnatt der du bor', descIndex: (n) => `Se når den siste frostnatta om våren pleier å komme i ${n} norske byer, og når det er trygt å plante ute.`,
       method: `Trygg dato er datoen som bare ett av ti år hadde frost senere. Siste frostnatt er den siste dagen før 1. august med minimumstemperatur under 0 °C ved nærmeste målestasjon, ${N}. I hager i søkk og innlandet kan det være kaldere enn ved stasjonen.`,
       omTitle: null,
@@ -377,20 +379,20 @@ ${faqHtml(faq)}
     whenQuestion({
       key: 'vinterdekk', path: 'vinterdekk/', crumb: 'Vinterdekk', months: [10], icon: 'calendar', color: 'gray', headline: 'p10', safety: true, win: [doy(8, 15), doy(12, 15)],
       active: () => today.m === 10 || (today.m === 11 && today.d <= 15),
-      value: (r) => minF(r.firstFrost, r.firstSnow),
+      value: (r) => minF(r.firstFrost > 0 ? Math.max(r.firstFrost, doy(9, 1)) : r.firstFrost, r.firstSnow),
       neverShort: 'Ikke før nyttår',
       h1Index: 'Når bør jeg bytte til vinterdekk?', leadIndex: 'Se når frosten og snøen pleier å komme der du bor, og når piggdekk er lov.',
       kickerIndex: () => 'Piggdekk fra 1. november, i nord fra 16. oktober', heroKicker: () => 'Piggdekk fra 1. november',
       heroPhrase: () => `år hadde frost eller snø kommet innen ${dLong(todayDoy)}.`, heroYes: 'Frost eller snø', heroNo: 'Ikke ennå',
-      firstTitle: 'Bytt først', lastTitle: 'Bytt sist', colMain: 'Bytt før',
+      firstTitle: 'Bytt først', lastTitle: 'Bytt sist', colMain: 'Bytt før', colMid: 'Vanlig første frost eller snø',
       titleIndex: 'Når bør jeg bytte til vinterdekk? Første frost og snø der du bor', descIndex: (n) => `Se når den første frosten eller snøen pleier å komme i ${n} norske byer, og når piggdekk er lov.`,
-      method: `Vi bruker det som kommer først av frostnatt (minimumstemperatur under 0 °C) og snø på bakken, fra 1. juli, ved nærmeste målestasjon, ${N}. «Bytt før» er datoen som bare ett av ti år hadde frost eller snø tidligere.`,
+      method: `Vi bruker det som kommer først av frostnatt (minimumstemperatur under 0 °C) og snø på bakken ved nærmeste målestasjon. Frost i juli og august regner vi som 1. september, fordi en kald sommernatt sjelden gjør veien glatt, ${N}. «Bytt før» er datoen som bare ett av ti år hadde frost eller snø tidligere.`,
       indexIntro: () => `<p>Piggdekk kan brukes fra 1. november, og i Nordland, Troms og Finnmark fra 16. oktober. Krever føret det, er piggdekk lov også før datoen. Piggfrie vinterdekk kan du bruke hele året (<a href="https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/dekk-og-kjetting/">Statens vegvesen</a>).</p>`,
       omTitle: null,
       whenTxt: () => 'Piggdekk fra 1. november', subTxt: () => 'Første frost og snø om høsten',
       h1Place: (p) => `Når bør jeg bytte til vinterdekk i ${p.name}?`,
       verdictTxt: () => 'Bytt før denne datoen',
-      answer: (p, st) => `Bytt helst før <b>${dLong(st.main)}</b>. Bare ett av ti år har det vært frost eller snø i ${esc(p.name)} tidligere. Vanligvis kommer den første frostnatta eller snøen ${dLong(st.p50)}. Piggdekk er lov fra ${north(p) ? '16. oktober' : '1. november'}.`,
+      answer: (p, st) => `Bytt helst før <b>${dLong(st.main)}</b>. ${st.main <= doy(9, 1) ? `I ${esc(p.name)} kan nattefrosten komme allerede om sommeren, så følg med på varselet fra august.` : `Bare ett av ti år har det vært frost eller snø i ${esc(p.name)} tidligere.`} Vanligvis kommer den første frostnatta eller snøen ${st.p50 <= doy(9, 1) ? 'før september' : dLong(st.p50)}. Piggdekk er lov fra ${north(p) ? '16. oktober' : '1. november'}.`,
       status: (p, st) => {
         if (!(today.m >= 9 && today.m <= 11)) return null;
         const { f, days } = frostAhead(p); const s = snowAhead(p);
