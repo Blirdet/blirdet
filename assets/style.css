@@ -396,3 +396,18 @@ h2[id]{scroll-margin-top:130px}
 .foot-legal{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid #ffffff1f;margin-top:28px;padding-top:18px;padding-bottom:6px;font-size:13.5px;color:#9fb0cc}
 .foot-legal a{color:#c9d5ea;text-decoration:none}.foot-legal a:hover{color:#fff;text-decoration:underline}
 .legal-date{color:var(--soft);font-size:14px;margin-top:-6px}
+/* Skiføre og fargene per spørsmål */
+:root{--ski:#0b6f80;--skiSoft:#bfe3ea;--skiPart:#e4f3f6}
+.c-jul{color:var(--julInk)}.c-ny{color:var(--ny)}.c-nl{color:var(--nl)}.c-ski{color:var(--ski)}.c-gray{color:var(--soft)}
+.t-ski svg,.t-ski .qw{color:var(--ski)}
+.sk-bars{display:grid;grid-template-columns:repeat(22,1fr);gap:3px;height:120px;align-items:end;border-bottom:1px solid var(--line)}
+.sk-bars span{height:100%;display:flex;align-items:flex-end}.sk-bars i{display:block;width:100%;background:var(--ski);border-radius:2px 2px 0 0}
+.sk-axis{display:grid;grid-template-columns:repeat(22,1fr);gap:3px;font-size:12px;color:var(--soft);margin-top:6px;white-space:nowrap}
+.sk-grid{display:grid;gap:3px}
+.sk-row{display:grid;grid-template-columns:38px repeat(22,1fr);gap:3px;align-items:center}
+.sk-row b{font-size:11.5px;font-weight:500;color:var(--soft)}
+.sk-row i{display:block;aspect-ratio:1;border-radius:2px;background:var(--bare)}
+.sk-row i.w{background:var(--ski)}.sk-row i.p{background:var(--skiSoft)}.sk-row i.na{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
+.sk-axis2{grid-template-columns:38px repeat(22,1fr)}
+.legend i.sk-w{background:var(--ski);box-shadow:none}.legend i.sk-p{background:var(--skiSoft);box-shadow:none}
+.q-ski .g-fg{stroke:var(--ski)}.q-ski .verdict{color:var(--ski)!important}.q-ski .meter i{background:var(--ski)}.q-ski .ring circle:last-child{stroke:var(--ski)}

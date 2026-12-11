@@ -23,6 +23,7 @@ const history = load('history');
 const live = load('live');
 SAMPLE = SAMPLE || history.sample || live.sample;
 // Nyttårsaften: ekte data publiseres, eksempeldata brukes bare i forhåndsvisning.
+const ski = SAMPLE ? (exists('data/sample/ski.json') ? readJson('data/sample/ski.json') : null) : (exists('data/ski.json') ? readJson('data/ski.json') : null);
 const nyttar = SAMPLE ? (exists('data/sample/nyttar.json') ? readJson('data/sample/nyttar.json') : null) : (exists('data/nyttar.json') ? readJson('data/nyttar.json') : null);
 
 const DIST = join(ROOT, 'dist');
@@ -77,6 +78,7 @@ const ICONS = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   firework: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
   wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>',
+  mountain: '<path d="M2.5 19.5h19L14 7l-3.6 6.2L8 10z"/><path d="M12.3 9.9 14 7l1.9 3.2"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   moonc: '<path d="M15.5 3a5 5 0 0 0 5.5 6 5 5 0 0 1-5.5-6z"/><path d="M7 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.4 1.6A2.8 2.8 0 0 0 7 20z"/>',
   locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
@@ -115,6 +117,8 @@ const searchBox = (id, light = false, compact = false) => `<form class="search${
 const searchScript = (depth, mode = 'jul') => {
   const data = mode === 'nordlys'
     ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
+    : mode === 'ski'
+    ? skiRanked.map((p) => [p.name, url(depth, `skifore/${p.slug}/`), Math.round(p.ski.vf.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nyttar'
     ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
@@ -145,9 +149,10 @@ const box=document.querySelector('[data-mine]');if(box){const list=mine.map(s=>P
 function page({ depth, path, title, desc, body, lang = 'nb', night = false, jsonld = [], nav = 'jul' }) {
   sitemap.push(path);
   // Spørsmålene er menyen: samme liste i toppen og nederst, med tidshorisont.
+  // Menyen viser spørsmålene som er aktuelle nå, fra QUESTIONS (årshjulet).
   const qs = lang === 'nb'
-    ? [['jul', 'hvit-jul/', 'Blir det hvit jul?', daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Sjansen der du bor', 'snow', 'c-blue'], ...(nyttar && nyeSeason ? [['nyttar', 'nyttarsaften/', 'Blir det fint på nyttårsaften?', `${daysToNye} dager til nyttår`, 'firework', 'c-sun']] : []), ['nordlys', 'nordlys/', 'Blir det nordlys?', 'Varsel for i kveld', 'aurora', 'c-green']]
-    : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-green'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-blue']];
+    ? activeQs().map((q) => [q.key, q.path, q.short, q.when(), q.icon, `c-${q.color}`])
+    : [['nordlys', 'en/northern-lights/', 'Northern lights tonight', 'Tonight', 'aurora', 'c-nl'], ['jul', 'hvit-jul/', 'White Christmas (Norwegian)', 'December', 'snow', 'c-jul']];
   const qItem = ([k, p, t, when, icon, cls]) => `<a href="${url(depth, p)}"${k === nav ? ' aria-current="page"' : ''}>${ico(icon, cls)}<span><strong>${t}</strong><small>${when}</small></span></a>`;
   const menu = `<details class="menu"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${lang === 'nb' ? 'Meny' : 'Menu'}</summary><div class="menu-panel"><p class="menu-h">${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</p>${qs.map(qItem).join('')}${lang === 'nb' ? `<a class="menu-om" href="${url(depth, 'sporsmal/')}"${nav === 'sporsmal' ? ' aria-current="page"' : ''}>Alle spørsmål gjennom året</a>` : ''}<a class="menu-om" href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data (Norwegian)'}</a></div></details>`;
   const banner = SAMPLE ? `<div class="sample">${lang === 'nb' ? 'Forhåndsvisning med eksempeldata. Tallene er ikke ekte målinger.' : 'Preview with sample data. These numbers are not real forecasts.'}</div>` : '';
@@ -173,7 +178,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}?v=${V.css}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : ''}">
+<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : nav === 'ski' ? ' q-ski' : ''}">
 ${banner}
 <header class="top"><div class="wrap">
 <a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a>
@@ -189,7 +194,7 @@ ${body}
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div>
 ${lang === 'nb' ? `<div class="wrap foot-legal"><span>© ${now.getFullYear()} ${esc(cfg.siteName)}</span><a href="${url(depth, 'om/')}">Om tallene</a><a href="${url(depth, 'personvern/')}">Personvern</a><a href="${url(depth, 'ansvar/')}">Ansvar</a><a href="${url(depth, 'kontakt/')}">Kontakt</a></div>` : ''}</footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski'].includes(nav) ? nav : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -236,6 +241,74 @@ function nyStats(p) {
 }
 for (const p of places) p.ny = nyStats(p);
 const nyRanked = places.filter((p) => p.ny).sort((a, b) => b.ny.pct - a.ny.pct);
+
+// ---------- Skiføre: statistikk ----------
+const easterUTC = (y) => {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+};
+const isoMonday = (y, w) => { const j4 = Date.UTC(y, 0, 4); return j4 - ((new Date(j4).getUTCDay() + 6) % 7) * 864e5 + (w - 1) * 7 * 864e5; };
+const MONTHS_SHORT = ['jan.', 'feb.', 'mars', 'april', 'mai', 'juni', 'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.'];
+const dayMonth = (t) => { const d = new Date(t); return `${d.getUTCDate()}. ${MONTHS_SHORT[d.getUTCMonth()]}`; };
+const todayUTC = Date.UTC(today.y, today.m - 1, today.d);
+// Sesongen som gjelder nå (2027 = desember 2026 – april 2027), og datoene for vinterferie og påske.
+const skiSeason = today.m >= 5 ? today.y + 1 : today.y + (today.m === 12 ? 1 : 0);
+const vfStart = isoMonday(skiSeason, 8), vfEnd = isoMonday(skiSeason, 9) + 6 * 864e5;
+const paskeDag = easterUTC(skiSeason), paStart = paskeDag - 7 * 864e5, paEnd = paskeDag + 864e5;
+const skiFocus = todayUTC <= vfEnd || todayUTC > paEnd ? 'vf' : 'pa';
+const weekLabel = (k) => dayMonth(Date.UTC(2025, 11, 1) + k * 7 * 864e5);
+function skiStats(p) {
+  const h = ski?.places?.[p.slug];
+  if (!h || h.seasons.length < 10) return null;
+  const M = ski.minCm, S = h.seasons;
+  const share = (vals) => { const v = vals.filter((x) => x !== null && x !== undefined); return v.length >= 5 ? { ok: v.filter((x) => x >= M).length, n: v.length, pct: (v.filter((x) => x >= M).length / v.length) * 100 } : null; };
+  const weeks = Array.from({ length: ski.weeks }, (_, k) => share(S.map((x) => x.w[k])));
+  const lens = S.map((x) => x.w.filter((v) => v !== null && v >= M).length).sort((a, b) => a - b);
+  const vf = share(S.map((x) => x.vf)), pa = share(S.map((x) => x.pa));
+  if (!vf || !pa) return null;
+  let bestK = 0; weeks.forEach((w, k) => { if (w && (!weeks[bestK] || w.pct > weeks[bestK].pct)) bestK = k; });
+  const lastVf = [...S].reverse().find((x) => x.vf !== null && x.vf >= M);
+  return { seasons: S, n: S.length, weeks, vf, pa, len: lens[Math.floor(lens.length / 2)], bestK, lastVf, station: h.stations?.[0] };
+}
+for (const p of places) p.ski = skiStats(p);
+const skiRanked = places.filter((p) => p.ski).sort((a, b) => b.ski[skiFocus].pct - a.ski[skiFocus].pct || b.ski.len - a.ski.len);
+
+// ---------- Spørsmålene (årshjulet) ----------
+// Én liste styrer forsiden, menyen og kalenderen. Rekkefølgen er prioritet når flere er aktuelle samtidig.
+// months = månedene det er aktuelt (første tall = når det starter). active() overstyrer months der datoen betyr mer.
+// Uten path vises spørsmålet som «Kommer», men bare når cfg.showPlanned er true eller i forhåndsvisning.
+// safety: true = folk kan ta avgjørelser som gjelder sikkerhet (dekk, frost, fjell).
+//   Sidene for disse MÅ vise SAFETY_NOTE rett under svaret.
+const SAFETY_NOTE = 'Tallene viser historikk og prognose, ikke en garanti. Følg alltid reglene fra Statens vegvesen og farevarsler på Varsom.';
+const QUESTIONS = [
+  { key: 'jul', title: 'Blir det hvit jul?', short: 'Blir det hvit jul?', months: [11, 12], color: 'jul', icon: 'snow', path: 'hvit-jul/',
+    active: () => daysToXmas >= 0 && daysToXmas <= 45, when: () => (daysToXmas > 0 ? `${daysToXmas} dager` : 'I dag'), sub: () => `Sjansen i ${ranked.length} byer, og prognosen fram mot julaften` },
+  { key: 'nyttar', title: 'Blir det fint vær på nyttårsaften?', short: 'Blir det fint på nyttårsaften?', months: [12], color: 'ny', icon: 'firework', path: nyttar && nyRanked.length ? 'nyttarsaften/' : null,
+    active: () => nyeSeason, when: () => (daysToNye > 0 ? `${daysToNye} dager` : 'I kveld'), sub: () => 'Tørt og lite vind ved midnatt' },
+  { key: 'ski', title: 'Blir det skiføre?', short: 'Blir det skiføre?', months: [12, 1, 2, 3, 4], color: 'ski', icon: 'mountain', path: ski && skiRanked.length ? 'skifore/' : null,
+    active: () => [12, 1, 2, 3].includes(today.m) || (today.m === 4 && todayUTC <= paEnd),
+    when: () => { const d = Math.round(((skiFocus === 'vf' ? vfStart : paStart) - todayUTC) / 864e5); return d > 0 ? `${skiFocus === 'vf' ? 'Vinterferie' : 'Påske'} om ${d > 13 ? `${Math.round(d / 7)} uker` : `${d} dager`}` : skiFocus === 'vf' ? 'Vinterferie nå' : 'Påske nå'; },
+    whenShort: () => 'I sesong', sub: () => 'Uke for uke, i vinterferien og i påsken' },
+  { key: 'nordlys', title: 'Blir det nordlys i kveld?', short: 'Blir det nordlys?', months: [9, 10, 11, 12, 1, 2, 3], color: 'nl', icon: 'aurora', path: 'nordlys/',
+    when: () => 'I kveld', sub: () => { const b = auroraTonight()[0]; return b && b.best.score > 0 ? `Best i kveld: ${b.p.name}, ${b.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'; } },
+  { key: 'nl-mnd', title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
+  { key: 'sola', title: 'Når kommer sola tilbake?', months: [1], color: 'sun', icon: 'sun', sub: 'Første soldag etter mørketida i nord' },
+  { key: 'var', title: 'Når kommer våren?', months: [3], color: 'nl', icon: 'sun', sub: 'Når døgntemperaturen holder seg over null' },
+  { key: 'sommerdekk', title: 'Når kan jeg bytte til sommerdekk?', months: [4], color: 'gray', icon: 'calendar', safety: true, sub: 'Siste snø og frost etter dato' },
+  { key: 'sommer', title: 'Når kommer sommeren?', months: [5], color: 'sun', icon: 'sun', sub: 'Når døgntemperaturen holder seg over ti grader' },
+  { key: '17mai', title: 'Blir det fint vær 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 12 grader, år for år' },
+  { key: 'plante', title: 'Når kan jeg plante ute?', months: [5], color: 'nl', icon: 'calendar', safety: true, sub: 'Siste frostnatt om våren' },
+  { key: 'midnattssol', title: 'Når er det midnattssol?', months: [6], color: 'sun', icon: 'sun', sub: 'Når sola ikke går ned i nord' },
+  { key: 'sankthans', title: 'Blir det fint vær på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt kvelden 23. juni' },
+  { key: 'bad', title: 'Blir det badevær?', months: [6, 7], color: 'sun', icon: 'sun', sub: 'Dager over 25 grader, og når de kommer' },
+  { key: 'ferie', title: 'Hvor blir det best vær i fellesferien?', months: [7], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 20 grader i uke 28–30' },
+  { key: 'frost', title: 'Blir det nattefrost?', months: [8], color: 'jul', icon: 'calendar', safety: true, sub: 'Første frostnatt om høsten' },
+  { key: 'snoen', title: 'Når kommer snøen?', months: [10], color: 'jul', icon: 'snow', sub: 'Første snødag om høsten' },
+  { key: 'vinterdekk', title: 'Når bør jeg bytte til vinterdekk?', months: [10], color: 'gray', icon: 'calendar', safety: true, sub: 'Første snø og frost etter dato' },
+  { key: 'hostferie', title: 'Blir det fint i høstferien?', months: [10], color: 'sun', icon: 'sun', sub: 'Tørre dager i uke 40 og 41' },
+];
+const activeQs = () => QUESTIONS.filter((q) => q.path && (q.active ? q.active() : q.months.includes(today.m)));
 
 const kind = (d) => (d.snow >= d.precip * 0.7 ? 'snø' : d.snow <= d.precip * 0.3 ? 'regn' : 'sludd og regn');
 
@@ -307,64 +380,88 @@ function tiles(p, st) {
 const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).map((r) => r.cm === null ? '<i class="na"></i>' : r.cm >= MIN ? `<i class="w">${ico('flake')}</i>` : '<i></i>').join('')}</div>`;
 
 // ---------- Forside ----------
+// Forsiden fremhever spørsmålet som er mest aktuelt nå (første aktive i QUESTIONS som har en forsideversjon).
 {
-  const top = ranked.slice(0, 8), bottom = ranked.slice(-8).reverse();
-  const rankList = (list, low) => `<ol class="rank${low ? ' low' : ''}">${list.map((p) => `<li><a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)}</a><span class="meter"><i style="width:${p.st.pct.toFixed(0)}%"></i></span><span class="num">${pctFmt(p.st.pct)}</span></li>`).join('')}</ol>`;
-  const byName = (n) => ranked.find((p) => p.name === n);
-  const feat = byName('Oslo') || ranked[0];
+  const yearsCells = (from, to, find, ok) => { const out = []; for (let y = from; y <= to; y++) { const r = find(y); out.push(r === undefined || r === null ? 'x' : ok(r) ? 'w' : 'o'); } return out.join(''); };
+  const fLabel = skiFocus === 'vf' ? 'vinterferien' : 'påsken';
+  const HERO = {
+    jul: () => ({ list: ranked, pct: (p) => p.st.pct, path: (p) => `hvit-jul/${p.slug}/`, count: (p) => [p.st.white, p.st.n],
+      cells: (p) => allYears(p.st).map((r) => (r.cm === null ? 'x' : r.cm >= MIN ? 'w' : 'o')).join(''),
+      kicker: daysToXmas > 0 ? `${daysToXmas} dager til julaften` : 'Julaften i dag', h1: `Blir det hvit jul i ${xYear}?`, lead: 'Se hvor ofte det har vært snø på julaften der du bor.',
+      phrase: 'julaftener hadde snø.', yes: 'Snø', no: 'Ikke snø', icon: 'flake', from: history.from, to: history.to,
+      top: 'Størst sjanse for hvit jul', bottom: 'Minst sjanse for hvit jul', all: 'hvit-jul/',
+      method: `Tallene kommer fra Meteorologisk institutt: snømålinger fra hver julaften siden ${history.from}, og prognosen fire ganger i døgnet.`,
+      title: `Blir det hvit jul i ${xYear}? Se sjansen der du bor`, desc: `Se sjansen for hvit jul i din by, basert på snømålinger julaften siden ${history.from}, og følg prognosen fram mot julaften.` }),
+    nyttar: () => ({ list: nyRanked, pct: (p) => p.ny.pct, path: (p) => `nyttarsaften/${p.slug}/`, count: (p) => [p.ny.fine, p.ny.n],
+      cells: (p) => yearsCells(nyttar.from, nyttar.to, (y) => p.ny.years.find((r) => r.year === y), (r) => !r.wet && !r.windy),
+      kicker: daysToNye > 0 ? `${daysToNye} dager til nyttårsaften` : 'Nyttårsaften i kveld', h1: 'Blir det fint vær på nyttårsaften?', lead: 'Se hvor ofte det har vært tørt og lite vind ved midnatt der du bor.',
+      phrase: 'nyttårsnetter var tørre og med lite vind.', yes: 'Fint', no: 'Nedbør eller vind', icon: 'firework', from: nyttar?.from, to: nyttar?.to,
+      top: 'Oftest fint fyrverkerivær', bottom: 'Sjeldnest fint fyrverkerivær', all: 'nyttarsaften/',
+      method: `Tallene kommer fra Meteorologisk institutt: vind og nedbør ved midnatt hver nyttårsaften siden ${nyttar?.from}.`,
+      title: `Blir det fint vær på nyttårsaften ${today.y}? Se sjansen der du bor`, desc: 'Se hvor ofte det har vært tørt og lite vind ved midnatt nyttårsaften der du bor, og følg prognosen.' }),
+    ski: () => ({ list: skiRanked, pct: (p) => p.ski[skiFocus].pct, path: (p) => `skifore/${p.slug}/`, count: (p) => [p.ski[skiFocus].ok, p.ski[skiFocus].n],
+      cells: (p) => yearsCells(ski.from, ski.to, (y) => p.ski.seasons.find((x) => x.s === y)?.[skiFocus], (v) => v >= ski.minCm),
+      kicker: QUESTIONS.find((q) => q.key === 'ski').when(), h1: `Blir det skiføre i ${fLabel}?`, lead: `Se hvor ofte det har vært nok snø til ski i ${fLabel} der du bor.`,
+      phrase: `${skiFocus === 'vf' ? 'vinterferier' : 'påsker'} hadde skiføre.`, yes: 'Skiføre', no: 'For lite snø', icon: 'flake', from: ski?.from, to: ski?.to,
+      top: `Best sjanse for skiføre i ${fLabel}`, bottom: `Minst sjanse for skiføre i ${fLabel}`, all: 'skifore/',
+      method: `Tallene kommer fra Meteorologisk institutt: snødybden ved nærmeste målestasjon hver dag fra desember til april siden ${ski?.from}. Skiføre betyr minst ${ski?.minCm} cm snø.`,
+      title: `Blir det skiføre i ${fLabel} ${skiSeason}? Se sjansen der du bor`, desc: `Se hvor ofte det har vært skiføre i ${fLabel} der du bor, uke for uke gjennom vinteren.` }),
+  };
+  const heroQ = activeQs().find((q) => HERO[q.key] && (q.key !== 'ski' || skiRanked.length) && (q.key !== 'nyttar' || nyRanked.length)) || QUESTIONS[0];
+  const H = HERO[heroQ.key]();
+  const byName = (n) => H.list.find((p) => p.name === n);
+  const feat = byName('Oslo') || H.list[0];
   const popular = ['Oslo', 'Bergen', 'Trondheim', 'Tromsø', 'Stavanger'].map(byName).filter(Boolean);
-  const fp = Math.round(feat.st.pct);
-  const ast = auroraTonight();
-  const bestA = ast[0];
+  const fp = Math.round(H.pct(feat));
+  const [fOk, fN] = H.count(feat);
+  const cellsHtml = (str) => `<div class="mini big" aria-hidden="true">${[...str].map((k) => (k === 'x' ? '<i class="na"></i>' : k === 'w' ? `<i class="w">${ico(H.icon)}</i>` : '<i></i>')).join('')}</div>`;
+  const top = H.list.slice(0, 8), bottom = H.list.slice(-8).reverse();
+  const rankList = (list, low) => `<ol class="rank${low ? ' low' : ''}">${list.map((p) => `<li><a href="${url(0, H.path(p))}">${esc(p.name)}</a><span class="meter"><i style="width:${H.pct(p).toFixed(0)}%"></i></span><span class="num">${pctFmt(H.pct(p))}</span></li>`).join('')}</ol>`;
+  const D = Object.fromEntries(H.list.map((p) => { const [ok, n] = H.count(p); return [p.slug, [p.name, ok, n, Math.round(H.pct(p)), verdict(Math.round(H.pct(p))), H.cells(p)]]; }));
   const body = `
-<section class="hero"><div class="wrap hero-grid">
+<section class="hero hero-${heroQ.color}"><div class="wrap hero-grid">
 <div>
-<p class="kicker" style="color:var(--nightSoft)">${daysToXmas > 0 && daysToXmas <= 40 ? `${daysToXmas} dager til julaften` : 'Planlegg etter været'}</p>
-<h1>Blir det hvit jul i ${xYear}?</h1>
-<p class="lead">Se hvor ofte det har vært snø på julaften der du bor.</p>
+<p class="kicker" style="color:var(--nightSoft)">${esc(H.kicker)}</p>
+<h1>${esc(H.h1)}</h1>
+<p class="lead">${esc(H.lead)}</p>
 ${searchBox('q')}
-<p class="quick" data-mine><button type="button" class="loc2" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button><span class="ql">${popular.map((p) => `<a href="${url(0, `hvit-jul/${p.slug}/`)}">${esc(p.name)} <b>${Math.round(p.st.pct)} %</b></a>`).join('')}</span></p>
+<p class="quick" data-mine><button type="button" class="loc2" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button><span class="ql">${popular.map((p) => `<a href="${url(0, H.path(p))}">${esc(p.name)} <b>${Math.round(H.pct(p))} %</b></a>`).join('')}</span></p>
 </div>
-<a class="feat2" href="${url(0, `hvit-jul/${feat.slug}/`)}">
+<a class="feat2" href="${url(0, H.path(feat))}">
 <div class="f-head"><span class="f-ex">Eksempel</span><strong>${esc(feat.name)}</strong><span class="f-verdict">${verdict(fp)}</span></div>
-<div class="f-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p><b>${feat.st.white} av ${feat.st.n}</b> julaftener hadde snø.</p></div>
-${miniGrid(feat.st).replace('class="mini"', 'class="mini big"')}
-<p class="f-cap"><span class="key"><i class="w">${ico('flake')}</i>Snø</span><span class="key"><i></i>Ikke snø</span><span class="yrs">${history.from}–${history.to}</span></p>
+<div class="f-mid">${gauge(fp, 100, '%').replace('class="gauge"', 'class="gauge sm"')}<p><b>${fOk} av ${fN}</b> ${H.phrase}</p></div>
+${cellsHtml(H.cells(feat))}
+<p class="f-cap"><span class="key"><i class="w">${ico(H.icon)}</i>${H.yes}</span><span class="key"><i></i>${H.no}</span><span class="yrs">${H.from}–${H.to}</span></p>
 <span class="f-go">Se ${esc(feat.name)} →</span>
 </a>
-<script>{const D=${JSON.stringify(Object.fromEntries(ranked.map((p) => [p.slug, [p.name, p.st.white, p.st.n, Math.round(p.st.pct), verdict(Math.round(p.st.pct)), allYears(p.st).map((r) => r.cm === null ? 'x' : r.cm >= MIN ? 'w' : 'o').join('')]]))).replace(/</g, '\\u003c')},F='${feat.slug}';let m=[];try{m=JSON.parse(localStorage.getItem('bd-steder')||'[]')}catch(e){}
+<script>{const D=${JSON.stringify(D).replace(/</g, '\\u003c')},F='${feat.slug}',PH=${JSON.stringify(' ' + H.phrase)};let m=[];try{m=JSON.parse(localStorage.getItem('bd-steder')||'[]')}catch(e){}
 const s=m.find(x=>D[x]),b=document.querySelector('.feat2');if(s&&s!==F&&b){const d=D[s],c=326.7,q=x=>b.querySelector(x);
 b.setAttribute('href',b.getAttribute('href').replace('/'+F+'/','/'+s+'/'));q('.f-ex').textContent='Ditt sted';q('.f-head strong').textContent=d[0];q('.f-verdict').textContent=d[4];
 q('.g-fg').setAttribute('stroke-dasharray',(d[3]/100*c).toFixed(1)+' '+c);const gn=q('.g-num');gn.classList.toggle('g3',String(d[3]).length>2);gn.querySelector('span').firstChild.textContent=d[3];
-const pp=q('.f-mid p'),bb=document.createElement('b');bb.textContent=d[1]+' av '+d[2];pp.textContent='';pp.append(bb,' julaftener hadde snø.');
-const fl=q('.mini i.w'),svg=fl?fl.innerHTML:'';q('.mini').innerHTML=[...d[5]].map(k=>k==='x'?'<i class="na"></i>':k==='w'?'<i class="w">'+svg+'</i>':'<i></i>').join('');q('.f-go').textContent='Se '+d[0]+' →'}}</script>
+const pp=q('.f-mid p'),bb=document.createElement('b');bb.textContent=d[1]+' av '+d[2];pp.textContent='';pp.append(bb,PH);
+const fl=q('.mini i.w')||q('.f-cap i.w'),svg=fl?fl.innerHTML:'';q('.mini').innerHTML=[...d[5]].map(k=>k==='x'?'<i class="na"></i>':k==='w'?'<i class="w">'+svg+'</i>':'<i></i>').join('');q('.f-go').textContent='Se '+d[0]+' →'}}</script>
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Aktuelt nå</h2>
-<ul class="qlist">
-<li class="t-jul"><a href="${url(0, 'hvit-jul/')}">${ico('snow')}<span class="qm"><strong>Blir det hvit jul?</strong><span>Sjansen i ${ranked.length} byer, og prognosen fram mot julaften</span></span><span class="qw">${daysToXmas} dager</span><span class="arr">›</span></a></li>
-${nyttar && nyRanked.length && nyeSeason ? `<li class="t-ny"><a href="${url(0, 'nyttarsaften/')}">${ico('firework')}<span class="qm"><strong>Blir det fint på nyttårsaften?</strong><span>Tørt og lite vind ved midnatt</span></span><span class="qw">${daysToNye} dager</span><span class="arr">›</span></a></li>` : ''}
-<li class="t-nl"><a href="${url(0, 'nordlys/')}">${ico('aurora')}<span class="qm"><strong>Blir det nordlys?</strong><span>${bestA && bestA.best.score > 0 ? `Best i kveld: ${esc(bestA.p.name)}, ${bestA.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'}</span></span><span class="qw">I kveld</span><span class="arr">›</span></a></li>
-</ul>
+<ul class="qlist">${activeQs().map((q) => `<li class="t-${q.color}"><a href="${url(0, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub())}</span></span><span class="qw">${esc((q.whenShort || q.when)())}</span><span class="arr">›</span></a></li>`).join('')}</ul>
 <p style="margin:14px 0 0"><a class="more" href="${url(0, 'sporsmal/')}">Alle spørsmål gjennom året →</a></p>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap grid2">
-<div class="flat"><h2>Størst sjanse for hvit jul</h2>${rankList(top)}</div>
-<div class="flat"><h2>Minst sjanse for hvit jul</h2>${rankList(bottom, true)}</div>
+<div class="flat"><h2>${esc(H.top)}</h2>${rankList(top)}</div>
+<div class="flat"><h2>${esc(H.bottom)}</h2>${rankList(bottom, true)}</div>
 </div>
-<div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, 'hvit-jul/')}">Se alle ${ranked.length} steder →</a></p></div>
+<div class="wrap" style="margin-top:18px"><p><a class="more" href="${url(0, H.all)}">Se alle ${H.list.length} steder →</a></p></div>
 </section>
-<section class="band" style="padding-top:0"><div class="wrap">
+${heroQ.key === 'jul' ? `<section class="band" style="padding-top:0"><div class="wrap">
 <h2 style="margin-top:0">Hvit jul i ditt fylke</h2>
 <ul class="chips">${regions.map((r) => `<li><a href="${url(0, `hvit-jul/fylke/${r.slug}/`)}">${esc(r.name)} <span class="small">${Math.round(r.list.reduce((a, p) => a + p.st.pct, 0) / r.list.length)} %</span></a></li>`).join('')}</ul>
-</div></section>
+</div></section>` : ''}
 <section class="band" style="padding-top:0"><div class="wrap">
-<p class="method">Tallene kommer fra Meteorologisk institutt: snømålinger fra hver julaften siden ${history.from}, og prognosen fire ganger i døgnet. <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
+<p class="method">${H.method} <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
 <p class="small">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har.</p>
 </div></section>`;
   write('index.html', page({
-    depth: 0, path: '', title: `Blir det hvit jul i ${xYear}? Se sjansen der du bor`,
-    desc: `Se sjansen for hvit jul i din by, basert på snømålinger julaften siden ${history.from}, og følg prognosen fram mot julaften.`, body,
+    depth: 0, path: '', nav: heroQ.key, title: H.title, desc: H.desc, body,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.siteName, url: abs('') }],
   }));
 }
@@ -562,6 +659,82 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   }
 }
 
+// ---------- Skiføre ----------
+if (ski && skiRanked.length) {
+  const M = ski.minCm;
+  const vfTxt = `${dayMonth(vfStart)}–${dayMonth(vfEnd)}`, paTxt = `${dayMonth(paStart)}–${dayMonth(paEnd)}`;
+  const fWord = skiFocus === 'vf' ? 'vinterferien' : 'påsken';
+  const seasonLbl = (y) => `${String(y - 1).slice(2)}/${String(y).slice(2)}`;
+  const monthCols = (() => { const out = []; let last = -1; for (let k = 0; k < ski.weeks; k++) { const m = new Date(Date.UTC(2025, 11, 1) + k * 7 * 864e5).getUTCMonth(); out.push(m !== last ? MONTHS_SHORT[m].replace('.', '') : ''); last = m; } return out; })();
+  const weekBars = (st) => `<div class="sk-bars" role="img" aria-label="Sjansen for skiføre uke for uke fra desember til april">${st.weeks.map((w, k) => `<span title="Uka fra ${weekLabel(k)}: ${w ? Math.round(w.pct) + ' %' : 'for få målinger'}"><i style="height:${w ? Math.max(2, Math.round(w.pct)) : 0}%"></i></span>`).join('')}</div>
+<div class="sk-axis">${monthCols.map((m) => `<span>${m}</span>`).join('')}</div>`;
+  const grid = (st) => `<div class="sk-grid" role="img" aria-label="Snødybde uke for uke for hver sesong">${[...st.seasons].reverse().map((x) => `<div class="sk-row"><b>${seasonLbl(x.s)}</b>${x.w.map((v, k) => `<i class="${v === null ? 'na' : v >= M ? 'w' : v > 0 ? 'p' : ''}" title="${seasonLbl(x.s)}, uka fra ${weekLabel(k)}: ${v === null ? 'ingen måling' : v + ' cm'}"></i>`).join('')}</div>`).join('')}</div>
+<div class="sk-axis sk-axis2"><span></span>${monthCols.map((m) => `<span>${m}</span>`).join('')}</div>`;
+  const list = (xs, key, low) => `<ol class="rank${low ? ' low' : ''}">${xs.map((p) => `<li><a href="${url(1, `skifore/${p.slug}/`)}">${esc(p.name)}</a><span class="meter"><i style="width:${p.ski[key].pct.toFixed(0)}%"></i></span><span class="num">${pctFmt(p.ski[key].pct)}</span></li>`).join('')}</ol>`;
+  const byVf = [...skiRanked].sort((a, b) => b.ski.vf.pct - a.ski.vf.pct), byPa = [...skiRanked].sort((a, b) => b.ski.pa.pct - a.ski.pa.pct);
+  const idx = `<section class="hero hero-ski"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
+<p class="kicker" style="color:var(--nightSoft)">${esc(QUESTIONS.find((q) => q.key === 'ski').when())}</p>
+<h1>Blir det skiføre?</h1>
+<p class="lead">Se hvor ofte det har vært nok snø til ski der du bor, uke for uke fra desember til april, og i vinterferien og påsken.</p>
+${searchBox('q')}
+</div></section>
+<section class="band"><div class="wrap grid2">
+<div class="flat"><h2>Best i vinterferien</h2><p class="small">Uke 8 og 9, ${vfTxt} ${skiSeason}</p>${list(byVf.slice(0, 8), 'vf')}</div>
+<div class="flat"><h2>Best i påsken</h2><p class="small">${paTxt} ${skiSeason}</p>${list(byPa.slice(0, 8), 'pa')}</div>
+</div>
+<div class="wrap"><h2>Alle steder</h2>
+<ul class="chips">${[...skiRanked].sort((a, b) => a.name.localeCompare(b.name, 'nb')).map((p) => `<li><a href="${url(1, `skifore/${p.slug}/`)}">${esc(p.name)} <span class="small">${Math.round(p.ski[skiFocus].pct)} %</span></a></li>`).join('')}</ul>
+<p class="small" style="margin-top:10px">Prosenten gjelder ${fWord}.</p>
+<p class="method" style="margin-top:28px">Skiføre betyr minst ${M} cm snø ved nærmeste målestasjon, målt hver dag fra desember til april siden ${ski.from}. Stasjonene står som regel i byen. I marka og på fjellet er det ofte mer snø. <a href="${url(1, 'om/')}">Les mer om tallene</a></p>
+</div></section>`;
+  write('skifore/index.html', page({ depth: 1, path: 'skifore/', nav: 'ski', title: `Blir det skiføre i vinterferien og påsken ${skiSeason}? | ${cfg.siteName}`, desc: `Se hvor ofte det har vært skiføre i ${skiRanked.length} norske byer, uke for uke gjennom vinteren, i vinterferien og i påsken.`, body: idx }));
+
+  for (const p of skiRanked) {
+    const st = p.ski, F = st[skiFocus], pct = Math.round(F.pct);
+    const snow = live.places[p.slug]?.snowNow;
+    const fc = (live.places[p.slug]?.forecast || []).filter((x) => { const t = new Date(x.t).getTime(); return t > now.getTime() && t <= now.getTime() + 7 * 864e5; });
+    const snowMm = Math.round(fc.filter((x) => x.temp <= 0.5).reduce((a, x) => a + (x.precip || 0), 0));
+    const inSeason = QUESTIONS.find((q) => q.key === 'ski').active();
+    const near = skiRanked.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const best = st.weeks[st.bestK];
+    const faq = [
+      [`Hvor ofte er det skiføre i ${p.name} i ${fWord}?`, `Det lå minst ${M} cm snø ved målestasjonen i ${fWord} ${F.ok} av ${F.n} sesonger fra ${ski.from} til ${ski.to}, altså ${pct} %.`],
+      ['Hva regnes som skiføre?', `Minst ${M} cm snø på bakken ved målestasjonen. Det holder til langrenn i lysløype og på jorder. I marka og på fjellet er det ofte mer snø enn ved stasjonen.`],
+      [`Når er vinterferien og påsken ${skiSeason}?`, `Vinterferien er uke 8 eller 9, ${vfTxt}, avhengig av kommune. Påsken er ${paTxt}, med påskedag ${dayMonth(paskeDag)}.`],
+      [`Når er snøen best i ${p.name}?`, best ? `Uka fra ${weekLabel(st.bestK)} har oftest skiføre, ${Math.round(best.pct)} % av sesongene. En vanlig sesong har ${st.len} uker med skiføre.` : 'Det finnes for få målinger til å si det.'],
+      ['Hvilken målestasjon brukes?', `Snødybden kommer fra nærmeste stasjon innen 35 km som har målt den dagen${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna, ${st.station.masl} moh.)` : ''}.`],
+    ];
+    const body = `<div class="wrap" style="max-width:920px">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'skifore/')}">Skiføre</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
+<h1>Blir det skiføre i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${F.ok} av ${F.n} ${skiFocus === 'vf' ? 'vinterferier' : 'påsker'}</b> siden ${ski.from} lå det minst ${M} cm snø ved målestasjonen i ${esc(p.name)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+${inSeason && (snow || fc.length) ? `<section class="status card"><div class="status-head">${ico('snow')}<h2>${snow ? `${snow.cm} cm snø nå` : 'Snø nå'}</h2></div><p>${snow ? `Målt ved ${esc(p.st?.station?.name || 'nærmeste stasjon')} ${fmtDateTimeNo(new Date(snow.time))}. ${snow.cm >= M ? 'Det er nok til skiføre.' : `Det trengs minst ${M} cm for skiføre.`} ` : ''}${fc.length ? (snowMm > 0 ? `Prognosen viser rundt ${snowMm} mm nedbør som snø de neste sju dagene.` : 'Prognosen viser ingen snø av betydning de neste sju dagene.') : ''}</p></section>` : ''}
+<div class="facts">
+<div class="fact"><b>${Math.round(st.vf.pct)} %</b><span>skiføre i vinterferien</span></div>
+<div class="fact"><b>${Math.round(st.pa.pct)} %</b><span>skiføre i påsken</span></div>
+<div class="fact"><b>${st.len} uker</b><span>skiføre i en vanlig vinter</span></div>
+<div class="fact"><b>${best ? weekLabel(st.bestK) : '–'}</b><span>uka med oftest skiføre</span></div>
+</div>
+<section><h2>Sjansen uke for uke</h2>${weekBars(st)}</section>
+<section><h2>${st.n} vintrer i ${esc(p.name)}</h2>${grid(st)}
+<div class="legend"><span><i class="sk-w"></i>Minst ${M} cm</span><span><i class="sk-p"></i>Litt snø</span><span><i></i>Bart</span><span><i class="na"></i>Ingen måling</span></div>
+<p class="small" style="margin-top:10px">Hver rad er én vinter, hver rute én uke fra 1. desember. Stasjonen står ${st.station ? `${st.station.masl} moh` : 'som regel i byen'}. I marka og på fjellet er det ofte mer snø.</p></section>
+${p.st ? `<h2>Mer for ${esc(p.name)}</h2>
+<a class="more-q" href="${url(2, `hvit-jul/${p.slug}/`)}">${ico('snow', 'c-jul')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${p.st.white} av ${p.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(p.st.pct)}<small>%</small></span></a>` : ''}
+<h2>I nærheten</h2>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `skifore/${o.slug}/`)}">${ring(o.ski[skiFocus].pct)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${Math.round(o.ski[skiFocus].pct)} %</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+</div>`;
+    write(`skifore/${p.slug}/index.html`, page({
+      depth: 2, path: `skifore/${p.slug}/`, nav: 'ski', title: `Blir det skiføre i ${p.name} i ${fWord}? Sjansen er ${pct} %`,
+      desc: `Det har vært skiføre i ${p.name} i ${fWord} ${F.ok} av ${F.n} vintrer. Se snøen uke for uke fra desember til april.`,
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Skiføre', 'skifore/'], [p.name, `skifore/${p.slug}/`]])],
+    }));
+  }
+}
+
 // ---------- Nordlys ----------
 function kpAt(t) {
   const list = live.kp || [];
@@ -694,38 +867,16 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 }
 
 // ---------- Alle spørsmål (årshjulet) ----------
-// Én liste styrer kalenderen. Nytt spørsmål: legg det inn her med path når sidene finnes.
-// months = månedene det er aktuelt (første tall = når det starter). Uten path vises det som «Kommer»,
-// men bare når cfg.showPlanned er true eller i forhåndsvisning.
-// safety: true = spørsmål der folk kan ta avgjørelser som gjelder sikkerhet (dekk, frost, fjell).
-//   Sidene for disse MÅ vise SAFETY_NOTE rett under svaret.
-const SAFETY_NOTE = 'Tallene viser historikk og prognose, ikke en garanti. Følg alltid reglene fra Statens vegvesen og farevarsler på Varsom.';
-const QUESTIONS = [
-  { title: 'Blir det hvit jul?', months: [11, 12], color: 'jul', icon: 'snow', path: 'hvit-jul/', sub: 'Sjansen for snø på julaften der du bor' },
-  { title: 'Blir det fint vær på nyttårsaften?', months: [12], color: 'ny', icon: 'firework', path: nyttar && nyRanked.length ? 'nyttarsaften/' : null, sub: 'Tørt og lite vind ved midnatt' },
-  { title: 'Blir det nordlys i kveld?', months: [9, 10, 11, 12, 1, 2, 3], color: 'nl', icon: 'aurora', path: 'nordlys/', sub: 'Varsel time for time, september til mars' },
-  { title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
-  { title: 'Blir det skiføre i vinterferien?', months: [2], color: 'jul', icon: 'snow', sub: 'Snødybde i uke 8 og 9' },
-  { title: 'Blir det sol og skiføre i påsken?', months: [3], color: 'sun', icon: 'sun', sub: 'Snø og sol i påskeuka' },
-  { title: 'Når kan jeg bytte til sommerdekk?', safety: true, months: [4], color: 'gray', icon: 'calendar', sub: 'Siste snø og frost etter dato' },
-  { title: 'Blir det sol 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Vær på nasjonaldagen år for år' },
-  { title: 'Når kan jeg plante ute?', safety: true, months: [5], color: 'nl', icon: 'calendar', sub: 'Siste frostnatt om våren' },
-  { title: 'Blir det fint vær på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt 23. juni' },
-  { title: 'Hvor blir det best vær i fellesferien?', months: [7], color: 'sun', icon: 'sun', sub: 'Sol og varme i uke 28–30' },
-  { title: 'Blir det nattefrost?', safety: true, months: [8], color: 'jul', icon: 'calendar', sub: 'Første frostnatt om høsten' },
-  { title: 'Når bør jeg bytte til vinterdekk?', safety: true, months: [10], color: 'gray', icon: 'calendar', sub: 'Første snø og frost etter dato' },
-  { title: 'Blir det fint i høstferien?', months: [10], color: 'sun', icon: 'sun', sub: 'Vær i uke 40 og 41' },
-  { title: 'Blir det skiføre til sesongstart?', months: [11], color: 'jul', icon: 'snow', sub: 'Snødybde i november og desember' },
-];
 {
   const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   const showPlanned = SAMPLE || cfg.showPlanned === true;
   const visible = QUESTIONS.filter((q) => q.path || showPlanned);
   const cur = today.m;
+  const sub = (q) => (typeof q.sub === 'function' ? q.sub() : q.sub);
   const row = (q, isNow) => q.path
-    ? `<li class="t-${q.color}"><a href="${url(1, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub)}</span></span>${isNow ? '<span class="qw">Nå</span>' : ''}<span class="arr">›</span></a></li>`
-    : `<li class="t-${q.color} planned"><div>${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub)}</span></span><span class="qw">Kommer</span></div></li>`;
-  const nowQs = visible.filter((q) => q.path && q.months.includes(cur));
+    ? `<li class="t-${q.color}"><a href="${url(1, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(sub(q))}</span></span>${isNow ? '<span class="qw">Nå</span>' : ''}<span class="arr">›</span></a></li>`
+    : `<li class="t-${q.color} planned"><div>${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(sub(q))}</span></span><span class="qw">Kommer</span></div></li>`;
+  const nowQs = activeQs();
   let months = '';
   for (let i = 0; i < 12; i++) {
     const m = ((cur - 1 + i) % 12) + 1;
@@ -754,7 +905,9 @@ write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om talle
 <p>En stasjon er ett punkt. Snødybden kan variere mye innen samme kommune, særlig med høyden over havet.</p>
 <h2>Prognosen</h2>
 <p>Prognosen kommer fra MET sitt Locationforecast-API og oppdateres fire ganger i døgnet. Den går omtrent ni dager fram i tid. Nedbør regnes som snø når temperaturen er 0,5 °C eller lavere.</p>
-${nyttar ? `<h2>Nyttårsaften</h2>
+${ski ? `<h2>Skiføre</h2>
+<p>Vi regner det som skiføre når det ligger minst ${ski.minCm} cm snø ved nærmeste målestasjon. For hver dag fra 1. desember til 30. april henter vi snødybden fra nærmeste stasjon innen 35 km som har målt den dagen, fra vinteren ${ski.from - 1}/${String(ski.from).slice(2)} til ${ski.to - 1}/${String(ski.to).slice(2)}. En uke regnes ut fra midtverdien av dagene. Vinterferien er uke 8 og 9, og påsken er palmesøndag til 2. påskedag.</p>
+` : ''}${nyttar ? `<h2>Nyttårsaften</h2>
 <p>Vi regner det som fint fyrverkerivær når det er oppholdsvær fra kl. 23 til 01 (under ${String(nyttar.precipLimit).replace('.', ',')} mm nedbør) og under ${nyttar.windLimit} m/s vind ved midnatt. Målingene kommer fra nærmeste målestasjon innen 35 km som har målt vind og nedbør det året, fra ${nyttar.from} til ${nyttar.to}.</p>
 ` : ''}<h2>Nordlys</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>

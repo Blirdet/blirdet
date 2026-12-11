@@ -61,6 +61,19 @@ for (const p of places) {
   nyttar.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 0, km: 3 }], years };
 }
 writeJson('data/sample/nyttar.json', nyttar);
+const skiS = { generated: now.toISOString(), sample: true, from: cfg.historyFromYear + 1, to: cfg.historyToYear + 1, weeks: 22, minCm: 20, places: {} };
+for (const p of places) {
+  const cold = Math.max(0, (p.lat - 58) * 6 + (p.lon > 9 && p.lon < 13 ? 10 : 0));
+  const seasons = [];
+  for (let y = skiS.from; y <= skiS.to; y++) {
+    if (rnd() < 0.08) continue;
+    const peak = cold * (0.4 + rnd() * 1.2);
+    const w = Array.from({ length: 22 }, (_, k) => { const f = Math.sin(Math.PI * Math.min(1, Math.max(0, (k + 1) / 20))); const v = Math.round(peak * f + (rnd() - 0.5) * 10); return rnd() < 0.03 ? null : Math.max(0, v); });
+    seasons.push({ s: y, w, vf: w[11], pa: w[17], easter: `${y}-04-0${1 + Math.floor(rnd() * 8)}` });
+  }
+  skiS.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 50, km: 3 }], seasons };
+}
+writeJson('data/sample/ski.json', skiS);
 writeJson('data/sample/history.json', history);
 writeJson('data/sample/live.json', live);
 console.log('Lagret eksempeldata i data/sample/');
