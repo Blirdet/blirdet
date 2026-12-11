@@ -9,6 +9,9 @@ import { DEF, doy, doyDate } from './klima-lib.mjs';
 // De andre står som «Kommer» i årshjulet (bare synlig med showPlanned eller i forhåndsvisning).
 const READY = new Set(['midnattssol', 'snoen', 'hostferie', 'var', 'sommerdekk', 'sommer', '17mai', 'plante', 'sankthans', 'bad', 'ferie', 'frost', 'vinterdekk']);
 
+// Minst så mange år med målinger før et sted får egen side.
+const MIN_YEARS = 12;
+
 export function setupKlima(H) {
   const { klima, places, today, todayUTC, live, esc, url, ico, gauge, ring, shareBtn, searchBox, verdict, pctFmt, fmt1, r0, distKm, crumbsLd, page, write, cfg, SAFETY_NOTE, MONTHS_LONG, MONTHS_SHORT, osloParts, sunDay, sunElevation, solCandidates, DAY, hm, fmtTime, easterUTC } = H;
   const Q = {}, SEARCH = {}, UNIT = {}, HERO = {}, RENDER = [], OM = [];
@@ -48,7 +51,7 @@ export function setupKlima(H) {
     const h = klima?.places?.[p.slug];
     if (!h) return null;
     const ys = h.years.map((r) => ({ y: r.y, v: value(r) })).filter((r) => r.v !== null && r.v !== undefined);
-    if (ys.length < 15) return null;
+    if (ys.length < MIN_YEARS) return null;
     const vals = ys.map((r) => r.v).sort((a, b) => a - b);
     const fin = vals.filter(Number.isFinite);
     if (fin.length < Math.ceil(ys.length / 2)) return null;
@@ -83,6 +86,7 @@ export function setupKlima(H) {
     const ranked = list.map((x) => x.p).sort((a, b) => a[`k_${key}`].main - b[`k_${key}`].main || byName(a, b));
     if (!ranked.length) return;
     const S = (p) => p[`k_${key}`];
+    const F = cfgQ.fmt || dShort, FC = cfgQ.fmtCols || dShort;
     const inSeason = todayDoy >= win[0] - 21 && todayDoy <= win[1];
     const oslo = ranked.find((p) => p.name === 'Oslo') || ranked[0];
     Q[key] = {
@@ -91,7 +95,7 @@ export function setupKlima(H) {
       when: () => cfgQ.whenTxt(oslo, S(oslo)),
       sub: () => cfgQ.subTxt(oslo, S(oslo)),
     };
-    SEARCH[key] = (depth) => ranked.map((p) => [p.name, url(depth, `${path}${p.slug}/`), dShort(S(p).main), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
+    SEARCH[key] = (depth) => ranked.map((p) => [p.name, url(depth, `${path}${p.slug}/`), F(S(p).main), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
     UNIT[key] = '';
     // Forsiden: andelen år der det hadde skjedd innen i dag.
     HERO[key] = () => ({
@@ -104,10 +108,10 @@ export function setupKlima(H) {
 
     RENDER.push(() => {
       const first = ranked.slice(0, 8), last = ranked.slice(-8).reverse();
-      const rl = (xs) => `<ol class="rank kr">${xs.map((p) => `<li><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a><span class="num">${dShort(S(p).main)}</span></li>`).join('')}</ol>`;
+      const rl = (xs) => `<ol class="rank kr">${xs.map((p) => `<li><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a><span class="num">${F(S(p).main)}</span></li>`).join('')}</ol>`;
       const cols = headline === 'p90' ? ['p50', 'p10'] : headline === 'p10' ? ['p50', 'p90'] : ['p10', 'p90'];
       const colName = { p10: 'Tidlig år', p50: cfgQ.colMid || 'Vanlig år', p90: 'Sent år' };
-      const rows = [...ranked].map((p) => `<tr><td><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num"><b>${dShort(S(p).main)}</b></td>${cols.map((c) => `<td class="num">${Number.isFinite(S(p)[c]) ? dShort(S(p)[c]) : c === 'p10' ? '–' : cfgQ.neverShort}</td>`).join('')}</tr>`).join('');
+      const rows = [...ranked].map((p) => `<tr><td><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num"><b>${F(S(p).main)}</b></td>${cols.map((c) => `<td class="num">${Number.isFinite(S(p)[c]) ? FC(S(p)[c]) : c === 'p10' ? '–' : cfgQ.neverShort}</td>`).join('')}</tr>`).join('');
       const idx = `<section class="hero hero-k"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
 <p class="kicker" style="color:var(--nightSoft)">${esc(cfgQ.kickerIndex())}</p>
 <h1>${esc(cfgQ.h1Index)}</h1>
@@ -138,7 +142,7 @@ ${cfgQ.indexIntro ? cfgQ.indexIntro() : ''}
         const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, path)}">${esc(crumb)}</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
 <h1>${esc(cfgQ.h1Place(p))}</h1>
-<div class="answer card">${gauge(md.d, new Date(Date.UTC(2025, md.m, 0)).getUTCDate(), MONTHS_SHORT[md.m - 1])}<div><p class="verdict">${esc(cfgQ.verdictTxt(st))}</p><p>${cfgQ.answer(p, st)}</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<div class="answer card${F(st.main) === dShort(st.main) ? '' : ' nog'}">${F(st.main) === dShort(st.main) ? gauge(md.d, new Date(Date.UTC(2025, md.m, 0)).getUTCDate(), MONTHS_SHORT[md.m - 1]) : ''}<div><p class="verdict">${esc(cfgQ.verdictTxt(st))}</p><p>${cfgQ.answer(p, st)}</p><div class="actions">${shareBtn('nb')}</div></div></div>
 ${cfgQ.safety ? safetyBox : ''}
 ${status ? `<section class="status card${status.level ? ` lvl-${status.level}` : ''}"><div class="status-head">${ico(status.icon)}<h2>${esc(status.head)}</h2></div><p>${status.text}</p></section>` : ''}
 <div class="facts">${cfgQ.facts(p, st).map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
@@ -147,7 +151,7 @@ ${status ? `<section class="status card${status.level ? ` lvl-${status.level}` :
 <div class="legend"><span><i class="w"></i>${esc(cfgQ.legendEarly)}</span><span><i></i>${esc(cfgQ.legendLate)}</span><span><i class="na"></i>For lite data</span></div></section>
 ${cfgQ.extra ? cfgQ.extra(p, st) : ''}
 <h2>I nærheten</h2>
-<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `${path}${o.slug}/`)}">${ico(cfgQ.icon, `c-${cfgQ.color}`)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${dShort(S(o).main)}</span></a></li>`).join('')}</ul>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `${path}${o.slug}/`)}">${ico(cfgQ.icon, `c-${cfgQ.color}`)}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${F(S(o).main)}</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
 ${faqHtml(faq)}
 <section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
@@ -178,6 +182,7 @@ ${faqHtml(faq)}
     whenQuestion({
       key: 'var', path: 'varen/', crumb: 'Våren', months: [3], icon: 'sun', color: 'var', headline: 'p50', win: [doy(2, 1), doy(5, 31)],
       value: (r) => (r.var === undefined ? null : r.var === -1 ? Infinity : r.var),
+      fmt: (v) => (v <= doy(2, 7) ? 'Ingen vinter' : dShort(v)),
       neverShort: 'Ikke før juli',
       h1Index: 'Når kommer våren?', leadIndex: 'Se når døgntemperaturen pleier å holde seg over null der du bor, og hvor tidlig og sent våren har kommet.',
       kickerIndex: () => 'Våren', heroKicker: () => `${dLong(todayDoy)}`,
@@ -188,14 +193,14 @@ ${faqHtml(faq)}
       omTitle: 'Våren og sommeren', omText: `Vi bruker de vanlige meteorologiske definisjonene. Våren kommer den første dagen i den første perioden der døgnmiddeltemperaturen er over 0 °C sju dager på rad, regnet fra 1. februar. Sommeren kommer på samme måte når døgnmiddeltemperaturen er over 10 °C sju dager på rad, regnet fra 1. april. Vanlig dato er midtverdien (medianen) av årene ${N}. Tidlig og sent år er datoene som bare ett av ti år var tidligere eller senere.`,
       whenTxt: (p, st) => `Oslo: ${dShort(st.main)}`, subTxt: () => 'Når døgntemperaturen holder seg over null',
       h1Place: (p) => `Når kommer våren i ${p.name}?`,
-      verdictTxt: (st) => (today.m >= 2 && today.m <= 6 && Number.isFinite(st.p90) && todayDoy > st.p90 ? 'Våren har kommet' : 'Vanlig dato'),
-      answer: (p, st) => `Våren kommer vanligvis <b>${dLong(st.main)}</b> i ${esc(p.name)}. Det er da døgntemperaturen har holdt seg over null en hel uke. Ett av ti år kom den før ${dLong(st.p10)}${Number.isFinite(st.p90) ? `, og ett av ti år etter ${dLong(st.p90)}` : ''}.`,
+      verdictTxt: (st) => (today.m >= 2 && today.m <= 6 && Number.isFinite(st.p90) && todayDoy > st.p90 ? 'Våren har kommet' : st.main <= doy(2, 7) ? 'Ofte ingen vinter' : 'Vanlig dato'),
+      answer: (p, st) => st.main <= doy(2, 7) ? `I ${esc(p.name)} blir det ofte ingen ordentlig vinter. <b>${st.years.filter((r) => r.v === doy(2, 1)).length} av ${st.n} år</b> holdt døgntemperaturen seg over null en hel uke allerede fra 1. februar, og da regnes våren for å være der.${Number.isFinite(st.p90) ? ` Ett av ti år kom våren ikke før ${dLong(st.p90)}.` : ''}` : `Våren kommer vanligvis <b>${dLong(st.main)}</b> i ${esc(p.name)}. Det er da døgntemperaturen har holdt seg over null en hel uke. Ett av ti år kom den før ${dLong(st.p10)}${Number.isFinite(st.p90) ? `, og ett av ti år etter ${dLong(st.p90)}` : ''}.`,
       status: (p, st) => (todayDoy >= doy(2, 1) && todayDoy <= doy(5, 31) ? { head: `Våren hadde kommet innen i dag ${st.by(todayDoy)} av ${st.n} år`, icon: 'sun', text: `Fram til ${dLong(todayDoy)} hadde våren kommet i ${esc(p.name)} ${st.by(todayDoy)} av ${st.n} år fra ${from} til ${to}.` } : null),
-      facts: (p, st) => [[dShort(st.main), 'vanlig dato for våren'], [dShort(st.min), 'tidligst på 30 år'], [Number.isFinite(st.max) ? dShort(st.max) : '–', 'senest på 30 år'], [`${st.years.filter((r) => r.v === doy(2, 1)).length} år`, 'med vår allerede 1. februar']],
+      facts: (p, st) => [[(st.main <= doy(2, 7) ? 'Ingen vinter' : dShort(st.main)), st.main <= doy(2, 7) ? 'i et vanlig år' : 'vanlig dato for våren'], [dShort(st.min), `tidligst på ${st.n} år`], [Number.isFinite(st.max) ? dShort(st.max) : '–', `senest på ${st.n} år`], [`${st.years.filter((r) => r.v === doy(2, 1)).length} år`, 'med vår allerede 1. februar']],
       barsTitle: (p) => `Når våren kom i ${p.name}`, barsWhat: 'våren kom',
       legendEarly: 'Før vanlig dato', legendLate: 'Senere',
       faq: (p, st) => [
-        [`Når kommer våren i ${p.name}?`, `Vanligvis ${dLong(st.main)}. Det er midtverdien for årene ${from} til ${to}. Ett av ti år kom våren før ${dLong(st.p10)}.`],
+        [`Når kommer våren i ${p.name}?`, st.main <= doy(2, 7) ? `Ofte er den der allerede 1. februar, fordi det ikke blir noen ordentlig vinter. Det skjedde ${st.years.filter((r) => r.v === doy(2, 1)).length} av ${st.n} år fra ${from} til ${to}. Ett av ti år kom våren før ${dLong(st.p10)}${Number.isFinite(st.p90) ? `, og ett av ti år etter ${dLong(st.p90)}` : ''}.` : `Vanligvis ${dLong(st.main)}. Det er midtverdien for årene ${from} til ${to}. Ett av ti år kom våren før ${dLong(st.p10)}.`],
         ['Hva regnes som vår?', 'Meteorologisk vår starter den første dagen i den første perioden der døgnmiddeltemperaturen er over 0 °C sju dager på rad. Vi regner fra 1. februar.'],
         [`Hva er det tidligste våren har kommet i ${p.name}?`, `${dLong(st.min)} ${st.years.find((r) => r.v === st.min).y}. Kommer våren 1. februar, var det ofte ingen ordentlig vinter det året.`],
         [`Har våren kommet senere de siste årene?`, (() => { const a = st.years.filter((r) => r.y < from + 15 && Number.isFinite(r.v)).map((r) => r.v).sort((x, y) => x - y), b = st.years.filter((r) => r.y >= from + 15 && Number.isFinite(r.v)).map((r) => r.v).sort((x, y) => x - y); if (a.length < 5 || b.length < 5) return 'Det finnes for få målinger til å si det.'; const ma = pctl(a, 0.5), mb = pctl(b, 0.5), d = ma - mb; return Math.abs(d) < 4 ? `Omtrent som før. Vanlig dato var ${dLong(ma)} i ${from}–${from + 14} og ${dLong(mb)} i ${from + 15}–${to}.` : `Våren har kommet ${Math.abs(d)} dager ${d > 0 ? 'tidligere' : 'senere'}: vanlig dato var ${dLong(ma)} i ${from}–${from + 14} og ${dLong(mb)} i ${from + 15}–${to}.`; })()],
@@ -210,29 +215,31 @@ ${faqHtml(faq)}
     const pigEnd = nextEaster + 7 * DAY; // første søndag etter 2. påskedag
     const pigYear = new Date(pigEnd).getUTCFullYear();
     const north = (p) => ['Nordland', 'Troms', 'Finnmark'].includes(p.region);
+    const junF = (v) => (v >= doy(5, 31) ? 'Juni' : dShort(v));
     const pigEndTxt = (p) => (north(p) ? '30. april' : `${new Date(pigEnd).getUTCDate()}. ${MONTHS_LONG[new Date(pigEnd).getUTCMonth()]}`);
     whenQuestion({
       key: 'sommerdekk', path: 'sommerdekk/', crumb: 'Sommerdekk', months: [4], icon: 'calendar', color: 'gray', headline: 'p90', safety: true, win: [doy(3, 1), doy(6, 15)],
       value: (r) => (r.lastFrost === undefined ? null : r.lastFrost === -1 ? -Infinity : Math.min(r.lastFrost, doy(5, 31))),
+      fmt: junF, fmtCols: junF,
       neverShort: 'Ingen frost',
       h1Index: 'Når kan jeg bytte til sommerdekk?', leadIndex: 'Se når den siste frostnatta pleier å komme der du bor, og når piggdekkene må av.',
       kickerIndex: () => `Piggdekk til og med ${pigEndTxt({})} ${pigYear} i Sør-Norge`, heroKicker: () => `Piggdekk til og med ${pigEndTxt({})}`,
       heroPhrase: () => `år var siste frostnatt over innen ${dLong(todayDoy)}.`, heroYes: 'Siste frost var over', heroNo: 'Frost senere',
       firstTitle: 'Tidligst trygt', lastTitle: 'Senest trygt', colMain: 'Frost bare 1 av 10 år etter', colMid: 'Vanlig siste frost',
       titleIndex: `Når kan jeg bytte til sommerdekk ${pigYear}? Siste frost der du bor`, descIndex: (n) => `Se når den siste frostnatta om våren pleier å komme i ${n} norske byer, og når piggdekkene må av i ${pigYear}.`,
-      method: `Siste frostnatt er den siste dagen før 1. august med minimumstemperatur under 0 °C ved nærmeste målestasjon, ${N}. Datoen vi viser er den som bare ett av ti år hadde frost senere. Frost i juni og juli regner vi som 31. mai, fordi en kald sommernatt sjelden gjør veien glatt. Frost kan gi glatte veier, særlig om morgenen og i høyden.`,
+      method: `Siste frostnatt er den siste dagen før 1. august med minimumstemperatur under 0 °C ved nærmeste målestasjon, ${N}. Datoen vi viser er den som bare ett av ti år hadde frost senere. Har det vært frost i juni eller juli mer enn ett av ti år, står det «Juni». Frost kan gi glatte veier, særlig om morgenen og i høyden.`,
       indexIntro: () => `<p>Piggdekk kan brukes til og med første søndag etter 2. påskedag, som er <b>${pigEndTxt({})} ${pigYear}</b>. I Nordland, Troms og Finnmark gjelder 30. april. Piggfrie vinterdekk kan brukes hele året, og føret kan kreve vinterdekk også etter datoen (<a href="https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/dekk-og-kjetting/">Statens vegvesen</a>).</p>`,
       omTitle: 'Frost og dekk', omText: `Siste frostnatt om våren er den siste dagen før 1. august med minimumstemperatur under 0 °C. Første frostnatt om høsten er den første dagen fra 1. juli med minimumstemperatur under 0 °C. Første snø er den første dagen fra 1. august med minst ${DEF.snowCm} cm snø på bakken. For vinterdekk bruker vi det som kommer først av frost og snø. Datoene for piggdekk er fra Statens vegvesen. Temperaturen måles to meter over bakken, så det kan være frost på bakken og på veien selv om målingen viser litt over null.`,
       whenTxt: () => `Piggdekk av ${pigEndTxt({})}`, subTxt: () => 'Siste frostnatt og piggdekkdatoen',
       h1Place: (p) => `Når kan jeg bytte til sommerdekk i ${p.name}?`,
-      verdictTxt: () => 'Frost bare 1 av 10 år etter',
-      answer: (p, st) => `${st.main >= doy(5, 31) ? `I ${esc(p.name)} kan det bli frost helt inn i juni, så vent til <b>${dLong(st.main)}</b> hvis du skal kjøre tidlig om morgenen eller over fjellet.` : `Etter <b>${dLong(st.main)}</b> har det vært frost i ${esc(p.name)} bare ett av ti år.`} Siste frostnatt kommer vanligvis ${!Number.isFinite(st.p50) ? 'før mars' : st.p50 >= doy(5, 31) ? 'i juni eller senere' : dLong(st.p50)}. Piggdekk kan brukes til og med ${pigEndTxt(p)}.`,
+      verdictTxt: (st) => (st.main >= doy(5, 31) ? 'Frost også i juni' : 'Frost bare 1 av 10 år etter'),
+      answer: (p, st) => `${st.main >= doy(5, 31) ? `I ${esc(p.name)} har det vært frost i juni eller senere mer enn ett av ti år. Skal du kjøre tidlig om morgenen eller over fjellet, bør du <b>følge med på varselet også i juni</b>.` : `Etter <b>${dLong(st.main)}</b> har det vært frost i ${esc(p.name)} bare ett av ti år.`} Siste frostnatt kommer vanligvis ${!Number.isFinite(st.p50) ? 'før mars' : st.p50 >= doy(5, 31) ? 'i juni eller senere' : dLong(st.p50)}. Piggdekk kan brukes til og med ${pigEndTxt(p)}.`,
       status: (p, st) => (today.m >= 3 && today.m <= 5 ? frostStatus(p, st, 'Vent med å bytte til frosten er over, eller bruk piggfrie vinterdekk.') : null),
-      facts: (p, st) => [[pigEndTxt(p), `siste dag med piggdekk ${pigYear}`], [Number.isFinite(st.p50) ? dShort(st.p50) : '–', 'vanlig siste frostnatt'], [dShort(st.main), 'frost bare 1 av 10 år etter'], [dShort(st.max), 'seneste frostnatt på 30 år']],
+      facts: (p, st) => [[pigEndTxt(p), `siste dag med piggdekk ${pigYear}`], [Number.isFinite(st.p50) ? junF(st.p50) : '–', 'vanlig siste frostnatt'], [junF(st.main), st.main >= doy(5, 31) ? 'frost mer enn 1 av 10 år' : 'frost bare 1 av 10 år etter'], [junF(st.max), `seneste frostnatt på ${st.n} år`]],
       barsTitle: (p) => `Siste frostnatt i ${p.name}`, barsWhat: 'hadde siste frostnatt',
       legendEarly: 'Siste frost før datoen', legendLate: 'Senere frost',
       faq: (p, st) => [
-        [`Når kan jeg bytte til sommerdekk i ${p.name}?`, `Etter ${dLong(st.main)} har det vært frost bare ett av ti år fra ${from} til ${to}. Følg likevel med på prognosen og føret.`],
+        [`Når kan jeg bytte til sommerdekk i ${p.name}?`, st.main >= doy(5, 31) ? `Mer enn ett av ti år fra ${from} til ${to} var det frost i juni eller senere. Følg med på prognosen og føret, særlig om morgenen og over fjellet.` : `Etter ${dLong(st.main)} har det vært frost bare ett av ti år fra ${from} til ${to}. Følg likevel med på prognosen og føret.`],
         [`Hvor lenge kan jeg kjøre med piggdekk i ${pigYear}?`, north(p) ? 'I Nordland, Troms og Finnmark kan piggdekk brukes til og med 30. april. Krever føret det, kan du bruke piggdekk også etter datoen.' : `Til og med første søndag etter 2. påskedag, som er ${pigEndTxt(p)} ${pigYear}. Krever føret det, kan du bruke piggdekk også etter datoen.`],
         ['Kan jeg kjøre med piggfrie vinterdekk etter datoen?', 'Ja. Piggfrie vinterdekk kan brukes hele året. Datoen gjelder bare piggdekk.'],
         [`Hva er det seneste det har vært frost i ${p.name}?`, `${dLong(st.max)} ${st.years.find((r) => r.v === st.max).y}.`],
@@ -259,7 +266,7 @@ ${faqHtml(faq)}
       verdictTxt: () => 'Vanlig dato',
       answer: (p, st) => `Sommeren kommer vanligvis <b>${dLong(st.main)}</b> i ${esc(p.name)}. Det er da døgntemperaturen har holdt seg over ti grader en hel uke. Ett av ti år kom den før ${dLong(st.p10)}${Number.isFinite(st.p90) ? `, og ett av ti år etter ${dLong(st.p90)}` : ''}.${st.never ? ` ${pl(st.never, 'år', 'år')} kom den aldri.` : ''}`,
       status: (p, st) => (todayDoy >= doy(4, 15) && todayDoy <= doy(7, 31) ? { head: `Sommeren hadde kommet innen i dag ${st.by(todayDoy)} av ${st.n} år`, icon: 'sun', text: `Fram til ${dLong(todayDoy)} hadde sommeren kommet i ${esc(p.name)} ${st.by(todayDoy)} av ${st.n} år fra ${from} til ${to}.` } : null),
-      facts: (p, st) => [[dShort(st.main), 'vanlig dato for sommeren'], [dShort(st.min), 'tidligst på 30 år'], [Number.isFinite(st.max) ? dShort(st.max) : '–', 'senest på 30 år'], [`${st.never} år`, 'uten sommer etter definisjonen']],
+      facts: (p, st) => [[dShort(st.main), 'vanlig dato for sommeren'], [dShort(st.min), `tidligst på ${st.n} år`], [Number.isFinite(st.max) ? dShort(st.max) : '–', `senest på ${st.n} år`], [`${st.never} år`, 'uten sommer etter definisjonen']],
       barsTitle: (p) => `Når sommeren kom i ${p.name}`, barsWhat: 'sommeren kom',
       legendEarly: 'Før vanlig dato', legendLate: 'Senere',
       faq: (p, st) => [
@@ -290,7 +297,7 @@ ${faqHtml(faq)}
       verdictTxt: (st) => (todayDoy > st.main && todayDoy < doy(8, 1) ? 'Trygt nå' : 'Trygg dato'),
       answer: (p, st) => `Etter <b>${dLong(st.main)}</b> har det vært frost i ${esc(p.name)} bare ett av ti år. Siste frostnatt kommer vanligvis ${Number.isFinite(st.p50) ? dLong(st.p50) : 'tidlig'}, så frostømfintlige planter bør vente til etter datoen.`,
       status: (p, st) => (today.m >= 4 && today.m <= 6 ? frostStatus(p, st, 'Dekk til eller vent med å sette ut planter som tåler lite frost.') : null),
-      facts: (p, st) => [[dShort(st.main), 'trygg dato (frost 1 av 10 år etter)'], [Number.isFinite(st.p50) ? dShort(st.p50) : '–', 'vanlig siste frostnatt'], [dShort(st.max), 'seneste frostnatt på 30 år'], [`${st.years.filter((r) => r.v >= doy(6, 1)).length} år`, 'med frost i juni']],
+      facts: (p, st) => [[dShort(st.main), 'trygg dato (frost 1 av 10 år etter)'], [Number.isFinite(st.p50) ? dShort(st.p50) : '–', 'vanlig siste frostnatt'], [dShort(st.max), `seneste frostnatt på ${st.n} år`], [`${st.years.filter((r) => r.v >= doy(6, 1)).length} år`, 'med frost i juni']],
       barsTitle: (p) => `Siste frostnatt i ${p.name}`, barsWhat: 'hadde siste frostnatt',
       legendEarly: 'Frosten over før trygg dato', legendLate: 'Frost etter trygg dato',
       faq: (p, st) => [
@@ -322,7 +329,7 @@ ${faqHtml(faq)}
       verdictTxt: () => 'Vanlig første frostnatt',
       answer: (p, st) => `Den første frostnatta kommer vanligvis <b>${dLong(st.main)}</b> i ${esc(p.name)}. Ett av ti år kom den før ${dLong(st.p10)}${Number.isFinite(st.p90) ? `, og ett av ti år etter ${dLong(st.p90)}` : ''}.`,
       status: (p, st) => (today.m >= 8 && today.m <= 11 ? frostStatus(p, st, 'Ta inn planter som ikke tåler frost, og pass på glatte veier om morgenen.') : null),
-      facts: (p, st) => [[dShort(st.main), 'vanlig første frostnatt'], [dShort(st.min), 'tidligst på 30 år'], [`${st.years.filter((r) => r.v < doy(9, 1)).length} år`, 'med frost i august'], [`${st.years.filter((r) => r.v < doy(10, 1)).length} år`, 'med frost før oktober']],
+      facts: (p, st) => [[dShort(st.main), 'vanlig første frostnatt'], [dShort(st.min), `tidligst på ${st.n} år`], [`${st.years.filter((r) => r.v < doy(9, 1)).length} år`, 'med frost i august'], [`${st.years.filter((r) => r.v < doy(10, 1)).length} år`, 'med frost før oktober']],
       barsTitle: (p) => `Første frostnatt i ${p.name}`, barsWhat: 'fikk første frostnatt',
       legendEarly: 'Frost før vanlig dato', legendLate: 'Senere',
       faq: (p, st) => [
@@ -360,7 +367,7 @@ ${faqHtml(faq)}
         return s ? { head: `Prognosen viser snø ${wday(s.t)}`, icon: 'snowfall', level: 'høy', text: `Rundt ${r0(s.snow)} mm nedbør som snø ${wday(s.t)}. Om den blir liggende avhenger av temperaturen på bakken.` }
           : { head: 'Ingen snø i prognosen', icon: 'cloud', level: 'lav', text: `Prognosen for de neste ${days.length} dagene viser ingen snø av betydning. Den oppdateres fire ganger i døgnet.` };
       },
-      facts: (p, st) => [[dShort(st.main), 'vanlig første snø'], [dShort(st.min), 'tidligst på 30 år'], [`${st.years.filter((r) => r.v < doy(11, 1)).length} år`, 'med snø i oktober eller før'], [`${st.never} år`, 'uten snø før nyttår']],
+      facts: (p, st) => [[dShort(st.main), 'vanlig første snø'], [dShort(st.min), `tidligst på ${st.n} år`], [`${st.years.filter((r) => r.v < doy(11, 1)).length} år`, 'med snø i oktober eller før'], [`${st.never} år`, 'uten snø før nyttår']],
       barsTitle: (p) => `Første snø i ${p.name}`, barsWhat: 'fikk første snø',
       legendEarly: 'Snø før vanlig dato', legendLate: 'Senere',
       faq: (p, st) => [
@@ -375,24 +382,26 @@ ${faqHtml(faq)}
     });
 
     // ---------- Vinterdekk ----------
+    const sepF = (v) => (v <= doy(9, 1) ? 'Før sep.' : dShort(v));
     const minF = (a, b) => (a === undefined && b === undefined ? null : Math.min(a === undefined || a === -1 ? Infinity : a, b === undefined || b === -1 ? Infinity : b));
     whenQuestion({
       key: 'vinterdekk', path: 'vinterdekk/', crumb: 'Vinterdekk', months: [10], icon: 'calendar', color: 'gray', headline: 'p10', safety: true, win: [doy(8, 15), doy(12, 15)],
       active: () => today.m === 10 || (today.m === 11 && today.d <= 15),
       value: (r) => minF(r.firstFrost > 0 ? Math.max(r.firstFrost, doy(9, 1)) : r.firstFrost, r.firstSnow),
+      fmt: sepF, fmtCols: sepF,
       neverShort: 'Ikke før nyttår',
       h1Index: 'Når bør jeg bytte til vinterdekk?', leadIndex: 'Se når frosten og snøen pleier å komme der du bor, og når piggdekk er lov.',
       kickerIndex: () => 'Piggdekk fra 1. november, i nord fra 16. oktober', heroKicker: () => 'Piggdekk fra 1. november',
       heroPhrase: () => `år hadde frost eller snø kommet innen ${dLong(todayDoy)}.`, heroYes: 'Frost eller snø', heroNo: 'Ikke ennå',
       firstTitle: 'Bytt først', lastTitle: 'Bytt sist', colMain: 'Bytt før', colMid: 'Vanlig første frost eller snø',
       titleIndex: 'Når bør jeg bytte til vinterdekk? Første frost og snø der du bor', descIndex: (n) => `Se når den første frosten eller snøen pleier å komme i ${n} norske byer, og når piggdekk er lov.`,
-      method: `Vi bruker det som kommer først av frostnatt (minimumstemperatur under 0 °C) og snø på bakken ved nærmeste målestasjon. Frost i juli og august regner vi som 1. september, fordi en kald sommernatt sjelden gjør veien glatt, ${N}. «Bytt før» er datoen som bare ett av ti år hadde frost eller snø tidligere.`,
+      method: `Vi bruker det som kommer først av frostnatt (minimumstemperatur under 0 °C) og snø på bakken ved nærmeste målestasjon, ${N}. Kommer frosten allerede i juli eller august, står det «Før sep.». «Bytt før» er datoen som bare ett av ti år hadde frost eller snø tidligere.`,
       indexIntro: () => `<p>Piggdekk kan brukes fra 1. november, og i Nordland, Troms og Finnmark fra 16. oktober. Krever føret det, er piggdekk lov også før datoen. Piggfrie vinterdekk kan du bruke hele året (<a href="https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/dekk-og-kjetting/">Statens vegvesen</a>).</p>`,
       omTitle: null,
       whenTxt: () => 'Piggdekk fra 1. november', subTxt: () => 'Første frost og snø om høsten',
       h1Place: (p) => `Når bør jeg bytte til vinterdekk i ${p.name}?`,
-      verdictTxt: () => 'Bytt før denne datoen',
-      answer: (p, st) => `Bytt helst før <b>${dLong(st.main)}</b>. ${st.main <= doy(9, 1) ? `I ${esc(p.name)} kan nattefrosten komme allerede om sommeren, så følg med på varselet fra august.` : `Bare ett av ti år har det vært frost eller snø i ${esc(p.name)} tidligere.`} Vanligvis kommer den første frostnatta eller snøen ${st.p50 <= doy(9, 1) ? 'før september' : dLong(st.p50)}. Piggdekk er lov fra ${north(p) ? '16. oktober' : '1. november'}.`,
+      verdictTxt: (st) => (st.main <= doy(9, 1) ? 'Bytt i august' : 'Bytt før denne datoen'),
+      answer: (p, st) => `${st.main <= doy(9, 1) ? `Ha vinterdekkene klare <b>i løpet av august</b>. I ${esc(p.name)} kan nattefrosten komme allerede om sommeren, så følg med på varselet.` : `Bytt helst før <b>${dLong(st.main)}</b>.`} ${st.main <= doy(9, 1) ? '' : `Bare ett av ti år har det vært frost eller snø i ${esc(p.name)} tidligere.`} Vanligvis kommer den første frostnatta eller snøen ${st.p50 <= doy(9, 1) ? 'før september' : dLong(st.p50)}. Piggdekk er lov fra ${north(p) ? '16. oktober' : '1. november'}.`,
       status: (p, st) => {
         if (!(today.m >= 9 && today.m <= 11)) return null;
         const { f, days } = frostAhead(p); const s = snowAhead(p);
@@ -400,11 +409,11 @@ ${faqHtml(faq)}
         if (s && (!f || s.t <= f.t)) return { head: `Prognosen viser snø ${wday(s.t)}`, icon: 'snowfall', level: 'lav', text: `Rundt ${r0(s.snow)} mm nedbør som snø ${wday(s.t)}. Har du ikke byttet ennå, er det på tide.` };
         return frostStatus(p, st, 'Det kan bli glatt på veien om morgenen. Har du ikke byttet ennå, er det på tide.');
       },
-      facts: (p, st) => [[dShort(st.main), 'bytt før (1 av 10 år tidligere)'], [dShort(st.p50), 'vanlig første frost eller snø'], [north(p) ? '16. okt.' : '1. nov.', 'første dag med piggdekk'], [dShort(st.min), 'tidligst på 30 år']],
+      facts: (p, st) => [[sepF(st.main), 'bytt før (1 av 10 år tidligere)'], [sepF(st.p50), 'vanlig første frost eller snø'], [north(p) ? '16. okt.' : '1. nov.', 'første dag med piggdekk'], [dShort(st.min), `tidligst på ${st.n} år`]],
       barsTitle: (p) => `Første frost eller snø i ${p.name}`, barsWhat: 'fikk første frost eller snø',
       legendEarly: 'Før «bytt før»-datoen', legendLate: 'Senere',
       faq: (p, st) => [
-        [`Når bør jeg bytte til vinterdekk i ${p.name}?`, `Før ${dLong(st.main)}. Bare ett av ti år fra ${from} til ${to} kom den første frosten eller snøen tidligere. Vanligvis kommer den ${dLong(st.p50)}.`],
+        [`Når bør jeg bytte til vinterdekk i ${p.name}?`, `${st.main <= doy(9, 1) ? 'I løpet av august. Ett av ti år kom frosten allerede før september' : `Før ${dLong(st.main)}. Bare ett av ti år fra ${from} til ${to} kom den første frosten eller snøen tidligere`}. Vanligvis kommer den ${st.p50 <= doy(9, 1) ? 'før september' : dLong(st.p50)}.`],
         ['Når er det lov å bruke piggdekk?', north(p) ? 'I Nordland, Troms og Finnmark fra og med 16. oktober til og med 30. april. Krever føret det, er piggdekk lov også utenom datoene.' : 'Fra og med 1. november til og med første søndag etter 2. påskedag. Krever føret det, er piggdekk lov også utenom datoene.'],
         ['Kan jeg bytte til piggfrie vinterdekk tidligere?', 'Ja. Piggfrie vinterdekk kan brukes hele året.'],
         ['Hvorfor teller frost med?', 'Frost kan gi glatte veier, særlig om morgenen, på broer og i skyggen, selv om det ikke har kommet snø.'],
@@ -423,7 +432,7 @@ ${faqHtml(faq)}
     const list = places.map((p) => {
       const h = klima?.places?.[p.slug]; if (!h) return null;
       const ys = h.years.filter((r) => r[field]).map((r) => ({ y: r.y, rr: r[field][0], tx: r[field][1], fine: fine(r[field]), dry: r[field][0] < DEF.dryMm, warm: r[field][1] >= DEF.niceC }));
-      if (ys.length < 15) return null;
+      if (ys.length < MIN_YEARS) return null;
       const ok = ys.filter((r) => r.fine).length;
       const txs = ys.map((r) => r.tx).sort((a, b) => a - b);
       p[`k_${key}`] = { h, years: ys, n: ys.length, ok, pct: (ok / ys.length) * 100, dry: ys.filter((r) => r.dry).length, warm: ys.filter((r) => r.warm).length, txMed: pctl(txs, 0.5), hot: ys.reduce((a, r) => (r.tx > a.tx ? r : a)), cold: ys.reduce((a, r) => (r.tx < a.tx ? r : a)), lastFine: [...ys].reverse().find((r) => r.fine) };
@@ -509,7 +518,7 @@ ${faqHtml(faq)}
     const list = places.map((p) => {
       const h = klima?.places?.[p.slug]; if (!h) return null;
       const ys = h.years.filter((r) => Array.isArray(r.hot)).map((r) => ({ y: r.y, hot: r.hot }));
-      if (ys.length < 15) return null;
+      if (ys.length < MIN_YEARS) return null;
       const counts = ys.map((r) => r.hot.length).sort((a, b) => a - b);
       const firsts = ys.filter((r) => r.hot.length).map((r) => r.hot[0]).sort((a, b) => a - b);
       const withAny = ys.filter((r) => r.hot.length).length;
@@ -577,7 +586,7 @@ ${searchBox('q')}
         const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, path)}">${crumb}</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
 <h1>Blir det badevær i ${esc(p.name)}?</h1>
-<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${verdict(pct)}</p><p><b>${st.withAny} av ${st.n} somre</b> siden ${from} hadde minst én dag over ${DEF.hotC} grader i ${esc(p.name)}. I en vanlig sommer er det ${avgTxt(st.avg)} slike dager.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<div class="answer card">${gauge(pct, 100, '%')}<div><p class="verdict">${st.withAny === st.n ? `Hver sommer siden ${st.years[0].y}` : verdict(pct)}</p><p><b>${st.withAny} av ${st.n} somre</b> siden ${from} hadde minst én dag over ${DEF.hotC} grader i ${esc(p.name)}. I en vanlig sommer er det ${avgTxt(st.avg)} slike dager.</p><div class="actions">${shareBtn('nb')}</div></div></div>
 ${status ? `<section class="status card lvl-${status.level}"><div class="status-head">${ico(status.icon)}<h2>${esc(status.head)}</h2></div><p>${status.text}</p></section>` : ''}
 <div class="facts">
 <div class="fact"><b>${avgTxt(st.avg)}</b><span>badedager i en vanlig sommer</span></div>
@@ -606,7 +615,7 @@ ${faqHtml(faq)}
     const list = places.map((p) => {
       const h = klima?.places?.[p.slug]; if (!h) return null;
       const ys = h.years.map((r) => c.pick(r)).filter(Boolean);
-      if (ys.length < 15) return null;
+      if (ys.length < MIN_YEARS) return null;
       const ok = ys.reduce((a, r) => a + r.ok, 0), n = ys.reduce((a, r) => a + r.n, 0);
       p[`k_${key}`] = { h, years: ys, nYears: ys.length, pct: (ok / n) * 100, avgOk: (ok / n) * c.days, good: ys.filter((r) => r.ok / r.n >= 0.5).length, best: ys.reduce((a, r) => (r.ok / r.n > a.ok / a.n ? r : a)), extra: c.extra ? c.extra(ys) : null };
       return p;
