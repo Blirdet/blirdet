@@ -1067,8 +1067,8 @@ ${solLight.length ? `<h2>Korteste dag ${solYear}</h2>
     const nlLink = ap ? `<a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${ap.best.score > 0 ? `${labelNo(ap.best.score)}: best rundt kl. ${fmtTime(ap.best.t)}, med ${ap.best.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${ap.best.score}<small>/100</small></span></a>` : '';
     const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'sola/')}">Lysere</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
-<h1>Når kommer sola tilbake i ${esc(p.name)}?</h1>
-<div class="answer card">${gauge(dayNum, passed > 0 ? dayNum / passed : 1e9, MONTHS_SHORT[new Date(S.back.dayT).getUTCMonth()])}<div><p class="verdict">${d > 1 ? `Om ${d} dager` : d === 1 ? 'I morgen' : d === 0 ? 'I dag' : 'Sola er tilbake'}</p><p><b>${backTxt}</b> er sola over horisonten igjen i ${esc(p.name)}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<h1>Når blir det lysere i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(dayNum, passed > 0 ? dayNum / passed : 1e9, MONTHS_SHORT[new Date(S.back.dayT).getUTCMonth()])}<div><p class="verdict">${d > 1 ? `Sola tilbake om ${d} dager` : d === 1 ? 'Sola tilbake i morgen' : d === 0 ? 'Sola tilbake i dag' : 'Sola er tilbake'}</p><p><b>${backTxt}</b> er sola over horisonten igjen i ${esc(p.name)}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
 <section class="status card"><div class="status-head">${ico(d > 0 ? 'moon' : 'sun')}<h2>${esc(st.head)}</h2></div><p>${st.text}${cloudOnReturn(p)}</p></section>
 <div class="facts">
 <div class="fact"><b>${S.darkDays} dager</b><span>uten sol over horisonten</span></div>
@@ -1086,7 +1086,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 <section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
 </div>`;
     write(`sola/${p.slug}/index.html`, page({
-      depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når kommer sola tilbake i ${p.name} i ${yr(S.back.dayT)}? ${dmLong(S.back.dayT)}`,
+      depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når blir det lysere i ${p.name}? Sola tilbake ${dmLong(S.back.dayT)} ${yr(S.back.dayT)}`,
       desc: `Sola kommer tilbake i ${p.name} ${backTxt}, etter ${S.darkDays} dager med mørketid. Se dag for dag hvor lenge sola er oppe.`,
       body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Lysere', 'sola/'], [p.name, `sola/${p.slug}/`]])],
     }));
