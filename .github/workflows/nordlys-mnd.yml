@@ -20,9 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Hent skydekke fra Frost
-        env:
-          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+      - name: Hent skydekke fra Open-Meteo (ERA5)
         run: node scripts/fetch-nordlys-mnd.mjs
       - name: Lagre i repoet
         run: |

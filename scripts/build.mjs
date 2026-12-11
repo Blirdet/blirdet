@@ -1082,13 +1082,15 @@ if (nlMnd && nlmRanked.length) {
   const mName = (m) => MONTH_NAMES[m - 1];
   const t1 = (x) => fmt1(x).replace(/^(\d+)$/, '$1,0');
   const CM = nlMnd.clearMax;
+  const ERA = nlMnd.source === 'era5';
+  const clearTxt = ERA ? `høyst ${String(CM).replace('.', ',')} % skydekke (3 av 8 åttendedeler)` : `høyst ${CM} av 8 åttendedeler skydekke`;
   // Snitt for alle stedene i nord, måned for måned.
   const avg = NL_MONTHS.filter((m) => nlmRanked.every((p) => p.nlm.months.some((x) => x.m === m))).map((m) => { const xs = nlmRanked.map((p) => p.nlm.months.find((x) => x.m === m)); return { m, score: xs.reduce((a, x) => a + x.score, 0) / xs.length, pct: xs.reduce((a, x) => a + x.pct, 0) / xs.length, dark: xs.reduce((a, x) => a + x.dark, 0) / xs.length }; });
   const avgBest = avg.reduce((a, b) => (b.score > a.score ? b : a));
   const maxScore = Math.max(...nlmRanked.flatMap((p) => p.nlm.months.map((x) => x.score)));
   const monthBars = (rows, best) => `<ol class="rank nl-months">${rows.map((x) => `<li${x.m === best.m ? ' class="best"' : ''}><span>${cap(mName(x.m))}</span><span class="meter" aria-hidden="true"><i style="width:${Math.round((x.score / maxScore) * 100)}%"></i></span><span class="num">${t1(x.score)} t</span></li>`).join('')}</ol>`;
   const monthTable = (st) => `<table class="nl-table"><thead><tr><th scope="col">Måned</th><th scope="col">Mørke timer</th><th scope="col">Klare kvelder</th><th scope="col">Klar og mørk</th></tr></thead><tbody>${st.months.map((x) => `<tr${x.m === st.best.m ? ' class="best"' : ''}><th scope="row">${cap(mName(x.m))}</th><td>${t1(x.dark)} t</td><td>${Math.round(x.pct)} %</td><td><b>${t1(x.score)} t</b></td></tr>`).join('')}</tbody></table>`;
-  const method = `Mørke timer er timene mellom kl. 18 og 06 der sola står mer enn 12° under horisonten, regnet ut for hvert sted. Klare kvelder er andelen målinger kl. 21–01 med høyst ${CM} av 8 åttendedeler skydekke, ved nærmeste målestasjon som måler skyer, ${nlMnd.from}–${nlMnd.to}. Klar og mørk er de to ganget sammen: hvor mange timer i snitt per natt himmelen er både mørk og klar. Nordlysaktiviteten er ikke med, fordi den varierer lite fra måned til måned.`;
+  const method = `Mørke timer er timene mellom kl. 18 og 06 der sola står mer enn 12° under horisonten, regnet ut for hvert sted. Klare kvelder er andelen timer kl. 21–01 med ${clearTxt}, ${ERA ? 'fra værdataene ERA5 (Copernicus, hentet via Open-Meteo), som dekker hele landet i et rutenett på rundt 30 km' : 'ved nærmeste målestasjon som måler skyer'}, ${nlMnd.from}–${nlMnd.to}. Klar og mørk er de to ganget sammen: hvor mange timer i snitt per natt himmelen er både mørk og klar. Nordlysaktiviteten er ikke med, fordi den varierer lite fra måned til måned.`;
 
   const idx = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
 <p class="kicker" style="color:var(--nightSoft)">Nordlyssesongen, august til april</p>
@@ -1104,7 +1106,7 @@ ${searchBox('q')}
 <p>${cap(mName(avgBest.m))} kommer best ut i snitt, med ${t1(avgBest.score)} timer klar og mørk himmel per natt. Midtvinters er det mørkest, men også mest skyer. Utover vinteren blir det klarere, og i mars og september begynner lyse kvelder å spise av mørket.</p>
 <p class="method" style="margin-top:28px">${method} <a href="${url(1, 'nordlys/')}">Se om det blir nordlys i kveld</a> · <a href="${url(1, 'om/')}">Om tallene</a></p>
 </div></section>`;
-  write('nordlys-maned/index.html', page({ depth: 1, path: 'nordlys-maned/', nav: 'nl-mnd', night: true, title: `Hvilken måned er best for nordlys? Måned for måned i ${nlmRanked.length} steder | ${cfg.siteName}`, desc: `Se hvilken måned som har flest timer med mørk og klar himmel i Tromsø, Alta, Lofoten og ${nlmRanked.length - 3} andre steder, fra 30 år med skymålinger.`, body: idx }));
+  write('nordlys-maned/index.html', page({ depth: 1, path: 'nordlys-maned/', nav: 'nl-mnd', night: true, title: `Hvilken måned er best for nordlys? Måned for måned i ${nlmRanked.length} steder | ${cfg.siteName}`, desc: `Se hvilken måned som har flest timer med mørk og klar himmel i Tromsø, Alta, Lofoten og ${nlmRanked.length - 3} andre steder, fra 30 år med skydata.`, body: idx }));
 
   for (const p of nlmRanked) {
     const st = p.nlm, B = st.best;
@@ -1113,15 +1115,16 @@ ${searchBox('q')}
     const typical = bm.reduce((a, r) => a + r.clear / r.n, 0) / bm.length;
     const yearTiles = `<section class="years" aria-label="Klare kvelder i ${mName(B.m)} år for år">
 <h2>${cap(mName(B.m))} år for år</h2>
-<ul class="tiles" style="list-style:none;margin:0;padding:0">${(() => { const out = []; const y0 = bm.length ? Math.min(...bm.map((x) => x.y)) : nlMnd.from; for (let y = y0; y <= nlMnd.to; y++) { const r = bm.find((x) => x.y === y); out.push(r ? `<li class="tile${r.clear / r.n >= typical ? ' w' : ''}" title="${mName(B.m)} ${y}: klart ${Math.round((r.clear / r.n) * 100)} % av kveldsmålingene">${ico(r.clear / r.n >= typical ? 'moon' : 'cloud')}<b>${y}</b>${Math.round((r.clear / r.n) * 100)} %</li>` : `<li class="tile na" title="${y}: for få målinger"><b>${y}</b>–</li>`); } return out.join(''); })()}</ul>
-<div class="legend"><span><i class="w"></i>Klarere enn vanlig</span><span><i></i>Skyere enn vanlig</span><span><i class="na"></i>For få målinger</span><span>Tallet er andelen klare kveldsmålinger.</span></div>
+<ul class="tiles" style="list-style:none;margin:0;padding:0">${(() => { const out = []; const y0 = bm.length ? Math.min(...bm.map((x) => x.y)) : nlMnd.from; for (let y = y0; y <= nlMnd.to; y++) { const r = bm.find((x) => x.y === y); out.push(r ? `<li class="tile${r.clear / r.n >= typical ? ' w' : ''}" title="${mName(B.m)} ${y}: klart ${Math.round((r.clear / r.n) * 100)} % av kveldstimene">${ico(r.clear / r.n >= typical ? 'moon' : 'cloud')}<b>${y}</b>${Math.round((r.clear / r.n) * 100)} %</li>` : `<li class="tile na" title="${y}: for få målinger"><b>${y}</b>–</li>`); } return out.join(''); })()}</ul>
+<div class="legend"><span><i class="w"></i>Klarere enn vanlig</span><span><i></i>Skyere enn vanlig</span><span><i class="na"></i>For få målinger</span><span>Tallet er andelen klare kveldstimer.</span></div>
 </section>`;
     const faq = [
       [`Hvilken måned er best for nordlys i ${p.name}?`, `${cap(mName(B.m))}. Da er det i snitt ${t1(B.score)} timer per natt med både mørk og klar himmel: ${t1(B.dark)} mørke timer mellom kl. 18 og 06, og klart ${Math.round(B.pct)} % av kveldene.`],
-      [`Når er det mest klarvær i ${p.name}?`, `${cap(mName(st.clearest.m))} har oftest klar himmel om kvelden, ${Math.round(st.clearest.pct)} % av målingene kl. 21–01 fra ${nlMnd.from} til ${nlMnd.to}.`],
+      [`Når er det mest klarvær i ${p.name}?`, `${cap(mName(st.clearest.m))} har oftest klar himmel om kvelden, ${Math.round(st.clearest.pct)} % av ${ERA ? 'timene' : 'målingene'} kl. 21–01 fra ${nlMnd.from} til ${nlMnd.to}.`],
       [`Når er det mørkest i ${p.name}?`, `${cap(mName(st.darkest.m))}, med ${t1(st.darkest.dark)} mørke timer mellom kl. 18 og 06. Mørkt betyr her at sola står mer enn 12° under horisonten.`],
       ['Har nordlysaktiviteten noe å si for måneden?', 'Litt. Rundt jevndøgn i mars og september er det i snitt noe mer nordlysaktivitet, men forskjellen er liten. Om himmelen er mørk og klar betyr mye mer, så aktiviteten er ikke regnet med her.'],
-      ['Hvilken målestasjon brukes?', `Skydekket kommer fra nærmeste stasjon innen 60 km som måler skyer${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}. Skyene kan være annerledes bare noen mil unna, særlig mellom kyst og innland.`],
+      ERA ? ['Hvor kommer skydataene fra?', `Skydekket kommer fra ERA5, en rekonstruksjon av været time for time fra Copernicus, hentet via Open-Meteo. Den bygger på målinger og satellitter og dekker hele landet, men i ruter på rundt 30 km. Skyene kan være annerledes i en dal eller ute ved kysten.`]
+        : ['Hvilken målestasjon brukes?', `Skydekket kommer fra nærmeste stasjon innen 60 km som måler skyer${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}. Skyene kan være annerledes bare noen mil unna, særlig mellom kyst og innland.`],
     ];
     const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nordlys-maned/')}">Best måned for nordlys</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
@@ -1133,7 +1136,7 @@ ${searchBox('q')}
 <div class="fact"><b>${cap(mName(B.m))}</b><span>best totalt</span></div>
 <div class="fact"><b>${cap(mName(st.clearest.m))}</b><span>oftest klart, ${Math.round(st.clearest.pct)} %</span></div>
 <div class="fact"><b>${cap(mName(st.darkest.m))}</b><span>mørkest, ${t1(st.darkest.dark)} t</span></div>
-<div class="fact"><b>${st.nYears} år</b><span>med skymålinger</span></div>
+<div class="fact"><b>${st.nYears} år</b><span>med skydata</span></div>
 </div>
 ${yearTiles}
 <section><h2>Tallene</h2>${monthTable(st)}</section>
@@ -1148,7 +1151,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 </div>`;
     write(`nordlys-maned/${p.slug}/index.html`, page({
       depth: 2, path: `nordlys-maned/${p.slug}/`, nav: 'nl-mnd', night: true, title: `Beste måned for nordlys i ${p.name}: ${mName(B.m)}`,
-      desc: `I ${mName(B.m)} har ${p.name} i snitt ${t1(B.score)} timer mørk og klar himmel per natt. Se alle månedene fra august til april, basert på skymålinger siden ${nlMnd.from}.`,
+      desc: `I ${mName(B.m)} har ${p.name} i snitt ${t1(B.score)} timer mørk og klar himmel per natt. Se alle månedene fra august til april, basert på skydata siden ${nlMnd.from}.`,
       body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Best måned for nordlys', 'nordlys-maned/'], [p.name, `nordlys-maned/${p.slug}/`]])],
     }));
   }
@@ -1208,7 +1211,8 @@ ${solPlaces.length ? `<h2>Sola tilbake</h2>
 <h2>Kilder og lisens</h2>
 <ul>
 <li>Værdata og målinger: Meteorologisk institutt, via <a href="https://api.met.no/">api.met.no</a> og <a href="https://frost.met.no/">Frost</a>. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a> og <a href="https://data.norge.no/nlod/no/2.0">NLOD 2.0</a>.</li>
-<li>Kp-prognose for nordlys: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, offentlig data fra USA.</li>
+${nlMnd?.source === 'era5' ? `<li>Skydekke for «Best måned for nordlys»: ERA5 fra <a href="https://climate.copernicus.eu/">Copernicus Climate Change Service</a>, hentet via <a href="https://open-meteo.com/">Open-Meteo</a>. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a>.</li>
+` : ''}<li>Kp-prognose for nordlys: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, offentlig data fra USA.</li>
 <li>Stedsnavn i søket: <a href="https://www.kartverket.no/">Kartverket</a>, sentralt stedsnavnregister. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a>.</li>
 </ul>
 <p>Vi har bearbeidet dataene, for eksempel ved å velge nærmeste stasjon og regne ut andeler. Feil i bearbeidingen er vårt ansvar.</p>
