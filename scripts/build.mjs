@@ -124,7 +124,7 @@ const searchScript = (depth, mode = 'jul') => {
     : mode === 'ski'
     ? skiRanked.map((p) => [p.name, url(depth, `skifore/${p.slug}/`), Math.round(p.ski.vf.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nl-mnd'
-    ? nlmRanked.map((p) => [p.name, url(depth, `nordlys-maned/${p.slug}/`), cap(MONTH_NAMES[p.nlm.best.m - 1]), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
+    ? nlPlaces.map((p) => { const o = nlNearest(p); return o && [p.name, url(depth, `nordlys-maned/${o.slug}/`), o === p ? cap(MONTH_NAMES[p.nlm.best.m - 1]) : `${cap(MONTH_NAMES[o.nlm.best.m - 1])} i ${o.name}`, +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]; }).filter(Boolean)
     : mode === 'sola'
     ? solPlaces.map((p) => [p.name, url(depth, `sola/${p.slug}/`), dayMonth(p.sol.back.dayT), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nyttar'
@@ -364,6 +364,8 @@ function nlStats(p) {
 const nlPlaces = [...auroraPlaces, ...places.filter((p) => p.lat >= AURORA_LAT && !auroraPlaces.some((a) => a.slug === p.slug))];
 for (const p of nlPlaces) p.nlm = nlStats(p);
 const nlmRanked = nlPlaces.filter((p) => p.nlm).sort((a, b) => b.nlm.best.score - a.nlm.best.score);
+// Steder uten lange skymålinger viser til nærmeste sted som har månedstall.
+const nlNearest = (p) => nlmRanked.find((x) => x.slug === p.slug) || nlmRanked.map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km)[0]?.o;
 
 // ---------- Spørsmålene (årshjulet) ----------
 // Én liste styrer forsiden, menyen og kalenderen. Rekkefølgen er prioritet når flere er aktuelle samtidig.
@@ -956,7 +958,7 @@ ${(() => {
       return `<h2>Mer for ${esc(p.name)}</h2>
 <a class="more-q" href="${url(2, `hvit-jul/${xp.slug}/`)}"><span class="when">${daysToXmas} dager til jul</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${xp.st.white} av ${xp.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(xp.st.pct)}<small>%</small></span></a>`;
     })()}
-${(() => { const m = nlmRanked.find((x) => x.slug === p.slug); return m ? `<p><a href="${url(2, `nordlys-maned/${p.slug}/`)}">Hvilken måned er best for nordlys i ${esc(p.name)}?</a> Svaret er ${MONTH_NAMES[m.nlm.best.m - 1]}.</p>` : ''; })()}
+${(() => { const m = nlmRanked.length && nlNearest(p); if (!m) return ''; return m.slug === p.slug ? `<p><a href="${url(2, `nordlys-maned/${p.slug}/`)}">Hvilken måned er best for nordlys i ${esc(p.name)}?</a> Svaret er ${MONTH_NAMES[m.nlm.best.m - 1]}.</p>` : `<p><a href="${url(2, `nordlys-maned/${m.slug}/`)}">Hvilken måned er best for nordlys?</a> Vi har ikke lange skymålinger for ${esc(p.name)}, men i ${esc(m.name)} (${Math.round(distKm(p, m))} km unna) er ${MONTH_NAMES[m.nlm.best.m - 1]} best.</p>`; })()}
 <h2>Bedre sjanse et annet sted i kveld?</h2>
 <ul class="chips">${others.map((o) => `<li><a href="${url(2, `nordlys/${o.p.slug}/`)}">${esc(o.p.name)} <span class="small">${o.best.score}/100</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
@@ -1099,14 +1101,15 @@ if (nlMnd && nlmRanked.length) {
 ${searchBox('q')}
 </div></section>
 <section class="band"><div class="wrap grid2">
-<div class="flat"><h2>Snittet for Nord-Norge og Trøndelag</h2><p class="small">Timer med klar og mørk himmel per natt, snitt for ${nlmRanked.length} steder</p>${monthBars(avg, avgBest)}</div>
+<div class="flat"><h2>Snittet for stedene med målinger</h2><p class="small">Timer med klar og mørk himmel per natt, snitt for ${nlmRanked.length} steder</p>${monthBars(avg, avgBest)}</div>
 <div class="flat"><h2>Best måned per sted</h2><ol class="rank">${nlmRanked.map((p) => `<li><a href="${url(1, `nordlys-maned/${p.slug}/`)}">${esc(p.name)}</a><span class="small">${cap(mName(p.nlm.best.m))}</span><span class="num">${t1(p.nlm.best.score)} t</span></li>`).join('')}</ol></div>
 </div>
 <div class="wrap">
+<p>Månedstall finnes bare for steder der MET har målt skydekket om kvelden i mange år, og det er det få steder i nord som har. Mønsteret er likevel likt i hele Nord-Norge: mørkt nok fra september til mars, flest timer med mørke midtvinters og litt klarere vær utover mot våren. Bor du et annet sted, gir nærmeste sted med tall et godt bilde. Søker du på et sted uten tall, kommer du dit.</p>
 <p>${cap(mName(avgBest.m))} kommer best ut i snitt, med ${t1(avgBest.score)} timer klar og mørk himmel per natt. Midtvinters er det mørkest, men også mest skyer. Utover vinteren blir det klarere, og i mars og september begynner lyse kvelder å spise av mørket.</p>
 <p class="method" style="margin-top:28px">${method} <a href="${url(1, 'nordlys/')}">Se om det blir nordlys i kveld</a> · <a href="${url(1, 'om/')}">Om tallene</a></p>
 </div></section>`;
-  write('nordlys-maned/index.html', page({ depth: 1, path: 'nordlys-maned/', nav: 'nl-mnd', night: true, title: `Hvilken måned er best for nordlys? Måned for måned i ${nlmRanked.length} steder | ${cfg.siteName}`, desc: `Se hvilken måned som har flest timer med mørk og klar himmel i Tromsø, Alta, Lofoten og ${nlmRanked.length - 3} andre steder, fra 30 år med skydata.`, body: idx }));
+  write('nordlys-maned/index.html', page({ depth: 1, path: 'nordlys-maned/', nav: 'nl-mnd', night: true, title: `Hvilken måned er best for nordlys? Måned for måned i ${nlmRanked.length} steder | ${cfg.siteName}`, desc: `Se hvilken måned som har flest timer med mørk og klar himmel i ${nlmRanked.slice(0, -1).map((p) => p.name).join(', ')} og ${nlmRanked[nlmRanked.length - 1].name}, fra 30 år med skymålinger.`, body: idx }));
 
   for (const p of nlmRanked) {
     const st = p.nlm, B = st.best;
