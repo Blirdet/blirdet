@@ -46,18 +46,22 @@ async function cloudStations(p) {
     .slice(0, 5);
 }
 
-// Fem år per spørring: et gjentatt tidsrom kl. 20–23.59 UTC hver dag. Holder seg godt under grensen på 100 000 målinger.
+// Ett år per spørring, bare timesverdier (noen stasjoner har målinger hvert minutt).
+// Blir det for mange målinger, deles året i to.
 async function evenings(stations, y0, y1) {
-  const days = Math.round((Date.UTC(y1 + 1, 0, 1) - Date.UTC(y0, 0, 1)) / 864e5);
   const ids = stations.map((s) => s.id).join(',');
-  const q = (ref) => frost(`/observations/v0.jsonld?sources=${ids}&elements=cloud_area_fraction&referencetime=${encodeURIComponent(ref)}`);
-  let rows;
-  try {
-    rows = (await q(`R${days}/${y0}-01-01T20:00:00Z/${y0}-01-01T23:59:59Z/P1D`)).data || [];
-  } catch (e) {
-    // Reserve hvis Frost ikke godtar så mange gjentakelser: ett år om gangen, alle timer.
-    rows = [];
-    for (let y = y0; y <= y1; y++) { rows.push(...((await q(`${y}-01-01T00:00:00Z/${y + 1}-01-01T00:00:00Z`)).data || [])); await sleep(200); }
+  const q = (from, to) => frost(`/observations/v0.jsonld?sources=${ids}&elements=cloud_area_fraction&timeresolutions=PT1H&referencetime=${encodeURIComponent(`${from}/${to}`)}`);
+  const rows = [];
+  for (let y = y0; y <= y1; y++) {
+    try {
+      rows.push(...((await q(`${y}-01-01T00:00:00Z`, `${y + 1}-01-01T00:00:00Z`)).data || []));
+    } catch (e) {
+      if (!String(e.message).includes('403')) throw e;
+      for (const [a, b] of [[`${y}-01-01`, `${y}-07-01`], [`${y}-07-01`, `${y + 1}-01-01`]]) {
+        try { rows.push(...((await q(`${a}T00:00:00Z`, `${b}T00:00:00Z`)).data || [])); } catch (e2) { if (!String(e2.message).includes('403')) throw e2; }
+      }
+    }
+    await sleep(150);
   }
   // tidspunkt -> stasjon -> oktas
   const byTime = new Map();
