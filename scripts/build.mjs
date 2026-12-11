@@ -119,10 +119,12 @@ const searchScript = (depth, mode = 'jul') => {
     ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
     : mode === 'ski'
     ? skiRanked.map((p) => [p.name, url(depth, `skifore/${p.slug}/`), Math.round(p.ski.vf.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
+    : mode === 'sola'
+    ? solPlaces.map((p) => [p.name, url(depth, `sola/${p.slug}/`), dayMonth(p.sol.back.dayT), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nyttar'
     ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
-  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : ' %'}';
+  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : mode === 'sola' ? '' : ' %'}';
 const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
 const PREF=['By','Tettsted','Tettbebyggelse','Bydel','Kommune','Bygdelag (bygd)','Grend','Boligfelt','Gard'];
@@ -178,7 +180,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}?v=${V.css}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : nav === 'ski' ? ' q-ski' : ''}">
+<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : nav === 'ski' ? ' q-ski' : nav === 'sola' ? ' q-sol' : ''}">
 ${banner}
 <header class="top"><div class="wrap">
 <a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a>
@@ -194,7 +196,7 @@ ${body}
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div>
 ${lang === 'nb' ? `<div class="wrap foot-legal"><span>© ${now.getFullYear()} ${esc(cfg.siteName)}</span><a href="${url(depth, 'om/')}">Om tallene</a><a href="${url(depth, 'personvern/')}">Personvern</a><a href="${url(depth, 'ansvar/')}">Ansvar</a><a href="${url(depth, 'kontakt/')}">Kontakt</a></div>` : ''}</footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski'].includes(nav) ? nav : 'jul') : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski', 'sola'].includes(nav) ? nav : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -274,6 +276,57 @@ function skiStats(p) {
 for (const p of places) p.ski = skiStats(p);
 const skiRanked = places.filter((p) => p.ski).sort((a, b) => b.ski[skiFocus].pct - a.ski[skiFocus].pct || b.ski.len - a.ski.len);
 
+// ---------- Sola tilbake: regnes ut fra solhøyden ----------
+// Sola regnes som oppe når øvre kant er over flat horisont (sentrum over -0,833° med lysbrytning).
+// Fjell kan skjule sola i dager eller uker etter datoen. Det står på sidene.
+const SUN_UP = -0.833;
+const DAY = 864e5;
+const MONTHS_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const dmLong = (t) => { const d = new Date(t); return `${d.getUTCDate()}. ${MONTHS_LONG[d.getUTCMonth()]}`; };
+const osloOffset = (t) => { const k = osloParts(new Date(t)); return Date.UTC(k.y, k.m - 1, k.d, k.h, k.min) - t; };
+const hm = (mins) => (mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} t${mins % 60 ? ` ${mins % 60} min` : ''}`);
+const sunCache = new Map();
+// Én kalenderdag (dayT = UTC-midnatt for datoen) i norsk tid: minutter med sol, første og siste minutt, høyeste solhøyde.
+function sunDay(p, dayT) {
+  const key = `${p.lat},${p.lon},${dayT}`;
+  if (sunCache.has(key)) return sunCache.get(key);
+  const start = dayT - osloOffset(dayT + DAY / 2);
+  let mins = 0, rise = null, set = null, max = -90, maxT = start;
+  for (let i = 0; i < 1440; i++) {
+    const t = start + i * 60000, e = sunElevation(new Date(t), p.lat, p.lon);
+    if (e > max) { max = e; maxT = t; }
+    if (e > SUN_UP) { mins++; if (rise === null) rise = t; set = t; }
+  }
+  const r = { dayT, mins, rise, set, max, maxT };
+  sunCache.set(key, r);
+  return r;
+}
+// Vinteren som gjelder nå: fra juli viser vi den kommende vinteren.
+const solYear = today.m >= 7 ? today.y : today.y - 1;
+const solstice = Date.UTC(solYear, 11, 21);
+const solCandidates = [];
+for (const p of [...places, ...auroraPlaces.map((a) => ({ ...a, region: a.area }))]) {
+  if (p.lat < 65.5 || solCandidates.some((o) => o.slug === p.slug || (Math.abs(o.lat - p.lat) < 0.01 && Math.abs(o.lon - p.lon) < 0.01))) continue;
+  solCandidates.push(p);
+}
+for (const p of solCandidates) {
+  const mid = sunDay(p, solstice);
+  if (mid.mins > 0) { p.sol = { dark: false, shortest: mid }; continue; }
+  let last = solstice, back = solstice;
+  while (sunDay(p, last).mins === 0) last -= DAY;
+  while (sunDay(p, back).mins === 0) back += DAY;
+  const at = (k) => sunDay(p, back + k * DAY);
+  p.sol = { dark: true, last: sunDay(p, last), back: at(0), darkDays: Math.round((back - last) / DAY) - 1, week: at(7), month: at(30), noon: mid };
+}
+const solPlaces = solCandidates.filter((p) => p.sol.dark).sort((a, b) => a.sol.back.dayT - b.sol.back.dayT || a.name.localeCompare(b.name, 'nb'));
+const solLight = solCandidates.filter((p) => !p.sol.dark).sort((a, b) => b.lat - a.lat);
+const solMain = solPlaces.filter((p) => p.lat < 75);
+// Aktuelt fra to uker før mørketida starter på fastlandet til en uke etter at sola er tilbake overalt.
+const solFrom = solMain.length ? Math.min(...solMain.map((p) => p.sol.last.dayT)) - 14 * DAY : 0;
+const solTo = solPlaces.length ? Math.max(...solPlaces.map((p) => p.sol.back.dayT)) + 7 * DAY : 0;
+const solAnchor = solPlaces.find((p) => p.name === 'Tromsø') || solMain[0];
+const solDays = (p) => Math.round((p.sol.back.dayT - todayUTC) / DAY);
+
 // ---------- Spørsmålene (årshjulet) ----------
 // Én liste styrer forsiden, menyen og kalenderen. Rekkefølgen er prioritet når flere er aktuelle samtidig.
 // months = månedene det er aktuelt (første tall = når det starter). active() overstyrer months der datoen betyr mer.
@@ -293,7 +346,10 @@ const QUESTIONS = [
   { key: 'nordlys', title: 'Blir det nordlys i kveld?', short: 'Blir det nordlys?', months: [9, 10, 11, 12, 1, 2, 3], color: 'nl', icon: 'aurora', path: 'nordlys/',
     when: () => 'I kveld', sub: () => { const b = auroraTonight()[0]; return b && b.best.score > 0 ? `Best i kveld: ${b.p.name}, ${b.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'; } },
   { key: 'nl-mnd', title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
-  { key: 'sola', title: 'Når kommer sola tilbake?', months: [1], color: 'sun', icon: 'sun', sub: 'Første soldag etter mørketida i nord' },
+  { key: 'sola', title: 'Når kommer sola tilbake?', short: 'Når kommer sola tilbake?', months: [1], color: 'sol', icon: 'sun', path: solPlaces.length ? 'sola/' : null,
+    active: () => todayUTC >= solFrom && todayUTC <= solTo,
+    when: () => { const d = solAnchor ? solDays(solAnchor) : 0; return d > 0 ? `${solAnchor.name} om ${d} dager` : 'Sola er tilbake'; },
+    sub: () => `Første dag med sol etter mørketida, for ${solPlaces.length} steder i nord` },
   { key: 'var', title: 'Når kommer våren?', months: [3], color: 'nl', icon: 'sun', sub: 'Når døgntemperaturen holder seg over null' },
   { key: 'sommerdekk', title: 'Når kan jeg bytte til sommerdekk?', months: [4], color: 'gray', icon: 'calendar', safety: true, sub: 'Siste snø og frost etter dato' },
   { key: 'sommer', title: 'Når kommer sommeren?', months: [5], color: 'sun', icon: 'sun', sub: 'Når døgntemperaturen holder seg over ti grader' },
@@ -866,6 +922,117 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   }
 }
 
+// ---------- Når kommer sola tilbake? ----------
+if (solPlaces.length) {
+  const clock = (t) => fmtTime(new Date(t)).replace(':', '.');
+  const yr = (t) => new Date(t).getUTCFullYear();
+  const deg = (x) => `${fmt1(Math.abs(x))} grader`;
+  const lightTxt = (p) => {
+    const e = p.sol.noon.max;
+    return e > -6 ? `Nei. Midt på dagen er sola bare ${deg(e)} under horisonten, så det er lyst nok til å se uten lykt en stund rundt kl. 12, ofte med blått lys og rosa himmel mot sør.`
+      : e > -12 ? `Nesten. Midt på dagen er sola ${deg(e)} under horisonten. Det blir et blått skumringslys, men ikke lyst nok til å lese ute.`
+      : `Ja, nesten. Midt på dagen er sola ${deg(e)} under horisonten, så det er mørkt store deler av døgnet.`;
+  };
+  const status = (p) => {
+    const S = p.sol, d = solDays(p);
+    if (todayUTC <= S.last.dayT) { const n = Math.round((S.last.dayT - todayUTC) / DAY); return { head: n ? `Mørketida starter om ${n + 1} dager` : 'Siste dag med sol i dag', text: `Siste dag med sol over horisonten er ${dmLong(S.last.dayT)}, med ${hm(S.last.mins)} sol. Deretter er sola borte i ${S.darkDays} dager.` }; }
+    if (d > 0) return { head: `Sola kommer tilbake om ${d} ${d === 1 ? 'dag' : 'dager'}`, text: `Det er mørketid i ${esc(p.name)}. Sola var sist over horisonten ${dmLong(S.last.dayT)}, og kommer tilbake ${dmLong(S.back.dayT)}.` };
+    if (d === 0) return { head: 'Sola er tilbake i dag', text: `Sola er over horisonten fra kl. ${clock(S.back.rise)} til ${clock(S.back.set)}.` };
+    const t = sunDay(p, todayUTC), y = sunDay(p, todayUTC - DAY);
+    return { head: `Sola er tilbake: ${hm(t.mins)} sol i dag`, text: `Sola kom tilbake ${dmLong(S.back.dayT)}. I dag er den over horisonten fra kl. ${clock(t.rise)} til ${clock(t.set)}${t.mins > y.mins ? `, ${t.mins - y.mins} minutter lenger enn i går` : ''}.` };
+  };
+  // Skydekket midt på dagen den dagen sola kommer, når prognosen rekker så langt.
+  const cloudOnReturn = (p) => {
+    if (solDays(p) < 0) return '';
+    const fc = live.places[p.slug]?.forecast || live.aurora?.[p.slug]?.forecast || [];
+    let f = null, best = 2 * 3600000;
+    for (const x of fc) { const dt = Math.abs(new Date(x.t).getTime() - p.sol.back.maxT); if (dt <= best && typeof x.cloud === 'number') { best = dt; f = x; } }
+    if (!f) return '';
+    const c = Math.round(f.cloud);
+    return ` Prognosen for ${dmLong(p.sol.back.dayT)} midt på dagen: ${c} % skydekke. ${c <= 30 ? 'Det ser bra ut.' : c <= 70 ? 'Det kan bli glimt av sola.' : 'Det ser skyet ut, så sola kan bli vanskelig å se.'}`;
+  };
+  // Kalenderen: én rute per dag, fra uka før mørketida til fire uker etter at sola er tilbake.
+  const cal = (p) => {
+    const S = p.sol;
+    let from = S.last.dayT - 6 * DAY; from -= ((new Date(from).getUTCDay() + 6) % 7) * DAY;
+    let to = S.back.dayT + 27 * DAY; to += (6 - ((new Date(to).getUTCDay() + 6) % 7)) * DAY;
+    const cells = [];
+    for (let t = from; t <= to; t += DAY) {
+      const s = sunDay(p, t), dd = new Date(t).getUTCDate();
+      const first = dd === 1 || t === from ? ` <em>${MONTHS_SHORT[new Date(t).getUTCMonth()]}</em>` : '';
+      const cls = [s.mins ? 'up' : 'dk', t === S.back.dayT ? 'ret' : '', t === todayUTC ? 'now' : ''].filter(Boolean).join(' ');
+      const lvl = s.mins ? Math.min(4, 1 + Math.floor(s.mins / 120)) : 0;
+      cells.push(`<li class="${cls}${lvl ? ` l${lvl}` : ''}" title="${dmLong(t)}: ${s.mins ? `${hm(s.mins)} sol` : 'ingen sol'}"${t === todayUTC ? ' aria-current="date"' : ''}><b>${dd}${first}</b>${s.mins ? `<span>${s.mins < 60 ? `${s.mins}m` : `${Math.floor(s.mins / 60)}t`}</span>` : ''}</li>`);
+    }
+    return `<section class="years" aria-label="Sol dag for dag">
+<h2>Dag for dag i ${esc(p.name)}</h2>
+<div class="sol-wd" aria-hidden="true"><span>man</span><span>tir</span><span>ons</span><span>tor</span><span>fre</span><span>lør</span><span>søn</span></div>
+<ul class="sol-cal">${cells.join('')}</ul>
+<div class="legend"><span><i class="sol-dk"></i>Ingen sol</span><span><i class="sol-up"></i>Sol over horisonten</span><span><i class="sol-ret"></i>Sola tilbake</span><span>Tallet under datoen er tiden med sol (m = minutter, t = timer).</span></div>
+</section>`;
+  };
+  const tableRows = solPlaces.map((p) => `<tr><td><a href="${url(1, `sola/${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num">${dayMonth(p.sol.last.dayT)}</td><td class="num"><b>${dayMonth(p.sol.back.dayT)}</b></td><td class="num">${p.sol.darkDays}</td></tr>`).join('');
+  const listTxt = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} og ${xs[xs.length - 1]}` : xs[0] || '');
+  const backYear = yr(solAnchor.sol.back.dayT);
+  const idx = `<section class="hero hero-sol"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
+<p class="kicker" style="color:var(--nightSoft)">${esc(QUESTIONS.find((q) => q.key === 'sola').when())}</p>
+<h1>Når kommer sola tilbake?</h1>
+<p class="lead">Datoen sola er over horisonten igjen etter mørketida, for ${solPlaces.length} steder i Nord-Norge og på Svalbard.</p>
+${searchBox('q')}
+</div></section>
+<section class="band"><div class="wrap">
+<h2 style="margin-top:0">Mørketida ${solYear}–${String(solYear + 1).slice(2)}</h2>
+<div class="scroll card" style="padding:6px 14px"><table>
+<thead><tr><th>Sted</th><th>Fylke</th><th class="num">Siste sol</th><th class="num">Sola tilbake</th><th class="num">Dager uten sol</th></tr></thead>
+<tbody>${tableRows}</tbody></table></div>
+${solLight.length ? `<p style="margin-top:22px">${esc(listTxt(solLight.map((p) => `${p.name} (${hm(p.sol.shortest.mins)})`)))} har ikke mørketid. Der er sola over horisonten litt hver dag, også på den korteste dagen (tiden i parentes).</p>` : ''}
+<p class="method" style="margin-top:28px">Datoene er regnet ut fra solas posisjon for hvert sted, for flat horisont som ved havet. Fjell kan skjule sola i dager eller uker etter datoen, så soldagen der du bor kan komme senere. <a href="${url(1, 'om/')}">Les mer om tallene</a></p>
+</div></section>`;
+  write('sola/index.html', page({ depth: 1, path: 'sola/', nav: 'sola', title: `Når kommer sola tilbake i ${backYear}? Datoene for ${solPlaces.length} steder i nord | ${cfg.siteName}`, desc: `Se når mørketida starter og når sola kommer tilbake i ${listTxt(solPlaces.slice(0, 4).map((p) => p.name))} og ${solPlaces.length - 4} andre steder i nord.`, body: idx }));
+
+  for (const p of solPlaces) {
+    const S = p.sol, d = solDays(p), st = status(p);
+    const passed = clamp((todayUTC - S.last.dayT) / ((S.back.dayT - S.last.dayT) || 1), 0, 1);
+    const dayNum = new Date(S.back.dayT).getUTCDate();
+    const near = solPlaces.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const backTxt = `${dmLong(S.back.dayT)} ${yr(S.back.dayT)}`;
+    const faq = [
+      [`Når kommer sola tilbake i ${p.name}?`, `Sola er over horisonten igjen ${backTxt}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}, fra kl. ${clock(S.back.rise)} til ${clock(S.back.set)}.`],
+      [`Når begynner mørketida i ${p.name}?`, `Siste dag med sol er ${dmLong(S.last.dayT)} ${yr(S.last.dayT)}. Fra dagen etter til ${dmLong(S.back.dayT - DAY)} er sola under horisonten hele døgnet.`],
+      ['Hvorfor ser jeg ikke sola på datoen?', 'Datoen gjelder flat horisont, som ved havet. Fjell mot sør kan skjule sola i dager eller uker etter. Mange steder feirer soldagen den dagen sola blir synlig over fjellene, og den kommer derfor ofte senere enn datoen her.'],
+      [`Hvor raskt blir dagene lengre i ${p.name}?`, `En uke etter at sola er tilbake, er den oppe i ${hm(S.week.mins)}. En måned etter er den oppe i ${hm(S.month.mins)}.`],
+      [`Er det mørkt hele døgnet i mørketida i ${p.name}?`, lightTxt(p)],
+    ];
+    const ap = aurAll.find((x) => x.p.slug === p.slug);
+    const nlLink = ap ? `<a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${ap.best.score > 0 ? `${labelNo(ap.best.score)}: best rundt kl. ${fmtTime(ap.best.t)}, med ${ap.best.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${ap.best.score}<small>/100</small></span></a>` : '';
+    const body = `<div class="wrap" style="max-width:920px">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'sola/')}">Sola tilbake</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
+<h1>Når kommer sola tilbake i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(dayNum, passed > 0 ? dayNum / passed : 1e9, MONTHS_SHORT[new Date(S.back.dayT).getUTCMonth()])}<div><p class="verdict">${d > 1 ? `Om ${d} dager` : d === 1 ? 'I morgen' : d === 0 ? 'I dag' : 'Sola er tilbake'}</p><p><b>${backTxt}</b> er sola over horisonten igjen i ${esc(p.name)}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<section class="status card"><div class="status-head">${ico(d > 0 ? 'moon' : 'sun')}<h2>${esc(st.head)}</h2></div><p>${st.text}${cloudOnReturn(p)}</p></section>
+<div class="facts">
+<div class="fact"><b>${S.darkDays} dager</b><span>uten sol over horisonten</span></div>
+<div class="fact"><b>${dayMonth(S.last.dayT)}</b><span>siste dag med sol</span></div>
+<div class="fact"><b>${hm(S.week.mins)}</b><span>sol en uke etter</span></div>
+<div class="fact"><b>${hm(S.month.mins)}</b><span>sol en måned etter</span></div>
+</div>
+${cal(p)}
+${nlLink ? `<h2>Mer for ${esc(p.name)}</h2>${nlLink}` : ''}
+<h2>I nærheten</h2>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `sola/${o.slug}/`)}">${ico('sun', 'c-sol')}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${dayMonth(o.sol.back.dayT)}</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<p class="small" style="margin-top:14px"><a href="${url(2, 'om/')}">Les mer om metoden</a></p>
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+</div>`;
+    write(`sola/${p.slug}/index.html`, page({
+      depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når kommer sola tilbake i ${p.name} i ${yr(S.back.dayT)}? ${dmLong(S.back.dayT)}`,
+      desc: `Sola kommer tilbake i ${p.name} ${backTxt}, etter ${S.darkDays} dager med mørketid. Se dag for dag hvor lenge sola er oppe.`,
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Sola tilbake', 'sola/'], [p.name, `sola/${p.slug}/`]])],
+    }));
+  }
+}
+
 // ---------- Alle spørsmål (årshjulet) ----------
 {
   const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
@@ -911,7 +1078,9 @@ ${ski ? `<h2>Skiføre</h2>
 <p>Vi regner det som fint fyrverkerivær når det er oppholdsvær fra kl. 23 til 01 (under ${String(nyttar.precipLimit).replace('.', ',')} mm nedbør) og under ${nyttar.windLimit} m/s vind ved midnatt. Målingene kommer fra nærmeste målestasjon innen 35 km som har målt vind og nedbør det året, fra ${nyttar.from} til ${nyttar.to}.</p>
 ` : ''}<h2>Nordlys</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>
-<h2>Kilder og lisens</h2>
+${solPlaces.length ? `<h2>Sola tilbake</h2>
+<p>Datoene for mørketid og sol er regnet ut fra solas posisjon minutt for minutt, for hvert sted. Vi regner sola som oppe når den øvre kanten er over en flat horisont, med vanlig lysbrytning i lufta. Det er det samme som soloppgang i almanakken. Fjell og åser kan skjule sola i dager eller uker etter datoen. Skydekket den dagen sola kommer, er fra MET sin prognose.</p>
+` : ''}<h2>Kilder og lisens</h2>
 <ul>
 <li>Værdata og målinger: Meteorologisk institutt, via <a href="https://api.met.no/">api.met.no</a> og <a href="https://frost.met.no/">Frost</a>. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a> og <a href="https://data.norge.no/nlod/no/2.0">NLOD 2.0</a>.</li>
 <li>Kp-prognose for nordlys: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, offentlig data fra USA.</li>

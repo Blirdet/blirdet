@@ -411,3 +411,20 @@ h2[id]{scroll-margin-top:130px}
 .sk-axis2{grid-template-columns:38px repeat(22,1fr)}
 .legend i.sk-w{background:var(--ski);box-shadow:none}.legend i.sk-p{background:var(--skiSoft);box-shadow:none}
 .q-ski .g-fg{stroke:var(--ski)}.q-ski .verdict{color:var(--ski)!important}.q-ski .meter i{background:var(--ski)}.q-ski .ring circle:last-child{stroke:var(--ski)}
+/* Sola tilbake: rosa morgenlys. Kalenderen har én rute per dag. */
+:root{--sol:#b5405c;--solSoft:#fbe3e8;--solDark:#1b2a47}
+.c-sol{color:var(--sol)}.t-sol svg,.t-sol .qw{color:var(--sol)}
+.q-sol .g-fg{stroke:var(--sol)}.q-sol .verdict{color:var(--sol)!important}
+.q-sol .g-num small{font-size:.42em}
+.sol-wd,.sol-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:560px}
+.sol-wd{font-size:12px;color:var(--soft);margin-bottom:4px}.sol-wd span{padding-left:6px}
+.sol-cal{list-style:none;margin:0;padding:0}
+.sol-cal li{aspect-ratio:1/.9;border-radius:6px;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;line-height:1.1;background:var(--bare)}
+.sol-cal b{font-weight:600;font-size:13px}.sol-cal em{font-style:normal;font-weight:500;font-size:11px}
+.sol-cal span{font-weight:600;align-self:flex-end}
+.sol-cal li.dk{background:var(--solDark);color:#c9d6ec}
+.sol-cal li.up.l1{background:var(--solSoft);color:#7a1f36}.sol-cal li.up.l2{background:#f6c3cf;color:#6b1a2f}
+.sol-cal li.up.l3{background:#ee9fb2;color:#4d1022}.sol-cal li.up.l4{background:#e47d96;color:#3a0a18}
+.sol-cal li.ret{outline:3px solid var(--sol);outline-offset:-3px}
+.sol-cal li.now{outline:3px solid var(--brand);outline-offset:-3px}
+.legend i.sol-dk{background:var(--solDark);box-shadow:none}.legend i.sol-up{background:#f6c3cf;box-shadow:none}.legend i.sol-ret{background:none;box-shadow:inset 0 0 0 2px var(--sol)}
