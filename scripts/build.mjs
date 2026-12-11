@@ -525,7 +525,11 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
   const fp = Math.round(H.pct(feat));
   const [fOk, fN] = H.count(feat);
   const cellsHtml = (str) => `<div class="mini big" aria-hidden="true">${[...str].map((k) => (k === 'x' ? '<i class="na"></i>' : k === 'w' ? `<i class="w">${ico(H.icon)}</i>` : '<i></i>')).join('')}</div>`;
-  const top = H.list.slice(0, 8), bottom = H.list.slice(-8).reverse();
+  const top = H.list.slice(0, 5), bottom = H.list.slice(-5).reverse();
+  // De andre aktuelle spørsmålene, som en kort linje under søket.
+  const LBL = { jul: 'Hvit jul', nyttar: 'Nyttårsaften', ski: 'Skiføre', nordlys: 'Nordlys i kveld', sola: 'Lysere' };
+  const lbl = (q) => LBL[q.key] || cap(q.short.replace(/^(Blir det|Når kommer|Når blir det)\s*/i, '').replace(/\?$/, ''));
+  const also = activeQs().filter((q) => q.key !== heroQ.key && q.path);
   const rankList = (list, low) => `<ol class="rank${low ? ' low' : ''}">${list.map((p) => `<li><a href="${url(0, H.path(p))}">${esc(p.name)}</a><span class="meter"><i style="width:${H.pct(p).toFixed(0)}%"></i></span><span class="num">${pctFmt(H.pct(p))}</span></li>`).join('')}</ol>`;
   const D = Object.fromEntries(H.list.map((p) => { const [ok, n] = H.count(p); return [p.slug, [p.name, ok, n, Math.round(H.pct(p)), verdict(Math.round(H.pct(p))), H.cells(p)]]; }));
   const body = `
@@ -536,6 +540,7 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
 <p class="lead">${esc(H.lead)}</p>
 ${searchBox('q')}
 <p class="quick" data-mine><button type="button" class="loc2" data-locate>${ico('locate')}<span>Bruk min posisjon</span></button><span class="ql">${popular.map((p) => `<a href="${url(0, H.path(p))}">${esc(p.name)} <b>${Math.round(H.pct(p))} %</b></a>`).join('')}</span></p>
+${also.length ? `<p class="also"><span>Også nå:</span> ${also.map((q) => `<a href="${url(0, q.path)}">${esc(lbl(q))}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : ''}
 </div>
 <a class="feat2" href="${url(0, H.path(feat))}">
 <div class="f-head"><span class="f-ex">Eksempel</span><strong>${esc(feat.name)}</strong><span class="f-verdict">${verdict(fp)}</span></div>
