@@ -1,6 +1,7 @@
 // Lager EKSEMPELDATA slik at sidene kan bygges og vises før ekte data er hentet.
 // Tallene er oppdiktet og skal aldri publiseres som ekte. Byggeskriptet merker sidene tydelig når de brukes.
 import { readJson, writeJson, slug } from './lib.mjs';
+import { deriveYear, DEF } from './klima-lib.mjs';
 
 const cfg = readJson('config.json');
 const places = readJson('data/places.json');
@@ -92,6 +93,35 @@ for (const p of [...aurora, ...places.filter((x) => x.lat >= 62.5 && !aurora.som
   nlm.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 10, km: 4 }], months };
 }
 writeJson('data/sample/nordlys-mnd.json', nlm);
+// Klimadata (eksempel): oppdiktede døgnverdier, regnet om med samme utregning som de ekte dataene.
+const klimaS = { generated: now.toISOString(), sample: true, from: cfg.historyFromYear, to: cfg.historyToYear, def: DEF, places: {} };
+for (const p of places) {
+  const coastal = p.lon < 7.5 || ['Stavanger', 'Sandnes', 'Haugesund', 'Kristiansand', 'Arendal', 'Larvik', 'Bodø', 'Ålesund', 'Kristiansund', 'Tromsø'].includes(p.name);
+  const mountain = ['Geilo', 'Hemsedal', 'Røros', 'Oppdal', 'Trysil', 'Rjukan', 'Lillehammer', 'Karasjok'].includes(p.name);
+  const mean = 7.5 - (p.lat - 58) * 0.55 - (mountain ? 3 : 0) + (coastal ? 0.8 : 0);
+  const amp = coastal ? 7 : 10.5;
+  const wet = coastal ? 0.55 : 0.4;
+  const years = [];
+  for (let y = cfg.historyFromYear; y <= cfg.historyToYear; y++) {
+    const s = { tg: [], tn: [], tx: [], rr: [], sd: [] };
+    let a = 0, snow = 0;
+    const shift = (rnd() - 0.5) * 3;
+    for (let i = 0; i < 365; i++) {
+      a = a * 0.8 + (rnd() - 0.5) * 4;
+      const tg = mean + shift - amp * Math.cos((2 * Math.PI * (i - 18)) / 365) + a;
+      const rr = rnd() < wet ? Math.round(rnd() * rnd() * 18 * 10) / 10 : 0;
+      if (tg < 0.5) snow += rr; else snow = Math.max(0, snow - tg * 1.5);
+      s.tg.push(Math.round(tg * 10) / 10);
+      s.tn.push(Math.round((tg - 3 - rnd() * 3) * 10) / 10);
+      s.tx.push(Math.round((tg + 3 + rnd() * 4 + (i > 120 && i < 240 ? 2 : 0)) * 10) / 10);
+      s.rr.push(rr);
+      s.sd.push(Math.round(snow));
+    }
+    years.push(deriveYear(y, s));
+  }
+  klimaS.places[slug(p.name)] = { stations: { tg: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 50, km: 3 }] }, years };
+}
+writeJson('data/sample/klima.json', klimaS);
 writeJson('data/sample/history.json', history);
 writeJson('data/sample/live.json', live);
 console.log('Lagret eksempeldata i data/sample/');

@@ -6,6 +6,7 @@ import { rmSync, mkdirSync, writeFileSync, copyFileSync, readdirSync, readFileSy
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { ROOT, readJson, exists, slug, esc, distKm, sunElevation, osloParts, fmtTime, fmtDateNo, fmtDateTimeNo, fmtDayNo, fmtDateEn, fmtHourEn } from './lib.mjs';
+import { setupKlima } from './klima-pages.mjs';
 
 const args = process.argv.slice(2);
 const PREVIEW = args.includes('--preview');
@@ -25,6 +26,7 @@ SAMPLE = SAMPLE || history.sample || live.sample;
 // Nyttårsaften: ekte data publiseres, eksempeldata brukes bare i forhåndsvisning.
 const ski = SAMPLE ? (exists('data/sample/ski.json') ? readJson('data/sample/ski.json') : null) : (exists('data/ski.json') ? readJson('data/ski.json') : null);
 const nyttar = SAMPLE ? (exists('data/sample/nyttar.json') ? readJson('data/sample/nyttar.json') : null) : (exists('data/nyttar.json') ? readJson('data/nyttar.json') : null);
+const klima = SAMPLE ? (exists('data/sample/klima.json') ? readJson('data/sample/klima.json') : null) : (exists('data/klima.json') ? readJson('data/klima.json') : null);
 const nlMnd = SAMPLE ? (exists('data/sample/nordlys-mnd.json') ? readJson('data/sample/nordlys-mnd.json') : null) : (exists('data/nordlys-mnd.json') ? readJson('data/nordlys-mnd.json') : null);
 
 const DIST = join(ROOT, 'dist');
@@ -116,7 +118,8 @@ const searchBox = (id, light = false, compact = false) => `<form class="search${
 </form>`;
 // Søket: først våre steder, deretter Kartverkets stedsnavn for å finne nærmeste sted vi har.
 const searchScript = (depth, mode = 'jul') => {
-  const data = mode === 'nordlys'
+  const data = KL.search[mode] ? KL.search[mode](depth)
+    : mode === 'nordlys'
     ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
     : mode === 'ski'
     ? skiRanked.map((p) => [p.name, url(depth, `skifore/${p.slug}/`), Math.round(p.ski.vf.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
@@ -127,7 +130,7 @@ const searchScript = (depth, mode = 'jul') => {
     : mode === 'nyttar'
     ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
-  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : mode === 'sola' || mode === 'nl-mnd' ? '' : ' %'}';
+  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${KL.unit[mode] !== undefined ? KL.unit[mode] : mode === 'nordlys' ? '/100' : mode === 'sola' || mode === 'nl-mnd' ? '' : ' %'}';
 const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
 const PREF=['By','Tettsted','Tettbebyggelse','Bydel','Kommune','Bygdelag (bygd)','Grend','Boligfelt','Gard'];
@@ -183,7 +186,7 @@ function page({ depth, path, title, desc, body, lang = 'nb', night = false, json
 <link rel="stylesheet" href="${url(depth, 'assets/style.css')}?v=${V.css}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : nav === 'ski' ? ' q-ski' : nav === 'sola' ? ' q-sol' : ''}">
+<body class="${night ? 'night' : ''}${nav === 'nyttar' ? ' q-ny' : nav === 'ski' ? ' q-ski' : nav === 'sola' ? ' q-sol' : KL.q[nav] ? ` q-k q-${QUESTIONS.find((q) => q.key === nav)?.color}` : ''}">
 ${banner}
 <header class="top"><div class="wrap">
 <a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a>
@@ -199,7 +202,7 @@ ${body}
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div>
 ${lang === 'nb' ? `<div class="wrap foot-legal"><span>© ${now.getFullYear()} ${esc(cfg.siteName)}</span><a href="${url(depth, 'om/')}">Om tallene</a><a href="${url(depth, 'personvern/')}">Personvern</a><a href="${url(depth, 'ansvar/')}">Ansvar</a><a href="${url(depth, 'kontakt/')}">Kontakt</a></div>` : ''}</footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski', 'sola', 'nl-mnd'].includes(nav) ? nav : 'jul') : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski', 'sola', 'nl-mnd'].includes(nav) || KL.search[nav] ? nav : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -386,20 +389,23 @@ const QUESTIONS = [
     active: () => todayUTC >= solFrom && todayUTC <= solTo,
     when: () => { const d = solAnchor ? solDays(solAnchor) : 0; return d > 0 ? `${solAnchor.name} om ${d} dager` : 'Sola er tilbake'; },
     sub: () => `Første dag med sol etter mørketida, for ${solPlaces.length} steder i nord` },
-  { key: 'var', title: 'Når kommer våren?', months: [3], color: 'nl', icon: 'sun', sub: 'Når døgntemperaturen holder seg over null' },
-  { key: 'sommerdekk', title: 'Når kan jeg bytte til sommerdekk?', months: [4], color: 'gray', icon: 'calendar', safety: true, sub: 'Siste snø og frost etter dato' },
-  { key: 'sommer', title: 'Når kommer sommeren?', months: [5], color: 'sun', icon: 'sun', sub: 'Når døgntemperaturen holder seg over ti grader' },
-  { key: '17mai', title: 'Blir det fint vær 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 12 grader, år for år' },
-  { key: 'plante', title: 'Når kan jeg plante ute?', months: [5], color: 'nl', icon: 'calendar', safety: true, sub: 'Siste frostnatt om våren' },
-  { key: 'midnattssol', title: 'Når er det midnattssol?', months: [6], color: 'sun', icon: 'sun', sub: 'Når sola ikke går ned i nord' },
-  { key: 'sankthans', title: 'Blir det fint vær på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt kvelden 23. juni' },
-  { key: 'bad', title: 'Blir det badevær?', months: [6, 7], color: 'sun', icon: 'sun', sub: 'Dager over 25 grader, og når de kommer' },
-  { key: 'ferie', title: 'Hvor blir det best vær i fellesferien?', months: [7], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 20 grader i uke 28–30' },
-  { key: 'frost', title: 'Blir det nattefrost?', months: [8], color: 'jul', icon: 'calendar', safety: true, sub: 'Første frostnatt om høsten' },
-  { key: 'snoen', title: 'Når kommer snøen?', months: [10], color: 'jul', icon: 'snow', sub: 'Første snødag om høsten' },
-  { key: 'vinterdekk', title: 'Når bør jeg bytte til vinterdekk?', months: [10], color: 'gray', icon: 'calendar', safety: true, sub: 'Første snø og frost etter dato' },
-  { key: 'hostferie', title: 'Blir det fint i høstferien?', months: [10], color: 'sun', icon: 'sun', sub: 'Tørre dager i uke 40 og 41' },
+  { key: 'var', title: 'Når kommer våren?', short: 'Når kommer våren?', months: [3], color: 'var', icon: 'sun', sub: 'Når døgntemperaturen holder seg over null' },
+  { key: 'sommerdekk', title: 'Når kan jeg bytte til sommerdekk?', short: 'Sommerdekk', months: [4], color: 'gray', icon: 'calendar', safety: true, sub: 'Siste snø og frost etter dato' },
+  { key: 'sommer', title: 'Når kommer sommeren?', short: 'Når kommer sommeren?', months: [5], color: 'sun', icon: 'sun', sub: 'Når døgntemperaturen holder seg over ti grader' },
+  { key: '17mai', title: 'Blir det fint vær 17. mai?', short: 'Fint vær 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 12 grader, år for år' },
+  { key: 'plante', title: 'Når kan jeg plante ute?', short: 'Plante ute', months: [5], color: 'var', icon: 'calendar', safety: true, sub: 'Siste frostnatt om våren' },
+  { key: 'midnattssol', title: 'Når er det midnattssol?', short: 'Midnattssol', months: [6], color: 'sun', icon: 'sun', sub: 'Når sola ikke går ned i nord' },
+  { key: 'sankthans', title: 'Blir det fint vær på sankthans?', short: 'Fint på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt kvelden 23. juni' },
+  { key: 'bad', title: 'Blir det badevær?', short: 'Blir det badevær?', months: [6, 7], color: 'sun', icon: 'sun', sub: 'Dager over 25 grader, og når de kommer' },
+  { key: 'ferie', title: 'Hvor blir det best vær i fellesferien?', short: 'Fellesferien', months: [7], color: 'sun', icon: 'sun', sub: 'Oppholdsvær og over 20 grader i uke 28–30' },
+  { key: 'frost', title: 'Blir det nattefrost?', short: 'Nattefrost', months: [8], color: 'jul', icon: 'calendar', safety: true, sub: 'Første frostnatt om høsten' },
+  { key: 'snoen', title: 'Når kommer snøen?', short: 'Når kommer snøen?', months: [10], color: 'jul', icon: 'snow', sub: 'Første snødag om høsten' },
+  { key: 'vinterdekk', title: 'Når bør jeg bytte til vinterdekk?', short: 'Vinterdekk', months: [10], color: 'gray', icon: 'calendar', safety: true, sub: 'Første snø og frost etter dato' },
+  { key: 'hostferie', title: 'Blir det fint i høstferien?', short: 'Høstferien', months: [10], color: 'sun', icon: 'sun', sub: 'Tørre dager i uke 40 og 41' },
 ];
+// Klimaspørsmålene (klima-pages.mjs) fyller inn sti, tekst og når de er aktuelle.
+const KL = setupKlima({ SAMPLE, klima, places, today, todayUTC, live, esc, url, ico, gauge, ring, shareBtn, searchBox, verdict, pctFmt, fmt1, r0, distKm, crumbsLd, page, write, cfg, SAFETY_NOTE, MONTHS_LONG, MONTHS_SHORT, osloParts, sunDay, sunElevation, solCandidates, DAY, hm, fmtTime, easterUTC });
+for (const q of QUESTIONS) if (KL.q[q.key]) Object.assign(q, KL.q[q.key]);
 const activeQs = () => QUESTIONS.filter((q) => q.path && (q.active ? q.active() : q.months.includes(today.m)));
 
 const kind = (d) => (d.snow >= d.precip * 0.7 ? 'snø' : d.snow <= d.precip * 0.3 ? 'regn' : 'sludd og regn');
@@ -498,6 +504,7 @@ const miniGrid = (st) => `<div class="mini" aria-hidden="true">${allYears(st).ma
       top: `Best sjanse for skiføre i ${fLabel}`, bottom: `Minst sjanse for skiføre i ${fLabel}`, all: 'skifore/',
       method: `Tallene kommer fra Meteorologisk institutt: snødybden ved nærmeste målestasjon hver dag fra desember til april siden ${ski?.from}. Skiføre betyr minst ${ski?.minCm} cm snø.`,
       title: `Blir det skiføre i ${fLabel} ${skiSeason}? Se sjansen der du bor`, desc: `Se hvor ofte det har vært skiføre i ${fLabel} der du bor, uke for uke gjennom vinteren.` }),
+    ...KL.hero,
   };
   const heroQ = activeQs().find((q) => HERO[q.key] && (q.key !== 'ski' || skiRanked.length) && (q.key !== 'nyttar' || nyRanked.length)) || QUESTIONS[0];
   const H = HERO[heroQ.key]();
@@ -1147,6 +1154,9 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   }
 }
 
+// ---------- Klimaspørsmålene (vår, dekk, sommer, 17. mai, plante, midnattssol, sankthans, bad, ferier, frost, snø) ----------
+KL.render();
+
 // ---------- Alle spørsmål (årshjulet) ----------
 {
   const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
@@ -1194,7 +1204,8 @@ ${ski ? `<h2>Skiføre</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>
 ${solPlaces.length ? `<h2>Sola tilbake</h2>
 <p>Datoene for mørketid og sol er regnet ut fra solas posisjon minutt for minutt, for hvert sted. Vi regner sola som oppe når den øvre kanten er over en flat horisont, med vanlig lysbrytning i lufta. Det er det samme som soloppgang i almanakken. Fjell og åser kan skjule sola i dager eller uker etter datoen. Skydekket den dagen sola kommer, er fra MET sin prognose.</p>
-` : ''}<h2>Kilder og lisens</h2>
+` : ''}${KL.om()}
+<h2>Kilder og lisens</h2>
 <ul>
 <li>Værdata og målinger: Meteorologisk institutt, via <a href="https://api.met.no/">api.met.no</a> og <a href="https://frost.met.no/">Frost</a>. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a> og <a href="https://data.norge.no/nlod/no/2.0">NLOD 2.0</a>.</li>
 <li>Kp-prognose for nordlys: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, offentlig data fra USA.</li>

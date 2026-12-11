@@ -434,3 +434,18 @@ h2[id]{scroll-margin-top:130px}
 .nl-table thead th{font-size:14px;color:var(--soft);font-weight:600;border-top:0}
 .nl-table tr.best th,.nl-table tr.best b{color:var(--brandInk)}
 .nl-table tbody th{font-size:inherit;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0}
+
+/* Klimaspørsmålene (årshjulet): vår grønn (--var), sommer oransje (--sun), frost og snø blå (--julInk), dekk grå */
+:root{--var:#2f7d32;--varSoft:#dcefd9;--sunK:#a85f00;--sunSoft:#fdf0dc;--grayK:#4a5b78;--graySoft:#e6ebf2}
+.c-var{color:var(--var)}.t-var svg,.t-var .qw{color:var(--var)}
+.q-k .g-fg{stroke:var(--brand)}.q-k .meter i{background:var(--brand)}.q-k .ring circle:last-child{stroke:var(--brand)}
+.q-var .g-fg{stroke:var(--var)}.q-var .verdict{color:var(--var)!important}.q-var .meter i,.q-var .kb-bars i{background:var(--var)}.q-var .ring circle:last-child{stroke:var(--var)}.q-var .tile.w{background:var(--varSoft);color:#1f5a22}.q-var .legend i.w{background:var(--varSoft);box-shadow:inset 0 0 0 1px var(--var)}
+.q-sun .g-fg{stroke:#e8941a}.q-sun .verdict{color:var(--sunK)!important}.q-sun .meter i,.q-sun .kb-bars i{background:#e8941a}.q-sun .ring circle:last-child{stroke:#e8941a}.q-sun .tile.w{background:var(--sunSoft);color:#8a5200}.q-sun .legend i.w{background:var(--sunSoft);box-shadow:inset 0 0 0 1px #e8941a}
+.q-gray .g-fg{stroke:var(--grayK)}.q-gray .verdict{color:var(--grayK)!important}.q-gray .meter i,.q-gray .kb-bars i{background:var(--grayK)}.q-gray .tile.w{background:var(--graySoft);color:var(--ink)}.q-gray .legend i.w{background:var(--graySoft);box-shadow:inset 0 0 0 1px var(--grayK)}
+.q-jul .g-fg{stroke:var(--julInk)}.q-jul .verdict{color:var(--julInk)!important}.q-jul .meter i,.q-jul .kb-bars i{background:var(--julInk)}
+.kb-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;height:120px;align-items:end;border-bottom:1px solid var(--line)}
+.kb-bars span{height:100%;display:flex;align-items:flex-end}.kb-bars i{display:block;width:100%;background:var(--brand);border-radius:2px 2px 0 0}
+.kb-axis{display:grid;gap:3px;font-size:12px;color:var(--soft);margin-top:6px;white-space:nowrap}
+.tiles.kt .tile{font-size:11.5px;padding:8px 2px}
+.rank.kr li{grid-template-columns:minmax(0,1fr) auto}
+.safety{font-size:14.5px;color:var(--ink);border-left:3px solid var(--warmInk);padding:8px 0 8px 14px;margin:4px 0 18px;max-width:68ch}
