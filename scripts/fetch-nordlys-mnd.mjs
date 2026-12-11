@@ -20,13 +20,15 @@ const HOURS = [21, 22, 23, 0]; // norsk tid
 
 async function archive(p, from, to) {
   const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${from}&end_date=${to}&hourly=cloud_cover&models=era5&timezone=Europe%2FOslo`;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(url);
+  let last;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let res;
+    try { res = await fetch(url, { signal: AbortSignal.timeout(90000) }); } catch (e) { last = e; await sleep(15000 * (attempt + 1)); continue; } // nettfeil: prøv igjen
     if (res.ok) return res.json();
-    if (res.status === 429 || res.status >= 500) { await sleep(15000 * (attempt + 1)); continue; }
+    if (res.status === 429 || res.status >= 500) { last = new Error(`Open-Meteo ${res.status}`); await sleep(15000 * (attempt + 1)); continue; }
     throw new Error(`Open-Meteo ${res.status}: ${await res.text()}`);
   }
-  throw new Error('Open-Meteo svarte ikke etter fire forsøk: ' + url);
+  throw new Error(`Open-Meteo svarte ikke etter seks forsøk (${last?.cause?.code || last?.message}): ${url}`);
 }
 
 const out = { generated: now.toISOString(), sample: false, source: 'era5', from: FROM, to: TO, clearMax: CLEAR_MAX, hours: HOURS, places: {} };
