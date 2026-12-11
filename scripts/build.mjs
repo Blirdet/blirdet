@@ -186,7 +186,7 @@ ${body}
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
 <nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}${lang === 'nb' ? `<a href="${url(depth, 'sporsmal/')}">Alle spørsmål</a>` : ''}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
-<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
+<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p>${lang === 'nb' ? `<p>Tallene er historikk og prognoser, ikke garantier. <a href="${url(depth, 'om/')}#ansvar">Les mer</a></p>` : ''}<p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div></footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
@@ -696,6 +696,9 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 // Én liste styrer kalenderen. Nytt spørsmål: legg det inn her med path når sidene finnes.
 // months = månedene det er aktuelt (første tall = når det starter). Uten path vises det som «Kommer»,
 // men bare når cfg.showPlanned er true eller i forhåndsvisning.
+// safety: true = spørsmål der folk kan ta avgjørelser som gjelder sikkerhet (dekk, frost, fjell).
+//   Sidene for disse MÅ vise SAFETY_NOTE rett under svaret.
+const SAFETY_NOTE = 'Tallene viser historikk og prognose, ikke en garanti. Følg alltid reglene fra Statens vegvesen og farevarsler på Varsom.';
 const QUESTIONS = [
   { title: 'Blir det hvit jul?', months: [11, 12], color: 'jul', icon: 'snow', path: 'hvit-jul/', sub: 'Sjansen for snø på julaften der du bor' },
   { title: 'Blir det fint vær på nyttårsaften?', months: [12], color: 'ny', icon: 'firework', path: nyttar && nyRanked.length ? 'nyttarsaften/' : null, sub: 'Tørt og lite vind ved midnatt' },
@@ -703,13 +706,13 @@ const QUESTIONS = [
   { title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
   { title: 'Blir det skiføre i vinterferien?', months: [2], color: 'jul', icon: 'snow', sub: 'Snødybde i uke 8 og 9' },
   { title: 'Blir det sol og skiføre i påsken?', months: [3], color: 'sun', icon: 'sun', sub: 'Snø og sol i påskeuka' },
-  { title: 'Når kan jeg bytte til sommerdekk?', months: [4], color: 'gray', icon: 'calendar', sub: 'Siste snø og frost etter dato' },
+  { title: 'Når kan jeg bytte til sommerdekk?', safety: true, months: [4], color: 'gray', icon: 'calendar', sub: 'Siste snø og frost etter dato' },
   { title: 'Blir det sol 17. mai?', months: [5], color: 'sun', icon: 'sun', sub: 'Vær på nasjonaldagen år for år' },
-  { title: 'Når kan jeg plante ute?', months: [5], color: 'nl', icon: 'calendar', sub: 'Siste frostnatt om våren' },
+  { title: 'Når kan jeg plante ute?', safety: true, months: [5], color: 'nl', icon: 'calendar', sub: 'Siste frostnatt om våren' },
   { title: 'Blir det fint vær på sankthans?', months: [6], color: 'sun', icon: 'sun', sub: 'Tørt og lunt 23. juni' },
   { title: 'Hvor blir det best vær i fellesferien?', months: [7], color: 'sun', icon: 'sun', sub: 'Sol og varme i uke 28–30' },
-  { title: 'Blir det nattefrost?', months: [8], color: 'jul', icon: 'calendar', sub: 'Første frostnatt om høsten' },
-  { title: 'Når bør jeg bytte til vinterdekk?', months: [10], color: 'gray', icon: 'calendar', sub: 'Første snø og frost etter dato' },
+  { title: 'Blir det nattefrost?', safety: true, months: [8], color: 'jul', icon: 'calendar', sub: 'Første frostnatt om høsten' },
+  { title: 'Når bør jeg bytte til vinterdekk?', safety: true, months: [10], color: 'gray', icon: 'calendar', sub: 'Første snø og frost etter dato' },
   { title: 'Blir det fint i høstferien?', months: [10], color: 'sun', icon: 'sun', sub: 'Vær i uke 40 og 41' },
   { title: 'Blir det skiføre til sesongstart?', months: [11], color: 'jul', icon: 'snow', sub: 'Snødybde i november og desember' },
 ];
@@ -742,7 +745,7 @@ ${showPlanned ? '' : '<p class="method" style="margin-top:28px">Flere spørsmål
 }
 
 // ---------- Om ----------
-write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om tallene og metoden | ${cfg.siteName}`, desc: 'Slik regner vi ut sjansen for hvit jul og nordlysvarselet, og hvor dataene kommer fra.', body: `<div class="wrap" style="padding-top:28px">
+write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om tallene og metoden | ${cfg.siteName}`, desc: 'Slik regner vi ut tallene, hvor dataene kommer fra, personvern og ansvar.', body: `<div class="wrap" style="padding-top:28px">
 <h1>Om tallene</h1>
 <p>${esc(cfg.siteName)} svarer på værspørsmål som hvit jul, nordlys og fyrverkerivær, ut fra historiske målinger og prognoser. Værdataene er åpne data fra Meteorologisk institutt.</p>
 <h2>Hvit jul</h2>
@@ -769,6 +772,12 @@ ${nyttar ? `<h2>Nyttårsaften</h2>
 <li>Søker du på et sted vi ikke har, sendes søkeordet til Kartverket for å finne nærmeste sted.</li>
 <li>Siden ligger på GitHub Pages, som kan føre tekniske logger, for eksempel IP-adresse, av sikkerhetshensyn.</li>
 </ul>
+<h2 id="ansvar">Ansvar</h2>
+<p>Tallene viser hvor ofte noe har skjedd før, og hva prognosen sier nå. De er ikke en garanti for hva som skjer. Målingene kommer fra én stasjon per sted og kan avvike fra været der du er.</p>
+<p>Bruk ikke ${esc(cfg.siteName)} alene når sikkerheten står på spill, for eksempel på fjelltur, på glatte veier eller ved dekkskift. Sjekk da <a href="https://www.yr.no/">Yr</a>, farevarsler på <a href="https://www.varsom.no/">Varsom</a> og reglene fra <a href="https://www.vegvesen.no/">Statens vegvesen</a>.</p>
+<p>Vi gjør vårt beste for at tallene er riktige, men kan ikke garantere at de er uten feil. Siden er gratis og har ingen annonser eller betalte lenker.</p>
+<h2>Kontakt</h2>
+<p>Finner du en feil, eller har du spørsmål? Skriv til <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a>.</p>
 <h2>Kontakt</h2>
 <p>${esc(cfg.contactEmail)}</p>
 </div>` }));
