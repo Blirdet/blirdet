@@ -551,12 +551,7 @@ q('.g-fg').setAttribute('stroke-dasharray',(d[3]/100*c).toFixed(1)+' '+c);const 
 const pp=q('.f-mid p'),bb=document.createElement('b');bb.textContent=d[1]+' av '+d[2];pp.textContent='';pp.append(bb,PH);
 const fl=q('.mini i.w')||q('.f-cap i.w'),svg=fl?fl.innerHTML:'';q('.mini').innerHTML=[...d[5]].map(k=>k==='x'?'<i class="na"></i>':k==='w'?'<i class="w">'+svg+'</i>':'<i></i>').join('');q('.f-go').textContent='Se '+d[0]+' →'}}</script>
 </div></section>
-<section class="band"><div class="wrap">
-<h2 style="margin-top:0">Aktuelt nå</h2>
-<ul class="qlist">${activeQs().map((q) => `<li class="t-${q.color}"><a href="${url(0, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub())}</span></span><span class="qw">${esc((q.whenShort || q.when)())}</span><span class="arr">›</span></a></li>`).join('')}</ul>
-<p style="margin:14px 0 0"><a class="more" href="${url(0, 'sporsmal/')}">Alle spørsmål gjennom året →</a></p>
-</div></section>
-<section class="band" style="padding-top:0"><div class="wrap grid2">
+<section class="band"><div class="wrap grid2">
 <div class="flat"><h2>${esc(H.top)}</h2>${rankList(top)}</div>
 <div class="flat"><h2>${esc(H.bottom)}</h2>${rankList(bottom, true)}</div>
 </div>
@@ -569,6 +564,11 @@ ${heroQ.key === 'jul' ? `<section class="band" style="padding-top:0"><div class=
 <section class="band" style="padding-top:0"><div class="wrap">
 <p class="method">${H.method} <a href="${url(0, 'om/')}">Les mer om tallene</a></p>
 <p class="small">Mangler stedet ditt? Søk likevel, så viser vi nærmeste sted vi har.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<h2 style="margin-top:0">Aktuelt nå</h2>
+<ul class="qlist">${activeQs().map((q) => `<li class="t-${q.color}"><a href="${url(0, q.path)}">${ico(q.icon)}<span class="qm"><strong>${esc(q.title)}</strong><span>${esc(q.sub())}</span></span><span class="qw">${esc((q.whenShort || q.when)())}</span><span class="arr">›</span></a></li>`).join('')}</ul>
+<p style="margin:14px 0 0"><a class="more" href="${url(0, 'sporsmal/')}">Alle spørsmål gjennom året →</a></p>
 </div></section>`;
   write('index.html', page({
     depth: 0, path: '', nav: heroQ.key, title: H.title, desc: H.desc, body,
