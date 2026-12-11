@@ -7,7 +7,7 @@ import { DEF, doy, doyDate } from './klima-lib.mjs';
 
 // Spørsmålene som er publisert. Et spørsmål legges til her når det er sjekket mot ekte data.
 // De andre står som «Kommer» i årshjulet (bare synlig med showPlanned eller i forhåndsvisning).
-const READY = new Set(['midnattssol', 'snoen', 'hostferie']);
+const READY = new Set(['midnattssol', 'snoen', 'hostferie', 'var', 'sommerdekk', 'sommer', '17mai', 'plante', 'sankthans', 'bad', 'ferie', 'frost', 'vinterdekk']);
 
 export function setupKlima(H) {
   const { klima, places, today, todayUTC, live, esc, url, ico, gauge, ring, shareBtn, searchBox, verdict, pctFmt, fmt1, r0, distKm, crumbsLd, page, write, cfg, SAFETY_NOTE, MONTHS_LONG, MONTHS_SHORT, osloParts, sunDay, sunElevation, solCandidates, DAY, hm, fmtTime, easterUTC } = H;
