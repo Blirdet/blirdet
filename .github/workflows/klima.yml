@@ -1,0 +1,49 @@
+# Felles klimadata for årshjulet (vår, sommer, frost, snø, 17. mai, sankthans, badevær og feriene).
+# Henter 30 år med daglige målinger for alle steder og lagrer data/klima.json i repoet.
+# Kjør manuelt én gang nå, og deretter går den av seg selv 2. januar hvert år.
+name: Hent klimadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      steder:
+        description: 'Antall steder (tomt = alle). Bruk 2 for en rask test.'
+        required: false
+        default: ''
+  schedule:
+    - cron: '41 5 2 1 *'   # 2. januar, så siste år kommer med
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  klima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hent klimadata fra Frost
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+        run: node scripts/fetch-klima.mjs ${{ inputs.steder }}
+      - name: Lagre i repoet
+        if: ${{ inputs.steder == '' }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/klima.json
+          git commit -m "Oppdater klimadata" || echo "Ingen endringer"
+          git pull --rebase
+          git push
+      - name: Vis utdrag (test)
+        if: ${{ inputs.steder != '' }}
+        run: head -c 3000 data/klima.json
+      - name: Bygg siden på nytt
+        if: ${{ inputs.steder == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oppdater.yml
