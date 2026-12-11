@@ -126,7 +126,7 @@ const searchScript = (depth, mode = 'jul') => {
     : mode === 'nl-mnd'
     ? nlPlaces.map((p) => { const o = nlNearest(p); return o && [p.name, url(depth, `nordlys-maned/${o.slug}/`), o === p ? cap(MONTH_NAMES[p.nlm.best.m - 1]) : `${cap(MONTH_NAMES[o.nlm.best.m - 1])} i ${o.name}`, +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]; }).filter(Boolean)
     : mode === 'sola'
-    ? solPlaces.map((p) => [p.name, url(depth, `sola/${p.slug}/`), dayMonth(p.sol.back.dayT), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
+    ? solAll.map((p) => [p.name, url(depth, `sola/${p.slug}/`), solVal(p), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nyttar'
     ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
@@ -311,13 +311,18 @@ function sunDay(p, dayT) {
 const solYear = today.m >= 7 ? today.y : today.y - 1;
 const solstice = Date.UTC(solYear, 11, 21);
 const solCandidates = [];
-for (const p of [...places, ...auroraPlaces.map((a) => ({ ...a, region: a.area }))]) {
-  if (p.lat < 65.5 || solCandidates.some((o) => o.slug === p.slug || (Math.abs(o.lat - p.lat) < 0.01 && Math.abs(o.lon - p.lon) < 0.01))) continue;
+for (const p of [...places, ...auroraPlaces.map((a) => ({ ...a, region: a.area, extra: true }))]) {
+  if ((p.extra && p.lat < 65.5) || solCandidates.some((o) => o.slug === p.slug || (Math.abs(o.lat - p.lat) < 0.01 && Math.abs(o.lon - p.lon) < 0.01))) continue;
   solCandidates.push(p);
 }
 for (const p of solCandidates) {
   const mid = sunDay(p, solstice);
-  if (mid.mins > 0) { p.sol = { dark: false, shortest: mid }; continue; }
+  if (mid.mins > 0) {
+    // Uten mørketid: korteste dag og hvor fort dagen blir lengre utover vinteren.
+    const y1 = solYear + 1;
+    p.sol = { dark: false, shortest: mid, feb1: sunDay(p, Date.UTC(y1, 1, 1)), mar1: sunDay(p, Date.UTC(y1, 2, 1)), janWeek: sunDay(p, Date.UTC(y1, 0, 22)).mins - sunDay(p, Date.UTC(y1, 0, 15)).mins };
+    continue;
+  }
   let last = solstice, back = solstice;
   while (sunDay(p, last).mins === 0) last -= DAY;
   while (sunDay(p, back).mins === 0) back += DAY;
@@ -325,7 +330,10 @@ for (const p of solCandidates) {
   p.sol = { dark: true, last: sunDay(p, last), back: at(0), darkDays: Math.round((back - last) / DAY) - 1, week: at(7), month: at(30), noon: mid };
 }
 const solPlaces = solCandidates.filter((p) => p.sol.dark).sort((a, b) => a.sol.back.dayT - b.sol.back.dayT || a.name.localeCompare(b.name, 'nb'));
-const solLight = solCandidates.filter((p) => !p.sol.dark).sort((a, b) => b.lat - a.lat);
+const solLight = solCandidates.filter((p) => !p.sol.dark).sort((a, b) => a.sol.shortest.mins - b.sol.shortest.mins || a.name.localeCompare(b.name, 'nb'));
+const solAll = [...solPlaces, ...solLight];
+const solVal = (p) => (p.sol.dark ? dayMonth(p.sol.back.dayT) : hm(p.sol.shortest.mins));
+const solToShortest = Math.round((solstice - todayUTC) / DAY);
 const solMain = solPlaces.filter((p) => p.lat < 75);
 // Aktuelt fra to uker før mørketida starter på fastlandet til en uke etter at sola er tilbake overalt.
 const solFrom = solMain.length ? Math.min(...solMain.map((p) => p.sol.last.dayT)) - 14 * DAY : 0;
@@ -387,10 +395,11 @@ const QUESTIONS = [
     when: () => 'I kveld', sub: () => { const b = auroraTonight()[0]; return b && b.best.score > 0 ? `Best i kveld: ${b.p.name}, ${b.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'; } },
   { key: 'nl-mnd', title: 'Hvilken måned er best for nordlys?', short: 'Best måned for nordlys?', months: [1], color: 'nl', icon: 'aurora', path: nlMnd && nlmRanked.length ? 'nordlys-maned/' : null,
     when: () => 'Sesongen', sub: 'Skydekke og mørke måned for måned' },
-  { key: 'sola', title: 'Når kommer sola tilbake?', short: 'Når kommer sola tilbake?', months: [1], color: 'sol', icon: 'sun', path: solPlaces.length ? 'sola/' : null,
+  { key: 'sola', title: 'Når blir det lysere?', short: 'Når blir det lysere?', months: [12, 1], color: 'sol', icon: 'sun', path: solAll.length ? 'sola/' : null,
     active: () => todayUTC >= solFrom && todayUTC <= solTo,
-    when: () => { const d = solAnchor ? solDays(solAnchor) : 0; return d > 0 ? `${solAnchor.name} om ${d} dager` : 'Sola er tilbake'; },
-    sub: () => `Første dag med sol etter mørketida, for ${solPlaces.length} steder i nord` },
+    when: () => (solToShortest > 1 ? `Mørkest om ${solToShortest} dager` : solToShortest === 1 ? 'Mørkest i morgen' : solToShortest === 0 ? 'Mørkest i dag' : 'Lysere hver dag'),
+    whenShort: () => (solToShortest > 0 ? 'Mørkest 21. des.' : solToShortest === 0 ? 'Mørkest i dag' : 'Lysere nå'),
+    sub: () => `Korteste dag der du bor, og når sola kommer tilbake i nord` },
   { key: 'var', title: 'Når kommer våren?', short: 'Når kommer våren?', months: [3], color: 'var', icon: 'sun', sub: 'Når døgntemperaturen holder seg over null' },
   { key: 'sommerdekk', title: 'Når kan jeg bytte til sommerdekk?', short: 'Sommerdekk', months: [4], color: 'gray', icon: 'calendar', safety: true, sub: 'Siste snø og frost etter dato' },
   { key: 'sommer', title: 'Når kommer sommeren?', short: 'Når kommer sommeren?', months: [5], color: 'sun', icon: 'sun', sub: 'Når døgntemperaturen holder seg over ti grader' },
@@ -968,8 +977,8 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   }
 }
 
-// ---------- Når kommer sola tilbake? ----------
-if (solPlaces.length) {
+// ---------- Når blir det lysere? (sola tilbake i nord, korteste dag ellers) ----------
+if (solAll.length) {
   const clock = (t) => fmtTime(new Date(t)).replace(':', '.');
   const yr = (t) => new Date(t).getUTCFullYear();
   const deg = (x) => `${fmt1(Math.abs(x))} grader`;
@@ -1022,25 +1031,30 @@ if (solPlaces.length) {
   const backYear = yr(solAnchor.sol.back.dayT);
   const idx = `<section class="hero hero-sol"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
 <p class="kicker" style="color:var(--nightSoft)">${esc(QUESTIONS.find((q) => q.key === 'sola').when())}</p>
-<h1>Når kommer sola tilbake?</h1>
-<p class="lead">Datoen sola er over horisonten igjen etter mørketida, for ${solPlaces.length} steder i Nord-Norge og på Svalbard.</p>
+<h1>Når blir det lysere?</h1>
+<p class="lead">Se hvor kort den korteste dagen er der du bor, hvor fort dagene blir lengre, og når sola kommer tilbake etter mørketida i nord.</p>
 ${searchBox('q')}
 </div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin-top:0">Mørketida ${solYear}–${String(solYear + 1).slice(2)}</h2>
+<p>Nord for polarsirkelen er sola under horisonten hele døgnet i noen uker. Det er mørketid.</p>
 <div class="scroll card" style="padding:6px 14px"><table>
 <thead><tr><th>Sted</th><th>Fylke</th><th class="num">Siste sol</th><th class="num">Sola tilbake</th><th class="num">Dager uten sol</th></tr></thead>
 <tbody>${tableRows}</tbody></table></div>
-${solLight.length ? `<p style="margin-top:22px">${esc(listTxt(solLight.map((p) => `${p.name} (${hm(p.sol.shortest.mins)})`)))} har ikke mørketid. Der er sola over horisonten litt hver dag, også på den korteste dagen (tiden i parentes).</p>` : ''}
+${solLight.length ? `<h2>Korteste dag ${solYear}</h2>
+<p>Lenger sør er sola over horisonten litt hver dag, også 21. desember. Det er ikke mørketid, men midtvinters er det mørkt det meste av døgnet.</p>
+<div class="scroll card" style="padding:6px 14px"><table>
+<thead><tr><th>Sted</th><th>Fylke</th><th class="num">Korteste dag</th><th class="num">1. februar</th><th class="num">Lengre per uke i januar</th></tr></thead>
+<tbody>${solLight.map((p) => `<tr><td><a href="${url(1, `sola/${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region)}</td><td class="num"><b>${hm(p.sol.shortest.mins)}</b></td><td class="num">${hm(p.sol.feb1.mins)}</td><td class="num">${p.sol.janWeek} min</td></tr>`).join('')}</tbody></table></div>` : ''}
 <p class="method" style="margin-top:28px">Datoene er regnet ut fra solas posisjon for hvert sted, for flat horisont som ved havet. Fjell kan skjule sola i dager eller uker etter datoen, så soldagen der du bor kan komme senere. <a href="${url(1, 'om/')}">Les mer om tallene</a></p>
 </div></section>`;
-  write('sola/index.html', page({ depth: 1, path: 'sola/', nav: 'sola', title: `Når kommer sola tilbake i ${backYear}? Datoene for ${solPlaces.length} steder i nord | ${cfg.siteName}`, desc: `Se når mørketida starter og når sola kommer tilbake i ${listTxt(solPlaces.slice(0, 4).map((p) => p.name))} og ${solPlaces.length - 4} andre steder i nord.`, body: idx }));
+  write('sola/index.html', page({ depth: 1, path: 'sola/', nav: 'sola', title: `Når blir det lysere? Korteste dag og mørketid ${solYear}–${String(solYear + 1).slice(2)} | ${cfg.siteName}`, desc: `Se den korteste dagen og når det blir lysere i ${solAll.length} norske byer, og når sola kommer tilbake i ${listTxt(solPlaces.slice(0, 3).map((p) => p.name))} og resten av nord.`, body: idx }));
 
   for (const p of solPlaces) {
     const S = p.sol, d = solDays(p), st = status(p);
     const passed = clamp((todayUTC - S.last.dayT) / ((S.back.dayT - S.last.dayT) || 1), 0, 1);
     const dayNum = new Date(S.back.dayT).getUTCDate();
-    const near = solPlaces.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const near = solAll.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
     const backTxt = `${dmLong(S.back.dayT)} ${yr(S.back.dayT)}`;
     const faq = [
       [`Når kommer sola tilbake i ${p.name}?`, `Sola er over horisonten igjen ${backTxt}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}, fra kl. ${clock(S.back.rise)} til ${clock(S.back.set)}.`],
@@ -1052,7 +1066,7 @@ ${solLight.length ? `<p style="margin-top:22px">${esc(listTxt(solLight.map((p) =
     const ap = aurAll.find((x) => x.p.slug === p.slug);
     const nlLink = ap ? `<a class="more-q" href="${url(2, `nordlys/${ap.p.slug}/`)}"><span class="when night">I kveld</span>${ico('aurora', 'c-green')}<span class="mq-t"><strong>Blir det nordlys?</strong><span>${ap.best.score > 0 ? `${labelNo(ap.best.score)}: best rundt kl. ${fmtTime(ap.best.t)}, med ${ap.best.cloud} % skydekke.` : 'Skyer eller lys stenger utsikten i kveld.'}</span></span><span class="mq-n">${ap.best.score}<small>/100</small></span></a>` : '';
     const body = `<div class="wrap" style="max-width:920px">
-<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'sola/')}">Sola tilbake</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'sola/')}">Lysere</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
 <h1>Når kommer sola tilbake i ${esc(p.name)}?</h1>
 <div class="answer card">${gauge(dayNum, passed > 0 ? dayNum / passed : 1e9, MONTHS_SHORT[new Date(S.back.dayT).getUTCMonth()])}<div><p class="verdict">${d > 1 ? `Om ${d} dager` : d === 1 ? 'I morgen' : d === 0 ? 'I dag' : 'Sola er tilbake'}</p><p><b>${backTxt}</b> er sola over horisonten igjen i ${esc(p.name)}, etter ${S.darkDays} dager med mørketid. Den første dagen er den oppe i ${hm(S.back.mins)}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
 <section class="status card"><div class="status-head">${ico(d > 0 ? 'moon' : 'sun')}<h2>${esc(st.head)}</h2></div><p>${st.text}${cloudOnReturn(p)}</p></section>
@@ -1065,7 +1079,7 @@ ${solLight.length ? `<p style="margin-top:22px">${esc(listTxt(solLight.map((p) =
 ${cal(p)}
 ${nlLink ? `<h2>Mer for ${esc(p.name)}</h2>${nlLink}` : ''}
 <h2>I nærheten</h2>
-<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `sola/${o.slug}/`)}">${ico('sun', 'c-sol')}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${dayMonth(o.sol.back.dayT)}</span></a></li>`).join('')}</ul>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `sola/${o.slug}/`)}">${ico('sun', 'c-sol')}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${solVal(o)}</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <p class="small" style="margin-top:14px"><a href="${url(2, 'om/')}">Les mer om metoden</a></p>
@@ -1074,7 +1088,67 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
     write(`sola/${p.slug}/index.html`, page({
       depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når kommer sola tilbake i ${p.name} i ${yr(S.back.dayT)}? ${dmLong(S.back.dayT)}`,
       desc: `Sola kommer tilbake i ${p.name} ${backTxt}, etter ${S.darkDays} dager med mørketid. Se dag for dag hvor lenge sola er oppe.`,
-      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Sola tilbake', 'sola/'], [p.name, `sola/${p.slug}/`]])],
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Lysere', 'sola/'], [p.name, `sola/${p.slug}/`]])],
+    }));
+  }
+  // Steder uten mørketid: korteste dag og hvor fort det blir lysere.
+  const calLight = (p) => {
+    let from = Date.UTC(solYear, 10, 30); from -= ((new Date(from).getUTCDay() + 6) % 7) * DAY;
+    let to = Date.UTC(solYear + 1, 1, 28); to += (6 - ((new Date(to).getUTCDay() + 6) % 7)) * DAY;
+    const cells = [];
+    for (let t = from; t <= to; t += DAY) {
+      const s = sunDay(p, t), dd = new Date(t).getUTCDate();
+      const first = dd === 1 || t === from ? ` <em>${MONTHS_SHORT[new Date(t).getUTCMonth()]}</em>` : '';
+      const cls = ['up', t === solstice ? 'ret' : '', t === todayUTC ? 'now' : ''].filter(Boolean).join(' ');
+      const lvl = Math.min(4, 1 + Math.floor(s.mins / 120));
+      cells.push(`<li class="${cls} l${lvl}" title="${dmLong(t)}: ${hm(s.mins)} sol"${t === todayUTC ? ' aria-current="date"' : ''}><b>${dd}${first}</b><span>${Math.floor(s.mins / 60)}t</span></li>`);
+    }
+    return `<section class="years" aria-label="Sol dag for dag">
+<h2>Dag for dag i ${esc(p.name)}</h2>
+<div class="sol-wd" aria-hidden="true"><span>man</span><span>tir</span><span>ons</span><span>tor</span><span>fre</span><span>lør</span><span>søn</span></div>
+<ul class="sol-cal">${cells.join('')}</ul>
+<div class="legend"><span><i class="sol-up"></i>Sol over horisonten</span><span><i class="sol-ret"></i>Korteste dag</span><span>Tallet under datoen er hele timer med sol. Jo mørkere rute, jo lenger dag.</span></div>
+</section>`;
+  };
+  for (const p of solLight) {
+    const S = p.sol, sh = S.shortest, t = sunDay(p, todayUTC), y = sunDay(p, todayUTC - DAY);
+    const near = solAll.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const n = solToShortest;
+    const verdictTxt = n > 1 ? `Mørkest om ${n} dager` : n === 1 ? 'Mørkest i morgen' : n === 0 ? 'Mørkest i dag' : 'Lysere hver dag';
+    const diff = t.mins - y.mins;
+    const st = n >= 0
+      ? { head: `I dag: ${hm(t.mins)} sol`, text: `Sola er over horisonten fra kl. ${clock(t.rise)} til ${clock(t.set)}.${n > 0 ? ` Dagen blir ${hm(t.mins - sh.mins)} kortere før den snur 21. desember.` : ' Fra i morgen blir dagen lengre igjen.'}` }
+      : { head: `I dag: ${hm(t.mins)} sol`, text: `Sola er over horisonten fra kl. ${clock(t.rise)} til ${clock(t.set)}${diff > 0 ? `, ${diff} ${diff === 1 ? 'minutt' : 'minutter'} lenger enn i går` : ''}. Det er ${hm(t.mins - sh.mins)} mer sol enn på den korteste dagen.` };
+    const polar = p.lat >= 65.5;
+    const faq = [
+      [`Når er den korteste dagen i ${p.name}?`, `21. desember. Da er sola over horisonten i ${hm(sh.mins)} i ${p.name}, fra kl. ${clock(sh.rise)} til ${clock(sh.set)}.`],
+      [`Er det mørketid i ${p.name}?`, `Nei, ikke slik meteorologene bruker ordet. Mørketid betyr at sola er under horisonten hele døgnet, og det skjer bare nord for polarsirkelen. I ${p.name} er sola oppe litt hver dag, men midt i desember er det mørkt${polar ? ' nesten hele døgnet' : ' det meste av døgnet'}.`],
+      [`Hvor fort blir dagene lengre i ${p.name}?`, `Rett etter 21. desember går det sakte. I januar blir dagen omtrent ${S.janWeek} minutter lengre hver uke. 1. februar er sola oppe i ${hm(S.feb1.mins)}, og 1. mars i ${hm(S.mar1.mins)}.`],
+      ['Hvorfor ser jeg ikke sola selv om den er oppe?', 'Tidene gjelder flat horisont, som ved havet. Fjell og åser mot sør kan skjule sola når den står lavt midtvinters, og skyer gjør dagen mørkere enn tallene tilsier.'],
+    ];
+    const body = `<div class="wrap" style="max-width:920px">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'sola/')}">Lysere</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
+<h1>Når blir det lysere i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(Math.round(t.mins / 60), 24, 't')}<div><p class="verdict">${esc(verdictTxt)}</p><p>Den korteste dagen er <b>21. desember</b>, med ${hm(sh.mins)} sol i ${esc(p.name)}. Etter det blir dagen lengre: <b>${hm(S.feb1.mins)}</b> 1. februar og ${hm(S.mar1.mins)} 1. mars.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<section class="status card"><div class="status-head">${ico('sun')}<h2>${esc(st.head)}</h2></div><p>${st.text}${p.slug === 'rjukan' ? ' I Rjukan skjuler fjellene sola fra oktober til mars, så nede i byen ser du den ikke selv om den er over horisonten. Det er derfor det står solspeil over byen.' : ''}</p></section>
+<div class="facts">
+<div class="fact"><b>${hm(sh.mins)}</b><span>sol på den korteste dagen</span></div>
+<div class="fact"><b>${S.janWeek} min</b><span>lengre dag per uke i januar</span></div>
+<div class="fact"><b>${hm(S.feb1.mins)}</b><span>sol 1. februar</span></div>
+<div class="fact"><b>${hm(S.mar1.mins)}</b><span>sol 1. mars</span></div>
+</div>
+${calLight(p)}
+<h2>I nærheten</h2>
+<ul class="near">${near.map(({ o, km }) => `<li><a href="${url(2, `sola/${o.slug}/`)}">${ico('sun', 'c-sol')}<span class="n">${esc(o.name)}</span><span class="km">${Math.round(km)} km</span><span class="num">${solVal(o)}</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<p class="small" style="margin-top:14px"><a href="${url(2, 'om/')}">Les mer om metoden</a></p>
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+</div>`;
+    write(`sola/${p.slug}/index.html`, page({
+      depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når blir det lysere i ${p.name}? Korteste dag ${hm(sh.mins)}`,
+      desc: `Den korteste dagen i ${p.name} har ${hm(sh.mins)} sol. Se dag for dag hvor fort det blir lysere fram mot februar og mars.`,
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Lysere', 'sola/'], [p.name, `sola/${p.slug}/`]])],
     }));
   }
 }
@@ -1208,8 +1282,8 @@ ${ski ? `<h2>Skiføre</h2>
 <p>Vi regner det som fint fyrverkerivær når det er oppholdsvær fra kl. 23 til 01 (under ${String(nyttar.precipLimit).replace('.', ',')} mm nedbør) og under ${nyttar.windLimit} m/s vind ved midnatt. Målingene kommer fra nærmeste målestasjon innen 35 km som har målt vind og nedbør det året, fra ${nyttar.from} til ${nyttar.to}.</p>
 ` : ''}<h2>Nordlys</h2>
 <p>Nordlysvarselet gir hver time en poengsum fra 0 til 100. Den bygger på skydekket fra MET, mørket beregnet ut fra solens posisjon, og Kp-prognosen fra NOAA Space Weather Prediction Center, vektet etter breddegrad.</p>
-${solPlaces.length ? `<h2>Sola tilbake</h2>
-<p>Datoene for mørketid og sol er regnet ut fra solas posisjon minutt for minutt, for hvert sted. Vi regner sola som oppe når den øvre kanten er over en flat horisont, med vanlig lysbrytning i lufta. Det er det samme som soloppgang i almanakken. Fjell og åser kan skjule sola i dager eller uker etter datoen. Skydekket den dagen sola kommer, er fra MET sin prognose.</p>
+${solPlaces.length ? `<h2>Lyset og sola</h2>
+<p>Mørketid betyr at sola er under horisonten hele døgnet. For steder uten mørketid viser vi hvor lenge sola er oppe på den korteste dagen, 21. desember, og utover vinteren. Alle tider er regnet ut fra solas posisjon minutt for minutt, for hvert sted. Vi regner sola som oppe når den øvre kanten er over en flat horisont, med vanlig lysbrytning i lufta. Det er det samme som soloppgang i almanakken. Fjell og åser kan skjule sola i dager eller uker etter datoen. Skydekket den dagen sola kommer, er fra MET sin prognose.</p>
 ` : ''}${KL.om()}
 <h2>Kilder og lisens</h2>
 <ul>

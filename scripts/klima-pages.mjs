@@ -1,7 +1,7 @@
 // Sidene for årshjulets klimaspørsmål: vår, sommerdekk, sommer, 17. mai, plante ute, midnattssol,
 // sankthans, badevær, fellesferien, nattefrost, snøen, vinterdekk og høstferien.
 // Tallene kommer fra data/klima.json (fetch-klima.mjs) med definisjonene i klima-lib.mjs.
-// Midnattssol regnes ut fra solhøyden, som «Når kommer sola tilbake?».
+// Midnattssol regnes ut fra solhøyden, som «Når blir det lysere?».
 // build.mjs kaller setupKlima() etter QUESTIONS, og render() når de andre sidene er laget.
 import { DEF, doy, doyDate } from './klima-lib.mjs';
 
@@ -784,7 +784,7 @@ ${faqHtml(faq)}
       Q[key] = { path, active: () => todayUTC >= minFirst - 21 * DAY && todayUTC <= maxLast, when: () => (todayUTC < anchor.ms.first ? `${anchor.name} om ${Math.round((anchor.ms.first - todayUTC) / DAY)} dager` : todayUTC <= anchor.ms.last ? `Midnattssol i ${anchor.name}` : 'Sommeren'), sub: () => `Når sola ikke går ned, for ${ms.length} steder i nord` };
       SEARCH[key] = (depth) => ms.map((p) => [p.name, url(depth, `${path}${p.slug}/`), ds(p.ms.first), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
       UNIT[key] = '';
-      OM.push(`<h2>Midnattssol</h2>\n<p>Midnattssol betyr at sola er over horisonten hele døgnet. Datoene er regnet ut fra solas posisjon minutt for minutt for hvert sted, med flat horisont og vanlig lysbrytning, som for «Når kommer sola tilbake?». Fjell kan skjule sola midt på natta selv om den er over horisonten.</p>`);
+      OM.push(`<h2>Midnattssol</h2>\n<p>Midnattssol betyr at sola er over horisonten hele døgnet. Datoene er regnet ut fra solas posisjon minutt for minutt for hvert sted, med flat horisont og vanlig lysbrytning, som for «Når blir det lysere?». Fjell kan skjule sola midt på natta selv om den er over horisonten.</p>`);
       RENDER.push(() => {
         const rows = ms.map((p) => `<tr><td><a href="${url(1, `${path}${p.slug}/`)}">${esc(p.name)}</a></td><td>${esc(p.region || p.area || '')}</td><td class="num"><b>${ds(p.ms.first)}</b></td><td class="num">${ds(p.ms.last)}</td><td class="num">${p.ms.days}</td></tr>`).join('');
         const idx = `<section class="hero hero-k"><div class="wrap" style="padding-bottom:clamp(32px,5vw,56px)">
