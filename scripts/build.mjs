@@ -348,13 +348,13 @@ function darkHours(p, m) {
 function nlStats(p) {
   const h = nlMnd?.places?.[p.slug];
   if (!h) return null;
-  const months = NL_MONTHS.map((m) => {
-    const rows = h.months[m] || [];
+  const months = NL_MONTHS.filter((m) => (h.months[m] || []).length >= 10).map((m) => {
+    const rows = h.months[m];
     const clear = rows.reduce((a, r) => a + r.clear, 0), n = rows.reduce((a, r) => a + r.n, 0);
     const pct = n ? (clear / n) * 100 : null, dark = darkHours(p, m);
     return { m, rows, pct, dark, score: pct === null ? null : (dark * pct) / 100 };
   });
-  if (months.some((x) => x.pct === null || x.rows.length < 10)) return null;
+  if (months.length < 7) return null;
   const by = (k) => months.reduce((a, b) => (b[k] > a[k] ? b : a));
   return { months, best: by('score'), clearest: by('pct'), darkest: by('dark'), nYears: Math.min(...months.map((x) => x.rows.length)), station: h.stations?.[0] };
 }
@@ -1076,7 +1076,7 @@ if (nlMnd && nlmRanked.length) {
   const t1 = (x) => fmt1(x).replace(/^(\d+)$/, '$1,0');
   const CM = nlMnd.clearMax;
   // Snitt for alle stedene i nord, måned for måned.
-  const avg = NL_MONTHS.map((m) => { const xs = nlmRanked.map((p) => p.nlm.months.find((x) => x.m === m)); return { m, score: xs.reduce((a, x) => a + x.score, 0) / xs.length, pct: xs.reduce((a, x) => a + x.pct, 0) / xs.length, dark: xs.reduce((a, x) => a + x.dark, 0) / xs.length }; });
+  const avg = NL_MONTHS.filter((m) => nlmRanked.every((p) => p.nlm.months.some((x) => x.m === m))).map((m) => { const xs = nlmRanked.map((p) => p.nlm.months.find((x) => x.m === m)); return { m, score: xs.reduce((a, x) => a + x.score, 0) / xs.length, pct: xs.reduce((a, x) => a + x.pct, 0) / xs.length, dark: xs.reduce((a, x) => a + x.dark, 0) / xs.length }; });
   const avgBest = avg.reduce((a, b) => (b.score > a.score ? b : a));
   const maxScore = Math.max(...nlmRanked.flatMap((p) => p.nlm.months.map((x) => x.score)));
   const monthBars = (rows, best) => `<ol class="rank nl-months">${rows.map((x) => `<li${x.m === best.m ? ' class="best"' : ''}><span>${cap(mName(x.m))}</span><span class="meter" aria-hidden="true"><i style="width:${Math.round((x.score / maxScore) * 100)}%"></i></span><span class="num">${t1(x.score)} t</span></li>`).join('')}</ol>`;
@@ -1114,7 +1114,7 @@ ${searchBox('q')}
       [`Når er det mest klarvær i ${p.name}?`, `${cap(mName(st.clearest.m))} har oftest klar himmel om kvelden, ${Math.round(st.clearest.pct)} % av målingene kl. 21–01 fra ${nlMnd.from} til ${nlMnd.to}.`],
       [`Når er det mørkest i ${p.name}?`, `${cap(mName(st.darkest.m))}, med ${t1(st.darkest.dark)} mørke timer mellom kl. 18 og 06. Mørkt betyr her at sola står mer enn 12° under horisonten.`],
       ['Har nordlysaktiviteten noe å si for måneden?', 'Litt. Rundt jevndøgn i mars og september er det i snitt noe mer nordlysaktivitet, men forskjellen er liten. Om himmelen er mørk og klar betyr mye mer, så aktiviteten er ikke regnet med her.'],
-      ['Hvilken målestasjon brukes?', `Skydekket kommer fra nærmeste stasjon innen 50 km som måler skyer${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}. Skyene kan være annerledes bare noen mil unna, særlig mellom kyst og innland.`],
+      ['Hvilken målestasjon brukes?', `Skydekket kommer fra nærmeste stasjon innen 60 km som måler skyer${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}. Skyene kan være annerledes bare noen mil unna, særlig mellom kyst og innland.`],
     ];
     const body = `<div class="wrap" style="max-width:920px">
 <p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nordlys-maned/')}">Best måned for nordlys</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
