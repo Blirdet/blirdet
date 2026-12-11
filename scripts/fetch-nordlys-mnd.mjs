@@ -50,7 +50,7 @@ async function cloudStations(p) {
 async function evenings(stations, y0, y1) {
   const days = Math.round((Date.UTC(y1 + 1, 0, 1) - Date.UTC(y0, 0, 1)) / 864e5);
   const ids = stations.map((s) => s.id).join(',');
-  const q = (ref) => frost(`/observations/v0.jsonld?sources=${ids}&elements=cloud_area_fraction&referencetime=${encodeURIComponent(ref)}&fields=sourceId,referenceTime,observations`);
+  const q = (ref) => frost(`/observations/v0.jsonld?sources=${ids}&elements=cloud_area_fraction&referencetime=${encodeURIComponent(ref)}`);
   let rows;
   try {
     rows = (await q(`R${days}/${y0}-01-01T20:00:00Z/${y0}-01-01T23:59:59Z/P1D`)).data || [];
