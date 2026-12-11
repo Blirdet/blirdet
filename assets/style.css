@@ -428,3 +428,9 @@ h2[id]{scroll-margin-top:130px}
 .sol-cal li.ret{outline:3px solid var(--sol);outline-offset:-3px}
 .sol-cal li.now{outline:3px solid var(--brand);outline-offset:-3px}
 .legend i.sol-dk{background:var(--solDark);box-shadow:none}.legend i.sol-up{background:#f6c3cf;box-shadow:none}.legend i.sol-ret{background:none;box-shadow:inset 0 0 0 2px var(--sol)}
+/* Best måned for nordlys */
+.nl-months li.best span:first-child{font-weight:700;color:var(--brandInk)}
+.nl-table td,.nl-table th{padding:9px 8px;border-top:1px solid var(--line2);text-align:right}.nl-table th:first-child{text-align:left}
+.nl-table thead th{font-size:14px;color:var(--soft);font-weight:600;border-top:0}
+.nl-table tr.best th,.nl-table tr.best b{color:var(--brandInk)}
+.nl-table tbody th{font-size:inherit;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0}

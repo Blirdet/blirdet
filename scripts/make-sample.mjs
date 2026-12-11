@@ -74,6 +74,24 @@ for (const p of places) {
   skiS.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 50, km: 3 }], seasons };
 }
 writeJson('data/sample/ski.json', skiS);
+// Nordlys per måned: andel klare kvelder. Kysten er skyete, innlandet klarere, og februar–mars klarest.
+const nlm = { generated: now.toISOString(), sample: true, from: cfg.historyFromYear, to: cfg.historyToYear, clearMax: 3, hoursUtc: [20, 21, 22, 23], places: {} };
+const monthClear = { 8: 0.3, 9: 0.3, 10: 0.26, 11: 0.27, 12: 0.28, 1: 0.32, 2: 0.37, 3: 0.4, 4: 0.36 };
+const inland = ['Alta', 'Karasjok', 'Røros', 'Oppdal', 'Kirkenes', 'Lyngen'];
+for (const p of [...aurora, ...places.filter((x) => x.lat >= 62.5 && !aurora.some((a) => a.name === x.name))]) {
+  const base = (inland.includes(p.name) ? 0.12 : 0) - (p.lon < 16 ? 0.05 : 0) + (rnd() - 0.5) * 0.06;
+  const months = {};
+  for (const m of Object.keys(monthClear)) {
+    months[m] = [];
+    for (let y = nlm.from; y <= nlm.to; y++) {
+      if (rnd() < 0.05) continue;
+      const n = 110 + Math.floor(rnd() * 14);
+      months[m].push({ y, clear: Math.round(n * clamp(monthClear[m] + base + (rnd() - 0.5) * 0.25, 0.03, 0.9)), n });
+    }
+  }
+  nlm.places[slug(p.name)] = { stations: [{ id: 'SN00000', name: `${p.name} (eksempelstasjon)`, masl: 10, km: 4 }], months };
+}
+writeJson('data/sample/nordlys-mnd.json', nlm);
 writeJson('data/sample/history.json', history);
 writeJson('data/sample/live.json', live);
 console.log('Lagret eksempeldata i data/sample/');

@@ -25,6 +25,7 @@ SAMPLE = SAMPLE || history.sample || live.sample;
 // Nyttårsaften: ekte data publiseres, eksempeldata brukes bare i forhåndsvisning.
 const ski = SAMPLE ? (exists('data/sample/ski.json') ? readJson('data/sample/ski.json') : null) : (exists('data/ski.json') ? readJson('data/ski.json') : null);
 const nyttar = SAMPLE ? (exists('data/sample/nyttar.json') ? readJson('data/sample/nyttar.json') : null) : (exists('data/nyttar.json') ? readJson('data/nyttar.json') : null);
+const nlMnd = SAMPLE ? (exists('data/sample/nordlys-mnd.json') ? readJson('data/sample/nordlys-mnd.json') : null) : (exists('data/nordlys-mnd.json') ? readJson('data/nordlys-mnd.json') : null);
 
 const DIST = join(ROOT, 'dist');
 rmSync(DIST, { recursive: true, force: true });
@@ -119,12 +120,14 @@ const searchScript = (depth, mode = 'jul') => {
     ? aurAll.map((a) => [a.p.name, url(depth, `nordlys/${a.p.slug}/`), a.best.score, +a.p.lat.toFixed(3), +a.p.lon.toFixed(3), a.p.slug])
     : mode === 'ski'
     ? skiRanked.map((p) => [p.name, url(depth, `skifore/${p.slug}/`), Math.round(p.ski.vf.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
+    : mode === 'nl-mnd'
+    ? nlmRanked.map((p) => [p.name, url(depth, `nordlys-maned/${p.slug}/`), cap(MONTH_NAMES[p.nlm.best.m - 1]), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'sola'
     ? solPlaces.map((p) => [p.name, url(depth, `sola/${p.slug}/`), dayMonth(p.sol.back.dayT), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : mode === 'nyttar'
     ? nyRanked.map((p) => [p.name, url(depth, `nyttarsaften/${p.slug}/`), Math.round(p.ny.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug])
     : ranked.map((p) => [p.name, url(depth, `hvit-jul/${p.slug}/`), Math.round(p.st.pct), +p.lat.toFixed(3), +p.lon.toFixed(3), p.slug]);
-  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : mode === 'sola' ? '' : ' %'}';
+  return `<script>{const P=${JSON.stringify(data).replace(/</g, '\\u003c')},U='${mode === 'nordlys' ? '/100' : mode === 'sola' || mode === 'nl-mnd' ? '' : ' %'}';
 const n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
 const PREF=['By','Tettsted','Tettbebyggelse','Bydel','Kommune','Bygdelag (bygd)','Grend','Boligfelt','Gard'];
@@ -196,7 +199,7 @@ ${body}
 <div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
 </div>
 ${lang === 'nb' ? `<div class="wrap foot-legal"><span>© ${now.getFullYear()} ${esc(cfg.siteName)}</span><a href="${url(depth, 'om/')}">Om tallene</a><a href="${url(depth, 'personvern/')}">Personvern</a><a href="${url(depth, 'ansvar/')}">Ansvar</a><a href="${url(depth, 'kontakt/')}">Kontakt</a></div>` : ''}</footer>
-${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski', 'sola'].includes(nav) ? nav : 'jul') : ''}
+${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : ['nordlys', 'nyttar', 'ski', 'sola', 'nl-mnd'].includes(nav) ? nav : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
 </body>
@@ -327,6 +330,38 @@ const solTo = solPlaces.length ? Math.max(...solPlaces.map((p) => p.sol.back.day
 const solAnchor = solPlaces.find((p) => p.name === 'Tromsø') || solMain[0];
 const solDays = (p) => Math.round((p.sol.back.dayT - todayUTC) / DAY);
 
+// ---------- Nordlys måned for måned: statistikk ----------
+// Klare, mørke timer per natt = mørke timer (sola mer enn 12° under horisonten, kl. 18–06) × andelen klare kvelder.
+// Mørket regnes ut fra solhøyden for sesongen 2025/26. Skydekket kommer fra data/nordlys-mnd.json.
+const NL_MONTHS = [8, 9, 10, 11, 12, 1, 2, 3, 4];
+const MONTH_NAMES = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+function darkHours(p, m) {
+  const y = m >= 8 ? 2025 : 2026, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  let sum = 0;
+  for (let d = 1; d <= days; d++) {
+    // Fra kl. 18 norsk tid (17 UTC) og tolv timer framover, i steg på ti minutter.
+    for (let k = 0; k < 72; k++) if (sunElevation(new Date(Date.UTC(y, m - 1, d, 17) + k * 600000), p.lat, p.lon) < -12) sum += 1 / 6;
+  }
+  return sum / days;
+}
+function nlStats(p) {
+  const h = nlMnd?.places?.[p.slug];
+  if (!h) return null;
+  const months = NL_MONTHS.map((m) => {
+    const rows = h.months[m] || [];
+    const clear = rows.reduce((a, r) => a + r.clear, 0), n = rows.reduce((a, r) => a + r.n, 0);
+    const pct = n ? (clear / n) * 100 : null, dark = darkHours(p, m);
+    return { m, rows, pct, dark, score: pct === null ? null : (dark * pct) / 100 };
+  });
+  if (months.some((x) => x.pct === null || x.rows.length < 10)) return null;
+  const by = (k) => months.reduce((a, b) => (b[k] > a[k] ? b : a));
+  return { months, best: by('score'), clearest: by('pct'), darkest: by('dark'), nYears: Math.min(...months.map((x) => x.rows.length)), station: h.stations?.[0] };
+}
+const nlPlaces = [...auroraPlaces, ...places.filter((p) => p.lat >= AURORA_LAT && !auroraPlaces.some((a) => a.slug === p.slug))];
+for (const p of nlPlaces) p.nlm = nlStats(p);
+const nlmRanked = nlPlaces.filter((p) => p.nlm).sort((a, b) => b.nlm.best.score - a.nlm.best.score);
+
 // ---------- Spørsmålene (årshjulet) ----------
 // Én liste styrer forsiden, menyen og kalenderen. Rekkefølgen er prioritet når flere er aktuelle samtidig.
 // months = månedene det er aktuelt (første tall = når det starter). active() overstyrer months der datoen betyr mer.
@@ -345,7 +380,8 @@ const QUESTIONS = [
     whenShort: () => 'I sesong', sub: () => 'Uke for uke, i vinterferien og i påsken' },
   { key: 'nordlys', title: 'Blir det nordlys i kveld?', short: 'Blir det nordlys?', months: [9, 10, 11, 12, 1, 2, 3], color: 'nl', icon: 'aurora', path: 'nordlys/',
     when: () => 'I kveld', sub: () => { const b = auroraTonight()[0]; return b && b.best.score > 0 ? `Best i kveld: ${b.p.name}, ${b.best.score} av 100` : 'Skyer eller lys stenger utsikten i kveld'; } },
-  { key: 'nl-mnd', title: 'Hvilken måned er best for nordlys?', months: [1], color: 'nl', icon: 'aurora', sub: 'Skydekke og mørke måned for måned' },
+  { key: 'nl-mnd', title: 'Hvilken måned er best for nordlys?', short: 'Best måned for nordlys?', months: [1], color: 'nl', icon: 'aurora', path: nlMnd && nlmRanked.length ? 'nordlys-maned/' : null,
+    when: () => 'Sesongen', sub: 'Skydekke og mørke måned for måned' },
   { key: 'sola', title: 'Når kommer sola tilbake?', short: 'Når kommer sola tilbake?', months: [1], color: 'sol', icon: 'sun', path: solPlaces.length ? 'sola/' : null,
     active: () => todayUTC >= solFrom && todayUTC <= solTo,
     when: () => { const d = solAnchor ? solDays(solAnchor) : 0; return d > 0 ? `${solAnchor.name} om ${d} dager` : 'Sola er tilbake'; },
@@ -913,6 +949,7 @@ ${(() => {
       return `<h2>Mer for ${esc(p.name)}</h2>
 <a class="more-q" href="${url(2, `hvit-jul/${xp.slug}/`)}"><span class="when">${daysToXmas} dager til jul</span>${ico('snow', 'c-blue')}<span class="mq-t"><strong>Blir det hvit jul?</strong><span>${xp.st.white} av ${xp.st.n} julaftener med måling hadde snø.</span></span><span class="mq-n">${Math.round(xp.st.pct)}<small>%</small></span></a>`;
     })()}
+${(() => { const m = nlmRanked.find((x) => x.slug === p.slug); return m ? `<p><a href="${url(2, `nordlys-maned/${p.slug}/`)}">Hvilken måned er best for nordlys i ${esc(p.name)}?</a> Svaret er ${MONTH_NAMES[m.nlm.best.m - 1]}.</p>` : ''; })()}
 <h2>Bedre sjanse et annet sted i kveld?</h2>
 <ul class="chips">${others.map((o) => `<li><a href="${url(2, `nordlys/${o.p.slug}/`)}">${esc(o.p.name)} <span class="small">${o.best.score}/100</span></a></li>`).join('')}</ul>
 <h2>Spørsmål og svar</h2>
@@ -1029,6 +1066,83 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
       depth: 2, path: `sola/${p.slug}/`, nav: 'sola', title: `Når kommer sola tilbake i ${p.name} i ${yr(S.back.dayT)}? ${dmLong(S.back.dayT)}`,
       desc: `Sola kommer tilbake i ${p.name} ${backTxt}, etter ${S.darkDays} dager med mørketid. Se dag for dag hvor lenge sola er oppe.`,
       body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Sola tilbake', 'sola/'], [p.name, `sola/${p.slug}/`]])],
+    }));
+  }
+}
+
+// ---------- Nordlys måned for måned ----------
+if (nlMnd && nlmRanked.length) {
+  const mName = (m) => MONTH_NAMES[m - 1];
+  const t1 = (x) => fmt1(x).replace(/^(\d+)$/, '$1,0');
+  const CM = nlMnd.clearMax;
+  // Snitt for alle stedene i nord, måned for måned.
+  const avg = NL_MONTHS.map((m) => { const xs = nlmRanked.map((p) => p.nlm.months.find((x) => x.m === m)); return { m, score: xs.reduce((a, x) => a + x.score, 0) / xs.length, pct: xs.reduce((a, x) => a + x.pct, 0) / xs.length, dark: xs.reduce((a, x) => a + x.dark, 0) / xs.length }; });
+  const avgBest = avg.reduce((a, b) => (b.score > a.score ? b : a));
+  const maxScore = Math.max(...nlmRanked.flatMap((p) => p.nlm.months.map((x) => x.score)));
+  const monthBars = (rows, best) => `<ol class="rank nl-months">${rows.map((x) => `<li${x.m === best.m ? ' class="best"' : ''}><span>${cap(mName(x.m))}</span><span class="meter" aria-hidden="true"><i style="width:${Math.round((x.score / maxScore) * 100)}%"></i></span><span class="num">${t1(x.score)} t</span></li>`).join('')}</ol>`;
+  const monthTable = (st) => `<table class="nl-table"><thead><tr><th scope="col">Måned</th><th scope="col">Mørke timer</th><th scope="col">Klare kvelder</th><th scope="col">Klar og mørk</th></tr></thead><tbody>${st.months.map((x) => `<tr${x.m === st.best.m ? ' class="best"' : ''}><th scope="row">${cap(mName(x.m))}</th><td>${t1(x.dark)} t</td><td>${Math.round(x.pct)} %</td><td><b>${t1(x.score)} t</b></td></tr>`).join('')}</tbody></table>`;
+  const method = `Mørke timer er timene mellom kl. 18 og 06 der sola står mer enn 12° under horisonten, regnet ut for hvert sted. Klare kvelder er andelen målinger kl. 21–01 med høyst ${CM} av 8 åttendedeler skydekke, ved nærmeste målestasjon som måler skyer, ${nlMnd.from}–${nlMnd.to}. Klar og mørk er de to ganget sammen: hvor mange timer i snitt per natt himmelen er både mørk og klar. Nordlysaktiviteten er ikke med, fordi den varierer lite fra måned til måned.`;
+
+  const idx = `<section class="hero"><div class="wrap" style="padding-bottom:clamp(28px,4vw,48px)">
+<p class="kicker" style="color:var(--nightSoft)">Nordlyssesongen, august til april</p>
+<h1>Hvilken måned er best for nordlys?</h1>
+<p class="lead">Du trenger mørk og klar himmel. Se hvilken måned som oftest gir begge deler der du vil se nordlyset.</p>
+${searchBox('q')}
+</div></section>
+<section class="band"><div class="wrap grid2">
+<div class="flat"><h2>Snittet for Nord-Norge og Trøndelag</h2><p class="small">Timer med klar og mørk himmel per natt, snitt for ${nlmRanked.length} steder</p>${monthBars(avg, avgBest)}</div>
+<div class="flat"><h2>Best måned per sted</h2><ol class="rank">${nlmRanked.map((p) => `<li><a href="${url(1, `nordlys-maned/${p.slug}/`)}">${esc(p.name)}</a><span class="small">${cap(mName(p.nlm.best.m))}</span><span class="num">${t1(p.nlm.best.score)} t</span></li>`).join('')}</ol></div>
+</div>
+<div class="wrap">
+<p>${cap(mName(avgBest.m))} kommer best ut i snitt, med ${t1(avgBest.score)} timer klar og mørk himmel per natt. Midtvinters er det mørkest, men også mest skyer. Utover vinteren blir det klarere, og i mars og september begynner lyse kvelder å spise av mørket.</p>
+<p class="method" style="margin-top:28px">${method} <a href="${url(1, 'nordlys/')}">Se om det blir nordlys i kveld</a> · <a href="${url(1, 'om/')}">Om tallene</a></p>
+</div></section>`;
+  write('nordlys-maned/index.html', page({ depth: 1, path: 'nordlys-maned/', nav: 'nl-mnd', night: true, title: `Hvilken måned er best for nordlys? Måned for måned i ${nlmRanked.length} steder | ${cfg.siteName}`, desc: `Se hvilken måned som har flest timer med mørk og klar himmel i Tromsø, Alta, Lofoten og ${nlmRanked.length - 3} andre steder, fra 30 år med skymålinger.`, body: idx }));
+
+  for (const p of nlmRanked) {
+    const st = p.nlm, B = st.best;
+    const near = nlmRanked.filter((o) => o !== p).map((o) => ({ o, km: distKm(p, o) })).sort((a, b) => a.km - b.km).slice(0, 6);
+    const bm = B.rows; // år for år i beste måned
+    const typical = bm.reduce((a, r) => a + r.clear / r.n, 0) / bm.length;
+    const yearTiles = `<section class="years" aria-label="Klare kvelder i ${mName(B.m)} år for år">
+<h2>${cap(mName(B.m))} år for år</h2>
+<ul class="tiles" style="list-style:none;margin:0;padding:0">${(() => { const out = []; for (let y = nlMnd.from; y <= nlMnd.to; y++) { const r = bm.find((x) => x.y === y); out.push(r ? `<li class="tile${r.clear / r.n >= typical ? ' w' : ''}" title="${mName(B.m)} ${y}: klart ${Math.round((r.clear / r.n) * 100)} % av kveldsmålingene">${ico(r.clear / r.n >= typical ? 'moon' : 'cloud')}<b>${y}</b>${Math.round((r.clear / r.n) * 100)} %</li>` : `<li class="tile na" title="${y}: for få målinger"><b>${y}</b>–</li>`); } return out.join(''); })()}</ul>
+<div class="legend"><span><i class="w"></i>Klarere enn vanlig</span><span><i></i>Skyere enn vanlig</span><span><i class="na"></i>For få målinger</span><span>Tallet er andelen klare kveldsmålinger.</span></div>
+</section>`;
+    const faq = [
+      [`Hvilken måned er best for nordlys i ${p.name}?`, `${cap(mName(B.m))}. Da er det i snitt ${t1(B.score)} timer per natt med både mørk og klar himmel: ${t1(B.dark)} mørke timer mellom kl. 18 og 06, og klart ${Math.round(B.pct)} % av kveldene.`],
+      [`Når er det mest klarvær i ${p.name}?`, `${cap(mName(st.clearest.m))} har oftest klar himmel om kvelden, ${Math.round(st.clearest.pct)} % av målingene kl. 21–01 fra ${nlMnd.from} til ${nlMnd.to}.`],
+      [`Når er det mørkest i ${p.name}?`, `${cap(mName(st.darkest.m))}, med ${t1(st.darkest.dark)} mørke timer mellom kl. 18 og 06. Mørkt betyr her at sola står mer enn 12° under horisonten.`],
+      ['Har nordlysaktiviteten noe å si for måneden?', 'Litt. Rundt jevndøgn i mars og september er det i snitt noe mer nordlysaktivitet, men forskjellen er liten. Om himmelen er mørk og klar betyr mye mer, så aktiviteten er ikke regnet med her.'],
+      ['Hvilken målestasjon brukes?', `Skydekket kommer fra nærmeste stasjon innen 50 km som måler skyer${st.station ? `, oftest ${st.station.name} (${st.station.km} km unna)` : ''}. Skyene kan være annerledes bare noen mil unna, særlig mellom kyst og innland.`],
+    ];
+    const body = `<div class="wrap" style="max-width:920px">
+<p class="crumbs"><a href="${url(2, '')}">Forside</a> / <a href="${url(2, 'nordlys-maned/')}">Best måned for nordlys</a> / <span data-visit="${p.slug}">${esc(p.name)}</span></p>
+<h1>Hvilken måned er best for nordlys i ${esc(p.name)}?</h1>
+<div class="answer card">${gauge(t1(B.score), 12, '')}<div><p class="verdict">${cap(mName(B.m))}</p><p>I ${mName(B.m)} er det i snitt <b>${t1(B.score)} timer klar og mørk himmel per natt</b> i ${esc(p.name)}: ${t1(B.dark)} mørke timer, og klart ${Math.round(B.pct)} % av kveldene siden ${nlMnd.from}.</p><div class="actions">${shareBtn('nb')}</div></div></div>
+<section><h2>Måned for måned</h2>${monthBars(st.months, B)}
+<p class="small" style="margin-top:10px">Timer per natt med både mørk og klar himmel.</p></section>
+<div class="facts">
+<div class="fact"><b>${cap(mName(B.m))}</b><span>best totalt</span></div>
+<div class="fact"><b>${cap(mName(st.clearest.m))}</b><span>oftest klart, ${Math.round(st.clearest.pct)} %</span></div>
+<div class="fact"><b>${cap(mName(st.darkest.m))}</b><span>mørkest, ${t1(st.darkest.dark)} t</span></div>
+<div class="fact"><b>${st.nYears} år</b><span>med skymålinger</span></div>
+</div>
+${yearTiles}
+<section><h2>Tallene</h2>${monthTable(st)}</section>
+<h2>Mer for ${esc(p.name)}</h2>
+<a class="more-q" href="${url(2, `nordlys/${p.slug}/`)}"><span class="when">I kveld</span>${ico('aurora', 'c-nl')}<span class="mq-t"><strong>Blir det nordlys i kveld?</strong><span>Time for time ut fra skyer, mørke og Kp-indeks.</span></span></a>
+<h2>I nærheten</h2>
+<ul class="chips">${near.map(({ o, km }) => `<li><a href="${url(2, `nordlys-maned/${o.slug}/`)}">${esc(o.name)} <span class="small">${cap(mName(o.nlm.best.m))} · ${Math.round(km)} km</span></a></li>`).join('')}</ul>
+<h2>Spørsmål og svar</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<p class="method" style="margin-top:28px">${method}</p>
+<section class="again"><h2>Sjekk et annet sted</h2>${searchBox('q2', true)}</section>
+</div>`;
+    write(`nordlys-maned/${p.slug}/index.html`, page({
+      depth: 2, path: `nordlys-maned/${p.slug}/`, nav: 'nl-mnd', night: true, title: `Beste måned for nordlys i ${p.name}: ${mName(B.m)}`,
+      desc: `I ${mName(B.m)} har ${p.name} i snitt ${t1(B.score)} timer mørk og klar himmel per natt. Se alle månedene fra august til april, basert på skymålinger siden ${nlMnd.from}.`,
+      body, jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbsLd([['Forside', ''], ['Best måned for nordlys', 'nordlys-maned/'], [p.name, `nordlys-maned/${p.slug}/`]])],
     }));
   }
 }

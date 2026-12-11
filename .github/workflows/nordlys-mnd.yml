@@ -1,0 +1,38 @@
+# Henter skydekket om kvelden for nordlysstedene og lagrer data/nordlys-mnd.json i repoet.
+# Kjør manuelt én gang nå, og deretter går den av seg selv 2. januar hvert år.
+name: Hent nordlys per måned
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11 6 2 1 *'   # 2. januar, så siste år kommer med
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  nordlys-mnd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hent skydekke fra Frost
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+        run: node scripts/fetch-nordlys-mnd.mjs
+      - name: Lagre i repoet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/nordlys-mnd.json
+          git commit -m "Oppdater nordlysdata per måned" || echo "Ingen endringer"
+          git pull --rebase
+          git push
+      - name: Bygg siden på nytt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oppdater.yml
