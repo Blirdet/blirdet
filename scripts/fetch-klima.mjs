@@ -17,7 +17,7 @@ const now = new Date();
 const TO = now.getUTCFullYear() - 1; // siste hele år
 const FROM = TO - 29;
 const MAX_KM = 35;
-const CHUNK = 10; // år per spørring: 3 stasjoner × 3650 dager holder seg under grensen på 100 000 målinger
+const CHUNK = 10; // år per spørring: 8 stasjoner × 3650 dager holder seg under grensen på 100 000 målinger
 
 // Element i Frost, og hvilken tidsforskyvning vi foretrekker når det finnes flere (klimadøgnet).
 const ELEMENTS = {
@@ -42,7 +42,7 @@ async function frost(path) {
 }
 
 async function stationsFor(p, el) {
-  const q = `/sources/v0.jsonld?types=SensorSystem&elements=${encodeURIComponent(el.id)}&validtime=${FROM}-01-01/${TO}-12-31&geometry=nearest(POINT(${p.lon} ${p.lat}))&nearestmaxcount=8&fields=id,name,masl,geometry`;
+  const q = `/sources/v0.jsonld?types=SensorSystem&elements=${encodeURIComponent(el.id)}&validtime=${FROM}-01-01/${TO}-12-31&geometry=nearest(POINT(${p.lon} ${p.lat}))&nearestmaxcount=12&fields=id,name,masl,geometry`;
   let json;
   try { json = await frost(q); } catch { json = await frost(q.replace(/&validtime=[^&]+/, '')); }
   return (json.data || [])
@@ -50,15 +50,15 @@ async function stationsFor(p, el) {
     .map((s) => ({ id: s.id, name: s.name, masl: s.masl, km: Math.round(distKm(p, { lat: s.geometry.coordinates[1], lon: s.geometry.coordinates[0] })) }))
     .filter((s) => s.km <= MAX_KM)
     .sort((a, b) => a.km - b.km)
-    .slice(0, 3);
+    .slice(0, 8);
 }
 
 // Henter ett element for stasjonene, og gir år -> tabell med 365 verdier.
+// Stasjoner som har målt minst halve perioden går foran, i rekkefølge etter avstand. Korte serier fyller bare hull.
 async function series(key, stations) {
   const el = ELEMENTS[key];
   const ids = stations.map((s) => s.id).join(',');
-  const rank = new Map(stations.map((s, i) => [s.id, i]));
-  const days = new Map(); // 'yyyy-mm-dd' -> [rang, verdi]
+  const per = new Map(stations.map((s) => [s.id, new Map()])); // stasjon -> 'yyyy-mm-dd' -> verdi
   for (let a = FROM; a <= TO; a += CHUNK) {
     const b = Math.min(TO, a + CHUNK - 1);
     const ref = `${a}-01-01T00:00:00Z/${b + 1}-01-01T00:00:00Z`;
@@ -74,26 +74,28 @@ async function series(key, stations) {
     for (const row of json.data || []) {
       const id = row.sourceId.split(':')[0];
       const obs = (row.observations || []).filter((o) => typeof o.value === 'number');
-      if (!obs.length) continue;
+      if (!obs.length || !per.has(id)) continue;
       const o = el.offsets.map((off) => obs.find((x) => x.timeOffset === off)).find(Boolean) || obs[0];
       let v = o.value;
-      if (key === 'sd') v = Math.max(0, v); // -1 betyr bar bakke
-      if (key === 'rr') v = Math.max(0, v);
-      const d = row.referenceTime.slice(0, 10), r = rank.get(id) ?? 99;
-      const cur = days.get(d);
-      if (!cur || r < cur[0]) days.set(d, [r, v]);
+      if (key === 'sd' || key === 'rr') v = Math.max(0, v); // -1 betyr bar bakke eller ingen nedbør
+      const d = row.referenceTime.slice(0, 10);
+      if (!per.get(id).has(d)) per.get(id).set(d, v);
     }
     await sleep(250);
   }
+  const span = (TO - FROM + 1) * 365;
+  const order = [...stations].sort((x, y) => ((per.get(y.id).size >= span / 2) - (per.get(x.id).size >= span / 2)) || x.km - y.km);
   const years = new Map(), used = new Set();
-  for (const [d, [r, v]] of days) {
-    const y = +d.slice(0, 4), i = dayIndex(y, +d.slice(5, 7), +d.slice(8, 10));
-    if (i === null || y < FROM || y > TO) continue;
-    if (!years.has(y)) years.set(y, new Array(365).fill(null));
-    years.get(y)[i] = v;
-    used.add(r);
+  for (const s of order) {
+    for (const [d, v] of per.get(s.id)) {
+      const y = +d.slice(0, 4), i = dayIndex(y, +d.slice(5, 7), +d.slice(8, 10));
+      if (i === null || y < FROM || y > TO) continue;
+      if (!years.has(y)) years.set(y, new Array(365).fill(null));
+      const arr = years.get(y);
+      if (arr[i] === null) { arr[i] = v; used.add(s.id); }
+    }
   }
-  return { years, used: stations.filter((_, i) => used.has(i)) };
+  return { years, used: order.filter((s) => used.has(s.id)).slice(0, 3) };
 }
 
 const out = { generated: now.toISOString(), sample: false, from: FROM, to: TO, def: DEF, places: {} };
