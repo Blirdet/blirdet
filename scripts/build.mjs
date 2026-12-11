@@ -1106,7 +1106,7 @@ ${searchBox('q')}
     const typical = bm.reduce((a, r) => a + r.clear / r.n, 0) / bm.length;
     const yearTiles = `<section class="years" aria-label="Klare kvelder i ${mName(B.m)} år for år">
 <h2>${cap(mName(B.m))} år for år</h2>
-<ul class="tiles" style="list-style:none;margin:0;padding:0">${(() => { const out = []; for (let y = nlMnd.from; y <= nlMnd.to; y++) { const r = bm.find((x) => x.y === y); out.push(r ? `<li class="tile${r.clear / r.n >= typical ? ' w' : ''}" title="${mName(B.m)} ${y}: klart ${Math.round((r.clear / r.n) * 100)} % av kveldsmålingene">${ico(r.clear / r.n >= typical ? 'moon' : 'cloud')}<b>${y}</b>${Math.round((r.clear / r.n) * 100)} %</li>` : `<li class="tile na" title="${y}: for få målinger"><b>${y}</b>–</li>`); } return out.join(''); })()}</ul>
+<ul class="tiles" style="list-style:none;margin:0;padding:0">${(() => { const out = []; const y0 = bm.length ? Math.min(...bm.map((x) => x.y)) : nlMnd.from; for (let y = y0; y <= nlMnd.to; y++) { const r = bm.find((x) => x.y === y); out.push(r ? `<li class="tile${r.clear / r.n >= typical ? ' w' : ''}" title="${mName(B.m)} ${y}: klart ${Math.round((r.clear / r.n) * 100)} % av kveldsmålingene">${ico(r.clear / r.n >= typical ? 'moon' : 'cloud')}<b>${y}</b>${Math.round((r.clear / r.n) * 100)} %</li>` : `<li class="tile na" title="${y}: for få målinger"><b>${y}</b>–</li>`); } return out.join(''); })()}</ul>
 <div class="legend"><span><i class="w"></i>Klarere enn vanlig</span><span><i></i>Skyere enn vanlig</span><span><i class="na"></i>For få målinger</span><span>Tallet er andelen klare kveldsmålinger.</span></div>
 </section>`;
     const faq = [
