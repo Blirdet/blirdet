@@ -185,9 +185,10 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${url(depth, '')}">${LOGO}${esc(cfg.siteName)}?</a><p>${lang === 'nb' ? 'Svar på værspørsmål, fra 30 år med målinger og ferske prognoser.' : 'Answers to weather questions, based on decades of measurements and fresh forecasts.'}</p></div>
-<nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}${lang === 'nb' ? `<a href="${url(depth, 'sporsmal/')}">Alle spørsmål</a>` : ''}<a href="${url(depth, 'om/')}">${lang === 'nb' ? 'Om tallene' : 'About the data'}</a></nav>
-<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p>${lang === 'nb' ? `<p>Tallene er historikk og prognoser, ikke garantier. <a href="${url(depth, 'om/')}#ansvar">Les mer</a></p>` : ''}<p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
-</div></footer>
+<nav class="foot-links"><b>${lang === 'nb' ? 'Aktuelt nå' : 'Right now'}</b>${qs.map(([, p, t]) => `<a href="${url(depth, p)}">${t}</a>`).join('')}${lang === 'nb' ? `<a href="${url(depth, 'sporsmal/')}">Alle spørsmål</a>` : `<a href="${url(depth, 'om/')}">About the data</a>`}</nav>
+<div><p>${lang === 'nb' ? 'Værdata fra' : 'Weather data from'} <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0)${lang === 'nb' ? ', Kp-prognose fra' : ', Kp forecast from'} <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>${lang === 'nb' ? ', stedsnavn fra' : ', place names from'} <a href="https://www.kartverket.no/">Kartverket</a> (CC BY 4.0).</p><p>${updated}.</p><p>${esc(cfg.contactEmail)}</p></div>
+</div>
+${lang === 'nb' ? `<div class="wrap foot-legal"><span>© ${now.getFullYear()} ${esc(cfg.siteName)}</span><a href="${url(depth, 'om/')}">Om tallene</a><a href="${url(depth, 'personvern/')}">Personvern</a><a href="${url(depth, 'ansvar/')}">Ansvar</a><a href="${url(depth, 'kontakt/')}">Kontakt</a></div>` : ''}</footer>
 ${(body.includes('data-search') || (path !== '' && path !== '404.html' && lang === 'nb')) ? searchScript(depth, lang !== 'nb' ? 'jul' : nav === 'nordlys' ? 'nordlys' : nav === 'nyttar' ? 'nyttar' : 'jul') : ''}
 <script>{const m=document.querySelector('.menu');if(m)document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}</script>
 <script>{for(const b of document.querySelectorAll('[data-share]'))b.addEventListener('click',async()=>{const d={title:document.title,url:location.href};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.querySelector('span').textContent=b.dataset.done}catch(e){}})}</script>
@@ -745,7 +746,7 @@ ${showPlanned ? '' : '<p class="method" style="margin-top:28px">Flere spørsmål
 }
 
 // ---------- Om ----------
-write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om tallene og metoden | ${cfg.siteName}`, desc: 'Slik regner vi ut tallene, hvor dataene kommer fra, personvern og ansvar.', body: `<div class="wrap" style="padding-top:28px">
+write('om/index.html', page({ depth: 1, path: 'om/', nav: 'om', title: `Om tallene og metoden | ${cfg.siteName}`, desc: 'Slik regner vi ut tallene, og hvor dataene kommer fra.', body: `<div class="wrap" style="padding-top:28px">
 <h1>Om tallene</h1>
 <p>${esc(cfg.siteName)} svarer på værspørsmål som hvit jul, nordlys og fyrverkerivær, ut fra historiske målinger og prognoser. Værdataene er åpne data fra Meteorologisk institutt.</p>
 <h2>Hvit jul</h2>
@@ -764,23 +765,43 @@ ${nyttar ? `<h2>Nyttårsaften</h2>
 <li>Stedsnavn i søket: <a href="https://www.kartverket.no/">Kartverket</a>, sentralt stedsnavnregister. Lisens: <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a>.</li>
 </ul>
 <p>Vi har bearbeidet dataene, for eksempel ved å velge nærmeste stasjon og regne ut andeler. Feil i bearbeidingen er vårt ansvar.</p>
-<h2>Personvern</h2>
-<p>Siden bruker ikke informasjonskapsler, statistikk eller annonser, og vi lagrer ingenting om deg.</p>
-<ul>
-<li>«Bruk min posisjon» spør nettleseren om posisjonen din. Den brukes bare i nettleseren til å finne nærmeste sted, og sendes ikke til oss.</li>
-<li>Stedene du har sett på, huskes i nettleseren din under «Dine steder». Du kan fjerne dem ved å slette nettstedsdata.</li>
-<li>Søker du på et sted vi ikke har, sendes søkeordet til Kartverket for å finne nærmeste sted.</li>
-<li>Siden ligger på GitHub Pages, som kan føre tekniske logger, for eksempel IP-adresse, av sikkerhetshensyn.</li>
-</ul>
-<h2 id="ansvar">Ansvar</h2>
-<p>Tallene viser hvor ofte noe har skjedd før, og hva prognosen sier nå. De er ikke en garanti for hva som skjer. Målingene kommer fra én stasjon per sted og kan avvike fra været der du er.</p>
-<p>Bruk ikke ${esc(cfg.siteName)} alene når sikkerheten står på spill, for eksempel på fjelltur, på glatte veier eller ved dekkskift. Sjekk da <a href="https://www.yr.no/">Yr</a>, farevarsler på <a href="https://www.varsom.no/">Varsom</a> og reglene fra <a href="https://www.vegvesen.no/">Statens vegvesen</a>.</p>
-<p>Vi gjør vårt beste for at tallene er riktige, men kan ikke garantere at de er uten feil. Siden er gratis og har ingen annonser eller betalte lenker.</p>
-<h2>Kontakt</h2>
-<p>Finner du en feil, eller har du spørsmål? Skriv til <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a>.</p>
-<h2>Kontakt</h2>
-<p>${esc(cfg.contactEmail)}</p>
 </div>` }));
+
+// ---------- Personvern, ansvar og kontakt ----------
+// Oppdater PRIVACY_UPDATED hver gang personvernteksten endres (for eksempel før statistikk eller annonser).
+const PRIVACY_UPDATED = '11. desember 2026';
+const legalPage = (slug, title, desc, inner) => write(`${slug}/index.html`, page({ depth: 1, path: `${slug}/`, nav: slug, title: `${title} | ${cfg.siteName}`, desc, body: `<div class="wrap legal" style="max-width:760px;padding-top:28px">
+<p class="crumbs"><a href="${url(1, '')}">Forside</a> / ${esc(title)}</p>
+<h1>${esc(title)}</h1>
+${inner}
+</div>` }));
+legalPage('personvern', 'Personvern', `Hvordan ${cfg.siteName} behandler opplysninger: ingen informasjonskapsler, ingen statistikk og ingen annonser.`, `<p class="legal-date">Sist oppdatert ${PRIVACY_UPDATED}</p>
+<p>${esc(cfg.siteName)} bruker ikke informasjonskapsler, statistikk eller annonser, og vi lagrer ingen opplysninger om deg.</p>
+<h2>Posisjon</h2>
+<p>«Bruk min posisjon» spør nettleseren om lov til å bruke posisjonen din. Den brukes bare i nettleseren til å finne nærmeste sted, og sendes ikke til oss.</p>
+<h2>Dine steder</h2>
+<p>Stedene du har sett på, huskes i nettleseren din, slik at du finner dem igjen og forsiden kan vise ditt sted. Opplysningen ligger bare på din enhet. Du fjerner den ved å slette nettstedsdata i nettleseren.</p>
+<h2>Søk</h2>
+<p>Søker du på et sted vi ikke har, sendes søkeordet til <a href="https://www.kartverket.no/">Kartverket</a> for å finne nærmeste sted vi har tall for.</p>
+<h2>Drift</h2>
+<p>Siden ligger på GitHub Pages. GitHub kan føre tekniske logger, for eksempel IP-adresse, av sikkerhetshensyn. Vi har ikke tilgang til disse loggene.</p>
+<h2>Spørsmål</h2>
+<p>Har du spørsmål om personvern, se <a href="${url(1, 'kontakt/')}">kontakt</a>.</p>`);
+legalPage('ansvar', 'Ansvar', `Tallene på ${cfg.siteName} er historikk og prognoser, ikke garantier.`, `<p>Tallene på ${esc(cfg.siteName)} viser hvor ofte noe har skjedd før, og hva prognosen sier nå. De er ikke en garanti for hva som skjer.</p>
+<p>Målingene kommer fra én målestasjon per sted. Været der du er, kan avvike, særlig med høyden over havet og nærheten til sjøen.</p>
+<h2>Når sikkerheten står på spill</h2>
+<p>Bruk ikke ${esc(cfg.siteName)} alene når avgjørelsen gjelder sikkerhet, for eksempel på fjelltur, på glatte veier eller ved dekkskift. Sjekk da <a href="https://www.yr.no/">Yr</a>, farevarsler på <a href="https://www.varsom.no/">Varsom</a> og reglene fra <a href="https://www.vegvesen.no/">Statens vegvesen</a>.</p>
+<h2>Feil</h2>
+<p>Vi gjør vårt beste for at tallene er riktige, men kan ikke garantere at de er uten feil. Finner du en feil, setter vi pris på at du <a href="${url(1, 'kontakt/')}">sier fra</a>.</p>
+<h2>Annonser</h2>
+<p>${esc(cfg.siteName)} er gratis og har ingen annonser eller betalte lenker.</p>`);
+legalPage('kontakt', 'Kontakt', `Kontakt ${cfg.siteName} om feil i tallene, steder som mangler eller andre spørsmål.`, `<p>Skriv til <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a>.</p>
+<p>Vi blir glade for å høre om:</p>
+<ul>
+<li>feil i tallene eller i teksten</li>
+<li>steder du savner</li>
+<li>spørsmål du vil at ${esc(cfg.siteName)} skal svare på</li>
+</ul>`);
 
 // ---------- 404, sitemap, robots, CSS ----------
 ABS = true;

@@ -393,3 +393,6 @@ h1,h2,h3{letter-spacing:-.02em}h1{font-weight:800}
 .qlist .planned>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;opacity:.6}
 .qlist .planned .qw{color:var(--soft)!important;font-weight:500}
 h2[id]{scroll-margin-top:130px}
+.foot-legal{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid #ffffff1f;margin-top:28px;padding-top:18px;padding-bottom:6px;font-size:13.5px;color:#9fb0cc}
+.foot-legal a{color:#c9d5ea;text-decoration:none}.foot-legal a:hover{color:#fff;text-decoration:underline}
+.legal-date{color:var(--soft);font-size:14px;margin-top:-6px}
